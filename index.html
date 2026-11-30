@@ -544,7 +544,8 @@ button.row:active { background: var(--surface-2); transform: none; }
 .lrow .use, .top .pill { position: relative; } .lrow .use::after, .top .pill::after { content: ""; position: absolute; inset: calc(var(--s-2) * -1) 0; } /* invisible hit area: 32 px to 48 px and 29 px to 45 px tall, look unchanged */
 .lrow .box.wide input { padding-right: 52px; }
 @media (max-width: 389px) { .lrow:not(.cur) .box input, .lrow.plus:not(.cur) .box input { padding: 0 var(--s-1) var(--s-3); text-align: center; } .lrow:not(.cur) .unit { top: auto; bottom: var(--s-1); left: 0; right: 0; transform: none; text-align: center; } }
-.ledger .hd .unitsw { height: 32px; margin: -8px 0; padding: 0 var(--s-3); border-radius: var(--r-pill); background: var(--surface-2); color: var(--ink); font-size: var(--fs-12); font-weight: var(--w-bold); }
+.ledger .hd .unitsw select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: var(--fs-16); } /* the phone's own list, laid over the pill; 16 px so iOS does not zoom */
+.ledger .hd .unitsw { position: relative; display: inline-flex; align-items: center; height: 32px; margin: -8px 0; padding: 0 var(--s-3); border-radius: var(--r-pill); background: var(--surface-2); color: var(--ink); font-size: var(--fs-12); font-weight: var(--w-bold); }
 .ex .setup { display: block; width: 100%; text-align: left; margin-top: var(--s-3); font-size: var(--fs-14); line-height: var(--lh-body); color: var(--ink-muted); }
 .ex .setup b { color: var(--ink); font-weight: var(--w-bold); }
 .ex .addsetup { display: block; margin-top: var(--s-2); min-height: 32px; font-size: var(--fs-12); font-weight: var(--w-bold); color: var(--ink-muted); }
@@ -1946,7 +1947,7 @@ function targetFor(last, range, step) {
 function resultOf(last, logged, phase) {
   if (!last || !logged) return '';
   var a = loadOf(last.kg), b = loadOf(logged.kg);
-  if (a.u !== b.u) return ''; // bodyweight, plates and kg are never compared with each other
+  if (a.u !== b.u) return ''; // bodyweight, pin and kg are never compared with each other (plates are kg, 20 each)
   var lk = a.n, lr = parseFloat(last.reps), k = b.n, r = parseFloat(logged.reps);
   if (isNaN(lk) || isNaN(lr) || isNaN(k) || isNaN(r)) return '';
   var lp = a.u === 'kg' ? plusLb(last.kg) : 0, p = b.u === 'kg' ? plusLb(logged.kg) : 0; // the lb dial only breaks a kg tie
@@ -1958,36 +1959,58 @@ function plusLb(v) { var m = /\+\s*\(?\s*(\d+(?:\.\d+)?)/.exec(String(v == null 
 // Bodyweight sets: "BW" is 0 kg added, "BW+10" is a 10 kg belt or vest. Anything else gives null (a loaded set).
 // ponytail: an assisted dip machine (less kg = harder) is not handled; add a rule when a client uses one.
 function bwKg(v) { var m = /^\s*bw\s*(?:\+\s*(\d+(?:[.,]\d+)?))?\s*(?:kg)?\s*$/i.exec(String(v == null ? '' : v)); return m ? (m[1] ? parseFloat(m[1].replace(',', '.')) : 0) : null; }
-// A stack with no kg on it is logged by plate count, "5 plates". The count, else null.
+// A plate-loaded machine is logged by plate count, "5 plates". One plate is 20 kg (Adam, 30 Nov 2026). The count, else null.
 function platesN(v) { var m = /^\s*(\d+(?:[.,]\d+)?)\s*(?:plates?|pl)\s*$/i.exec(String(v == null ? '' : v)); return m ? parseFloat(m[1].replace(',', '.')) : null; }
-// What a load cell holds: u is 'bw', 'plates' or 'kg', n is the number that is compared.
-function loadOf(v) { var b = bwKg(v), p = platesN(v); return b !== null ? { u: 'bw', n: b } : p !== null ? { u: 'plates', n: p } : { u: 'kg', n: parseFloat(v) }; }
-/* ---------- units: kg unless the client switches. lb is converted on the phone, so the sheet stays in kg; plates are
-   saved as "5 plates" so the unit travels with the number. The choice is kept per exercise on this phone. ---------- */
-var LB = 0.45359237;
+// A stack with no numbers on it is logged by pin position, "7 pin": how many pins down, more is heavier. The position, else null.
+function pinN(v) { var m = /^\s*(?:pin\s*(\d+)|(\d+)\s*pins?)\s*$/i.exec(String(v == null ? '' : v)); return m ? +(m[1] || m[2]) : null; }
+// What a load cell holds: u is 'bw', 'pin' or 'kg', n is the number that is compared. Plates are kg, 20 each.
+function loadOf(v) { var b = bwKg(v), q = pinN(v), p = platesN(v); return b !== null ? { u: 'bw', n: b } : q !== null ? { u: 'pin', n: q } : { u: 'kg', n: p !== null ? p * 20 : parseFloat(v) }; }
+/* ---------- units: kg unless the client switches. lb is converted on the phone, so the sheet stays in kg; plates and pin are
+   saved as "5 plates" and "7 pin" so the unit travels with the number. A plate is 20 kg, so plates convert like lb; a pin is
+   a place on a stack with no numbers, so it converts to nothing. An exercise opens in the unit it was last logged in. ---------- */
+var LB = 0.45359237, PLATE = loadOf('1 plate').n, UNIT_LIST = [['kg', 'kg'], ['lb', 'lb'], ['plates', 'plates (20 kg each)'], ['pin', 'pin (stack position)']];
 function lab() { return !!(data && data.lab); } // new features on trial: only a backend that sends lab shows them
-function unitOf(x) { // the choice made on this phone, else plates when last time was logged in plates
-  if (data.plusLb) return 'kg';
-  var u = load('cw:unit', {})[x.name]; if (u) return u;
-  var p = prevOf(x); return p && p.kg.some(function (k) { return platesN(k) !== null; }) ? 'plates' : 'kg';
+function lastRec(x) { var e = x.history[data.week]; return hasNums(e) ? e : prevOf(x); } // the latest logged entry, this week's first
+function recSig(x) { var e = lastRec(x); return e ? e.kg.join('|') + '/' + e.reps.join('|') : ''; } // changes when anything new is logged
+function recUnit(x) { // what the latest entry was logged in: pin or plates when the cells say so, else '' (kg and lb are both kg in the sheet)
+  var e = lastRec(x), k = e ? e.kg : [];
+  return lab() && k.some(function (v) { return pinN(v) !== null; }) ? 'pin' : k.some(function (v) { return platesN(v) !== null; }) ? 'plates' : '';
 }
-function shownNum(v, u) { // a sheet value as the number in the box: "5 plates" is 5, kg becomes lb when the unit is lb
-  var s = String(v == null ? '' : v).trim(), p = platesN(s);
-  if (p !== null) return String(p);
+function unitOf(x) { // the unit this exercise was last logged in; a unit picked on this phone holds until something new is logged
+  if (data.plusLb) return 'kg';
+  var c = load('cw:unit', {})[x.name], r = recUnit(x);
+  if (typeof c === 'string') return r && r !== c ? r : c; // a choice saved before 30 Nov 2026: the sheet's own unit beats it
+  if (c && c.sig === recSig(x)) return c.u; // picked since the last entry
+  return r || (c && c.u === 'lb' ? 'lb' : 'kg'); // plain numbers cannot tell kg from lb, so lb is remembered on the phone
+}
+function shownNum(v, u) { // a sheet value as the number in the box: "5 plates" is 5, "7 pin" is 7, kg becomes lb when the unit is lb
+  var s = String(v == null ? '' : v).trim(), p = platesN(s), q = pinN(s);
+  if (p !== null || q !== null) return String(p !== null ? p : q);
   return u === 'lb' && /^\d+([.,]\d+)?$/.test(s) ? String(Math.round(parseFloat(s.replace(',', '.')) / LB * 2) / 2) : s;
 }
 function sheetVal(s, u) { // the number typed in the box as the sheet value: kg to one decimal from lb, "5 plates"
   s = String(s).trim(); if (!s || bwKg(s) !== null) return s;
-  if (u === 'plates') { var n = s.replace(/\D/g, ''); return n ? +n + ' plates' : ''; }
+  if (u === 'pin') { var q = parseInt(s, 10); return q > 0 ? q + ' pin' : ''; } // a pin is a whole number
+  if (u === 'plates') { var n = parseFloat(s.replace(',', '.')); return n > 0 ? n + ' plates' : ''; } // 2.5 plates: two 20s and a 10
   if (u === 'lb' && /^[\d.,]+$/.test(s) && !isNaN(parseFloat(s.replace(',', '.')))) return String(Math.round(parseFloat(s.replace(',', '.')) * LB * 10) / 10);
   return s;
 }
-function unitWord(v, u) { return bwKg(v) !== null ? '' : platesN(v) !== null ? 'plates' : u === 'plates' && filled(v) ? 'kg' : u; } // the label in the box
-function loadTxt(v, u) { var b = bwKg(v); return b !== null ? 'BW' + (b ? ' + ' + trimNum(b) + ' kg' : '') : trimNum(shownNum(v, u)) + ' ' + unitWord(v, u); } // "80 kg", "150 lb", "5 plates", "BW"
+function inUnit(v, u) { // a logged load said in unit u, for the hint and "last week": 120 kg is 6 plates. '' when it cannot be (a pin is not kg)
+  var s = String(v == null ? '' : v).trim(), L = loadOf(s), p = platesN(s);
+  if (L.u === 'bw') return s;
+  if (u === 'pin' || L.u === 'pin') return u === L.u ? String(L.n) : '';
+  if (u === 'plates') return p !== null ? String(p) : isNaN(L.n) || /\+/.test(s) ? '' : String(Math.round(L.n / PLATE * 2) / 2); // to the nearest half plate
+  return p !== null ? shownNum(String(L.n), u) : shownNum(s, u);
+}
+function unitWord(v, u) { return bwKg(v) !== null ? '' : pinN(v) !== null ? 'pin' : platesN(v) !== null ? 'plates' : (u === 'plates' || u === 'pin') && filled(v) ? 'kg' : u; } // the label in the box
+function loadTxt(v, u) { // "80 kg", "150 lb", "5 plates", "7 pin", "BW": in unit u when it can be said in it, else as it was logged
+  var b = bwKg(v), c = b === null ? inUnit(v, u) : '';
+  return b !== null ? 'BW' + (b ? ' + ' + trimNum(b) + ' kg' : '') : c !== '' ? trimNum(c) + ' ' + u : trimNum(shownNum(v, u)) + ' ' + unitWord(v, u);
+}
 function setUnit(e, nu) { // numbers already typed keep their face value in the new unit: 150 typed as kg becomes 150 lb
   var ou = unitOf(e.x), m = load('cw:unit', {});
   e.d.kg = e.d.kg.map(function (k) { return filled(k) && bwKg(k) === null ? sheetVal(shownNum(k, ou), nu) : k; });
-  m[e.x.name] = nu; store('cw:unit', m); saveSess(); reEx();
+  m[e.x.name] = { u: nu, sig: recSig(e.x) }; store('cw:unit', m); saveSess(); reEx();
 }
 /* ---------- machine setup: one pinned line per exercise, kept in the sheet's Comments cell as "Setup: seat 6, foot pad 2 | the note" ---------- */
 var SETUP_RE = /(?:^|\|)\s*setup:\s*([^|]*)/i;
@@ -2015,7 +2038,9 @@ function resultLit(word, phase) { return word === 'beat' || (word === 'held' && 
   var r = parseRanges('8-10, 10-12', 2), t = targetFor({ kg: '49.5', reps: '10' }, r[0]);
   console.assert(t.kg === 52 && t.reps === 8 && targetFor({ kg: '49.5', reps: '9' }, r[0]).reps === 10 && parseRanges('amrap', 1) === null, 'workout targets');
   console.assert(resultOf({ kg: 'BW', reps: '12' }, { kg: 'BW', reps: '13' }) === 'beat' && resultOf({ kg: 'BW', reps: '12' }, { kg: '10', reps: '12' }) === '', 'bodyweight sets');
-  console.assert(resultOf({ kg: '5 plates', reps: '12' }, { kg: '6 plates', reps: '8' }) === 'beat' && resultOf({ kg: '30', reps: '9' }, { kg: '5 plates', reps: '12' }) === '' && sheetVal('150', 'lb') === '68' && shownNum('68', 'lb') === '150', 'plate and lb sets');
+  console.assert(resultOf({ kg: '5 plates', reps: '12' }, { kg: '6 plates', reps: '8' }) === 'beat' && resultOf({ kg: '80', reps: '9' }, { kg: '5 plates', reps: '9' }) === 'beat' && sheetVal('150', 'lb') === '68' && shownNum('68', 'lb') === '150', 'plate and lb sets');
+  console.assert(resultOf({ kg: '7 pin', reps: '9' }, { kg: '8 pin', reps: '5' }) === 'beat' && resultOf({ kg: '7', reps: '9' }, { kg: '8 pin', reps: '9' }) === '' && sheetVal('7', 'pin') === '7 pin' && sheetVal('2.5', 'plates') === '2.5 plates' && shownNum('7 pin', 'kg') === '7', 'pin sets');
+  console.assert(inUnit('120', 'plates') === '6' && inUnit('62.5', 'plates') === '3' && inUnit('5 plates', 'kg') === '100' && inUnit('5 plates', 'lb') === '220.5' && inUnit('120', 'pin') === '' && inUnit('7 pin', 'kg') === '' && inUnit('BW', 'plates') === 'BW' && inUnit('150+10', 'kg') === '150+10', 'a load said in another unit');
   console.assert(resultOf({ kg: '100', reps: '9' }, { kg: '100', reps: '9' }) === 'held' && resultLit('held', 'DIETING') && !resultLit('held', 'LEAN BULKING'), 'workout words');
   var c3 = 'Setup: seat 6 | Warm up: 40 x 8, 60 x 5 | Swapped for: Seated row | felt strong', d3 = { setup: setupIn(c3), tags: tagsIn(c3), comment: noteIn(c3) };
   console.assert(sentComment(d3) === c3 && d3.comment === 'felt strong' && d3.setup === 'seat 6' && tagIn(c3, 'Swapped for') === 'Seated row' && tagIn('felt easy', 'Warm up') === '' && tagsIn('Setup: seat 6 | note') === null, 'comment tags');
@@ -2048,7 +2073,7 @@ function lbSplit(v) { var s = String(v == null ? '' : v), i = s.indexOf('+'); re
 function doneCount(x, d, cur) { var c = 0; for (var i = 0; i < setCount(x); i++) if (i !== cur && setDone(d, i)) c++; return c + ' of ' + setCount(x) + ' done'; }
 function setRow(x, p, d, i, cur) {
   var isCur = i === cur, done = !isCur && setDone(d, i), l = lastSet(p, i), t = setTarget(x, p, i), ph = phaseNow(), gap = !!p && p.week !== data.week - 1;
-  var u = unitOf(x), word = done ? resultOf(l, { kg: d.kg[i], reps: d.reps[i] }, ph) : '', lastTxt = l ? (u === 'kg' && platesN(l.kg) === null ? trimNum(l.kg) : loadTxt(l.kg, u)) + ' x ' + trimNum(l.reps) : '';
+  var u = unitOf(x), word = done ? resultOf(l, { kg: d.kg[i], reps: d.reps[i] }, ph) : '', lastTxt = l ? (u === 'kg' && platesN(l.kg) === null && pinN(l.kg) === null ? trimNum(l.kg) : loadTxt(l.kg, u)) + ' x ' + trimNum(l.reps) : '';
   var line = done ? '<span>' + (word ? '<span class="word">' + word + '</span> ' : '') + (l ? (gap ? 'week ' + p.week + '\'s ' : 'last week\'s ') + lastTxt : 'Logged') + '</span><button class="edit" aria-label="Edit set ' + (i + 1) + '">Edit</button>'
     : t ? '<span>Beat ' + lastTxt + ': go <b>' + trimNum(t.kg) + ' x ' + trimNum(t.reps) + '</b></span>'
     : l ? '<span>' + (gap ? 'Week ' + p.week : 'Last week') + ' <b>' + lastTxt + '</b></span>' : '<span>First time, log what you do</span>';
@@ -2059,7 +2084,7 @@ function setRow(x, p, d, i, cur) {
   };
   var v = toLog(x, p, d, i);
   return '<div class="lrow' + (plus ? ' plus' : '') + (done ? ' done' : '') + (done && resultLit(word, ph) ? ' lit' : '') + (isCur ? ' cur' : '') + '" id="set' + i + '" data-i="' + i + '"><span class="no">' + (i + 1) + '</span>' +
-    (plus ? box('kg', 'decimal', l ? ll.kg : '', lv.kg) + box('lb', 'decimal', ll.lb, lv.lb) : box('kg', u === 'plates' ? 'numeric' : 'decimal', l ? shownNum(l.kg, u) : '', shownNum(d.kg[i], u), unitWord(d.kg[i], u))) + box('reps', 'numeric', l ? trimNum(l.reps) : '') +
+    (plus ? box('kg', 'decimal', l ? ll.kg : '', lv.kg) + box('lb', 'decimal', ll.lb, lv.lb) : box('kg', u === 'pin' ? 'numeric' : 'decimal', l ? inUnit(l.kg, u) : '', shownNum(d.kg[i], u), unitWord(d.kg[i], u))) + box('reps', 'numeric', l ? trimNum(l.reps) : '') +
     (done ? '<span class="ok" aria-hidden="true"><i>' + icon('check') + '</i></span><span class="tgt">' + line + '</span>'
       : '<button class="ok" data-tick="' + i + '" aria-label="Log set ' + (i + 1) + '"><i>' + icon('check') + '</i></button><span class="tgt">' + line +
         (isCur && !filled(d.kg[i]) ? '<button class="use bw" data-bw="' + i + '" aria-label="Bodyweight, no kg">BW</button>' : '') + '</span>' +
@@ -2076,7 +2101,7 @@ function renderEx(still) {
     (x.video ? '<a class="video" href="' + esc(x.video) + '" target="_blank" rel="noopener">' + icon('play') + 'Watch the demo</a>' : '') +
     (su && !exUi.setupOpen ? '<button class="setup" data-setup aria-label="Edit machine setup"><b>Setup</b> ' + esc(su) + '</button>' : '') +
     '<p class="sync" id="sync"></p>' +
-    '<div class="ledger"><div class="hd">' + (lab() && !data.plusLb ? '<button class="unitsw" data-unit aria-label="Change unit, now ' + u + '">Unit: ' + u + '</button>' : '<span>Set</span>') + '<span>' + (p ? 'Last time week ' + p.week : 'First time') + '</span><span class="on" id="setsDone">' + doneCount(x, d, cur) + '</span></div>';
+    '<div class="ledger"><div class="hd">' + (lab() && !data.plusLb ? '<label class="unitsw">Unit: ' + esc(u) + '<select data-unitsel aria-label="Unit">' + UNIT_LIST.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === u ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' : '<span>Set</span>') + '<span>' + (p ? 'Last time week ' + p.week : 'First time') + '</span><span class="on" id="setsDone">' + doneCount(x, d, cur) + '</span></div>';
   for (var i = 0; i < n; i++) html += setRow(x, p, d, i, cur);
   html += '</div>' + (cur == null ? '<p class="alldone"><i class="tick">' + icon('check') + '</i>' + (n === 1 ? 'Set logged.' : 'All ' + n + ' sets logged.') + ' Add a note if you like, then tap Complete.</p>' : '') +
     (pn ? '<p class="meta" style="margin-top:var(--s-2)">You noted last time: "' + esc(pn) + '"</p>' : '') +
@@ -2171,7 +2196,7 @@ function renderFin() {
     var x = exByName(day, name), d = sess.drafts[name], p = prevOf(x);
     if (sess.skipped.indexOf(name) > -1) { skipN++; return '<li style="--i:' + idx + '"><span class="nm">' + esc(name) + '<span>Not done today</span></span><i class="rchip skipped">skipped</i></li>'; }
     if (!d) return '';
-    d.kg.forEach(function (k, i) { var L = loadOf(k); if (L.u === 'kg') moved += (L.n || 0) * (parseFloat(d.reps[i]) || 0); }); // plates and bodyweight are not kg moved
+    d.kg.forEach(function (k, i) { var L = loadOf(k); if (L.u === 'kg') moved += (L.n || 0) * (parseFloat(d.reps[i]) || 0); }); // pin and bodyweight are not kg moved; plates are, at 20 kg each
     if (p && p.week > lastWk) lastWk = p.week;
     var b = bestSet(d.kg, d.reps), w = b && p ? resultOf(bestSet(p.kg, p.reps), b, ph) : '', on = resultLit(w, ph);
     if (w === 'beat') beat++;
@@ -2414,7 +2439,7 @@ function strengthSeries() {
     var part = bodyPart(x.name); if (!part) return;
     var pts = []; Object.keys(x.history).map(Number).sort(function (a, b) { return a - b; }).forEach(function (w) {
       var e = x.history[w], top = 0; if (!hasNums(e)) return;
-      e.kg.forEach(function (k, i) { var kg = platesN(k) === null ? parseFloat(k) : NaN, r = parseFloat(e.reps[i]); if (kg > top && (r > 0 || !/\d/.test(String(e.reps[i])))) top = kg; });
+      e.kg.forEach(function (k, i) { var kg = loadOf(k).u === 'kg' ? loadOf(k).n : NaN, r = parseFloat(e.reps[i]); if (kg > top && (r > 0 || !/\d/.test(String(e.reps[i])))) top = kg; });
       if (top > 0) pts.push({ x: w, v: top });
     });
     if (!best[part] || pts.length > best[part].pts.length) best[part] = { key: x.id || x.name, label: x.name, part: part, unit: 'kg', pts: pts }; // the exercise with the most logged weeks stands for the body part
@@ -2487,7 +2512,7 @@ function renderProgress() {
   html += '<div class="list two" style="margin-top:var(--s-4)">' +
     '<div class="row"><b>Logged today</b><div class="n">' + coreDone(ciDay(localIso())).done + '<small>of ' + coreDone(ciDay(localIso())).of + '</small></div></div>' +
     '<div class="row"><b>Sessions</b><div class="n">' + sessionsDone() + '<small>of ' + trainingTarget() + '</small></div></div>' +
-    (data.roadmap && data.roadmap.phase ? '<div class="row wide"><b>Phase</b><div class="n">' + esc(cap(data.roadmap.phase)) + '<small>' + esc([data.roadmap.month ? cap(data.roadmap.month) : '', data.roadmap.calories ? cap(data.roadmap.calories) : '', 'week ' + data.week + (data.roadmap.totalWeeks ? ' of ' + data.roadmap.totalWeeks : '')].filter(Boolean).join(', ')) + '</small></div></div>' : '') + '</div>';
+    (data.roadmap && data.roadmap.phase ? '<div class="row wide"><b>Phase</b><div class="n">' + esc(cap(data.roadmap.phase)) + '<small>' + esc([data.roadmap.month ? cap(data.roadmap.month) : '', data.roadmap.calories ? cap(data.roadmap.calories) : '', 'week ' + data.week].filter(Boolean).join(', ')) + '</small></div></div>' : '') + '</div>';
   html += averagesList();
   $('app').innerHTML = html + '<p class="sync" id="sync"></p></section>';
   stage(document.querySelector('#app .screen'), again);
@@ -2713,7 +2738,6 @@ document.addEventListener('click', function (e) {
   if (b.dataset.tick !== undefined) return logSet(+b.dataset.tick);
   if (b.dataset.rest) return b.dataset.rest === 'skip' ? restEnd() : restNudge(+b.dataset.rest);
   if (b.dataset.cisent) { store('cw:wsent:' + data.week, !load('cw:wsent:' + data.week, false)); return renderCheckin(); }
-  if (b.dataset.unit != null) { var ue = exNow(); if (ue) setUnit(ue, { kg: 'lb', lb: 'plates', plates: 'kg' }[unitOf(ue.x)]); return; }
   if (b.dataset.setup != null) { var se = exNow(); if (se) { if (se.d.setup == null) se.d.setup = setupOf(se.x); exUi.setupOpen = true; saveSess(); reEx(); var si = document.querySelector('.ex input[data-f="setup"]'); if (si) si.focus(); } return; }
   if (b.dataset.bw != null) { var be = exNow(), bi = +b.dataset.bw; if (be) { for (var j = bi; j < setCount(be.x); j++) if (j === bi || (!setDone(be.d, j) && !filled(be.d.kg[j]))) be.d.kg[j] = 'BW'; saveSess(); reEx(); var rb = document.querySelector('#set' + bi + ' input[data-f="reps"]'); if (rb) rb.focus(); } return; } // this set and the empty ones after it
   if (b.dataset.tab) return logLeave(function () { show(b.dataset.tab); });
@@ -2772,13 +2796,14 @@ function confirmSheet(o) { // a bottom sheet with one question and two answers; 
   if (back && back.tagName === 'BUTTON') el.querySelector('[data-c="no"]').focus({ preventScroll: true }); // only when a button had focus (keyboard, Android): a box keeps its keyboard, an iPhone tap changes nothing
 }
 document.addEventListener('change', function (e) {
+  if (e.target.dataset && e.target.dataset.unitsel != null) { var ue = exNow(); if (ue && lab()) setUnit(ue, e.target.value); return; } // the unit list on an exercise
   if (e.target.id === 'ciDate' && e.target.value) { var nd = e.target.value; logLeave(function () { ciState = { date: nd, confirm: '', msg: '', warn: false }; renderLog(); }, function () { e.target.value = ciState.date; }); }
 });
 document.addEventListener('input', function (e) {
   if (e.target.id === 'ciVal' && ciState.confirm) { ciState.confirm = ''; ciState.replace = false; ciState.msg = ''; ciState.warn = false; var sb = $('saveBtn'); if (sb) sb.querySelector('.st-idle').textContent = 'Save'; if ($('ciMsg')) { $('ciMsg').textContent = ''; $('ciMsg').className = ''; } }
   var f = e.target.dataset && e.target.dataset.f; if (!f || !sess || !sess.current) return;
   var d = draft(sess.current), ux = exNow(), u = ux ? unitOf(ux.x) : 'kg';
-  if (f === 'kg' && u === 'plates' && bwKg(e.target.value) === null) e.target.value = e.target.value.replace(/\D/g, ''); // plates are whole numbers
+  if (f === 'kg' && u === 'pin' && bwKg(e.target.value) === null) e.target.value = e.target.value.replace(/\D/g, ''); // a pin is a whole number
   if (f === 'kg' && /[a-z]/i.test(e.target.value) && bwKg(e.target.value) === null) { e.target.value = e.target.value.replace(/[^\d.,+]/g, ''); e.target.nextSibling.textContent = 'kg'; } // typing into "BW" (or a backspace on it) means kg again
   var val = e.target.value; if (f === 'kg') val = val.replace(/^(\d+),(\d+)$/, '$1.$2');
   if (f === 'comment') d.comment = val;
@@ -4389,7 +4414,7 @@ function list() {
           if (!f || !l || !(f.k > 0)) return;
           var d = r1(l.k - f.k); if (!(d > 0)) return;
           // in the unit this client logs the lift in; in lb the gain is taken from the two numbers printed, so the sentence adds up
-          var u = unitOf(x) === 'lb' ? 'lb' : 'kg', dd = u === 'lb' ? r1(parseFloat(shownNum(l.kg, 'lb')) - parseFloat(shownNum(f.kg, 'lb'))) : d;
+          var u = unitOf(x) === 'lb' ? 'lb' : 'kg', dd = u === 'lb' ? r1(parseFloat(inUnit(l.kg, 'lb')) - parseFloat(inUnit(f.kg, 'lb'))) : d;
           if (!(dd > 0)) return; // NaN fails too
           gains.push({ id: 'gain:' + day.name + '|' + x.name, kind: 'gain', ic: 'chart', week: null, score: 2 + d / f.k, when: 'Since week ' + w0,
             title: x.name + ' up ' + fmt(dd) + ' ' + u,
@@ -4688,7 +4713,7 @@ LAB.mod('warm', function (L) {
 // Warm-up log: the client logs their own warm-up sets on each exercise. They live only in the exercise's Comments cell
 // as "Warm up: 40 x 8, 60 x 5" (through L.tag), so they never reach kg moved, records, progression or the working sets.
 var T = 'Warm up', MAX = 4;
-var UNITS = { kg: 'kg', lb: 'lb', lbs: 'lb', plate: 'plates', plates: 'plates', pl: 'plates' };
+var UNITS = { kg: 'kg', lb: 'lb', lbs: 'lb', plate: 'plates', plates: 'plates', pl: 'plates', pin: 'pin', pins: 'pin' };
 // The open editor { k, rows }. Only screen state: every key already lands on the session draft, which the core keeps
 // on the phone, so a re-render or a reload never drops a typed row. A reload opens on Today, so it is not stored.
 var ed = null, shut = 0;
@@ -5261,7 +5286,7 @@ function sessionCard() {
     var kg = d.kg || [], reps = d.reps || [];
     kg.forEach(function (k, i) {
       var ld = loadOf(k), r = parseFloat(reps[i]);
-      if (ld.u === 'kg') moved += (ld.n || 0) * (r || 0); // plates and bodyweight are not kg moved, as on the done screen
+      if (ld.u === 'kg') moved += (ld.n || 0) * (r || 0); // pin and bodyweight are not kg moved (plates are, at 20 kg each), as on the done screen
       if (!isNaN(ld.n) && r > 0) sets++;
     });
     var p = prevOf(x), b = bestSet(kg, reps), pb = p ? bestSet(p.kg, p.reps) : null;
