@@ -680,7 +680,8 @@ button.row:active { background: var(--surface-2); transform: none; }
 .thumbs img { width: 100%; height: 100%; object-fit: cover; }
 .thumbs figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 6px; font-size: var(--fs-12); background: rgba(34, 34, 34, .8); color: var(--ink); }
 .pick { display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; border-radius: var(--r-pill); background: var(--accent-strong); color: var(--on-accent-strong); font-weight: var(--w-bold); cursor: pointer; margin-top: var(--s-3); }
-.pick input { display: none; }
+.pick { position: relative; }
+.pick:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; } /* the input is hidden from the eye only, so a keyboard and a screen reader can reach it; no ring after a finger tap */
 
 /* ---------- dock ---------- */
 .dock { position: fixed; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px; bottom: 0; z-index: 7; border-radius: var(--r-sheet) var(--r-sheet) 0 0; height: calc(84px + env(safe-area-inset-bottom)); padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); display: flex; justify-content: space-around; align-items: flex-start; background: var(--surface); box-shadow: var(--elev-2); }
@@ -1123,7 +1124,7 @@ var SCRIPT = /^[\w-]{20,}$/.test(Q.get('s') || '') ? Q.get('s') : '';
 var SAVED_TO = document.body.dataset.savedTo.charAt(0) === '<' ? 'Adam\'s sheet' : document.body.dataset.savedTo;
 var LS = (function () {
   try { localStorage.setItem('cw:t', '1'); localStorage.removeItem('cw:t'); return localStorage; }
-  catch (e) { var m = {}; return { getItem: function (k) { return k in m ? m[k] : null; }, setItem: function (k, v) { m[k] = String(v); }, removeItem: function (k) { delete m[k]; } }; }
+  catch (e) { var m = {}; return { mem: true, getItem: function (k) { return k in m ? m[k] : null; }, setItem: function (k, v) { m[k] = String(v); }, removeItem: function (k) { delete m[k]; } }; }
 })();
 var NS = SCRIPT ? SCRIPT.slice(-10) + '|' + (CLIENT ? CLIENT + '|' : '') : '';
 function load(k, d) { try { var v = LS.getItem(NS + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
@@ -1231,10 +1232,10 @@ function flush() {
 setInterval(function () { if (queue.length) { syncState.error = ''; flush(); } }, 30000);
 window.addEventListener('online', function () { syncState.error = ''; flush(); if (!data) refresh(); });
 function renderSync() {
-  var el = $('sync'); if (!el) return;
+  var el = $('sync'), fm = $('finMark'); if (fm) fm.textContent = finMark(); if (!el) return;
   el.className = 'sync' + (syncState.error ? ' error' : queue.length ? ' pending' : '');
   el.textContent = syncState.error && !queue.length ? 'Offline. Showing what you last loaded.'
-    : syncState.error ? 'Saved on your phone, will send when you are back online (' + queue.length + ' waiting).'
+    : syncState.error ? (LS.mem ? 'Not sent yet. Keep this page open until you have signal (' : 'Saved on your phone, will send when you are back online (') + queue.length + ' waiting).'
     : queue.length ? 'Saving to ' + SAVED_TO + '…' : view.screen === 'ex' && sess && hasNums(sess.drafts[sess.current]) ? 'Tap Complete to send these sets to ' + SAVED_TO : 'Everything saved to ' + SAVED_TO; // sets logged with Log stay on the phone until Complete
   var k = syncState.error ? (queue.length ? 'held' : 'offline') : ''; if (k && k !== saidSync) say(el.textContent); saidSync = k || (queue.length ? saidSync : ''); // spoken once when the connection drops, not on every save or 30 s retry
 }
@@ -1297,11 +1298,12 @@ function parseWeight(input, unit) {
   if (v < range[0] || v > range[1]) return { error: v + ' ' + unit + ' looks wrong. Check the number on the scale.' };
   return { value: v };
 }
-function weightWarning(value, prev) {
+function weightWarning(value, prev, unit) {
   if (!(prev > 0)) return '';
   var pct = Math.abs(value - prev) / prev * 100;
-  return pct > 3 ? 'That is ' + pct.toFixed(1) + '% away from your last weigh-in (' + prev + '). Tap Save again if it is right.' : '';
+  return pct > 3 ? 'That is ' + pct.toFixed(1) + '% away from your last weigh-in (' + prev + (unit ? ' ' + unit : '') + '). Tap Save anyway if it is right.' : '';
 }
+function startW() { return parseFloat(data.startWeight) > 0 ? data.startWeight : ''; } // the sheet's Starting Weight cell can hold text ("TBC"): never show or subtract that
 var NUM_MAX = { steps: 100000, calories: 10000, protein: 1000, carbs: 1500, fats: 600, cardio: 600 };
 function parseNumberField(input, f) {
   var s = String(input).replace(/[,\s]/g, '').replace(/(kcal|cals?|g|mins?|steps)$/i, '');
@@ -1320,7 +1322,7 @@ function ciMissing(what, ask) { // a saved snapshot stops at the end of the week
   return what + (!data.checkIn || data.checkIn.today >= localIso() ? ' is not in your Check In tab yet. ' + (ask || MESSAGE_ADAM) + '.' : ' has not loaded from your sheet yet. It appears once you have signal.');
 }
 function ciPrev(date, id) { var p = null; data.checkIn.days.forEach(function (d) { var v = parseFloat(d.values[id]); if (d.date < date && v > 0) p = v; }); return p; }
-function numK(s) { var m = /(\d[\d,]*(?:\.\d+)?)\s*(k)?/i.exec(String(s)); if (!m) return 0; var v = parseFloat(m[1].replace(/,/g, '')); return Math.round(m[2] ? v * 1000 : v); } // "10k /d" is 10000, "12000/d AVG" is 12000
+function numK(s) { var m = /(\d[\d,]*(?:\.\d+)?)\s*(k\b)?/i.exec(String(s)); if (!m) return 0; var v = parseFloat(m[1].replace(/,/g, '')); return Math.round(m[2] ? v * 1000 : v); } // "10k /d" is 10000, "12000/d AVG" is 12000
 /* Weekday and weekend plans: a client with a plan tab named "Weekend ..." (or "(WE)") eats to that tab's targets on Saturday and
    Sunday and to the other tab's targets Monday to Friday. Calories and macros then follow the day; the week block menu keeps the
    weekly figure the sheet's own averages and points use. ponytail: weekend = Sat and Sun for everyone, a per-client setting if a
@@ -1464,7 +1466,7 @@ function renderToday() {
   else embers(fire.querySelector('.embers'), tl.heat);
   renderSync();
 }
-function streakLine(st) { return st.n ? st.n + (st.n === 1 ? ' day' : ' days') + ' in a row' + (st.best > st.n ? ', best ' + st.best : '') + '.' : st.best ? 'Fresh start today. Best run ' + st.best + ' days.' : 'Day 1. Log something and the run starts.'; }
+function streakLine(st) { return st.n ? st.n + (st.n === 1 ? ' day' : ' days') + ' in a row' + (st.best > st.n ? ', best ' + st.best : '') + '.' : st.best ? 'Fresh start today. Best run ' + st.best + (st.best === 1 ? ' day.' : ' days.') : 'Day 1. Log something and the run starts.'; }
 function joinAnd(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
 
 /* ---------- Today's lines and target rows. Nothing is scored on the phone (phase one): daily lines (calories, protein, steps) are
@@ -1713,7 +1715,7 @@ function renderLog() {
   if (wf) {
     var prev = ciPrev(date, wf.id), have = day.values[wf.id] || '';
     html += sec('var(--accent-strong)', 'scale', 'Weight', prev ? 'Last ' + prev + ' ' + wf.unit : 'First weigh-in',
-      '<label class="field"><div class="box"><input id="ciVal" inputmode="decimal" enterkeyhint="next" autocomplete="off" value="' + esc(have) + '" placeholder="' + esc(data.startWeight ? 'Started at ' + data.startWeight : '0.0') + '" aria-label="Weight in ' + esc(wf.unit) + '"><span class="unit">' + esc(wf.unit) + '</span></div>' +
+      '<label class="field"><div class="box"><input id="ciVal" inputmode="decimal" enterkeyhint="next" autocomplete="off" value="' + esc(have) + '" placeholder="' + esc(startW() ? 'Started at ' + startW() : '0.0') + '" aria-label="Weight in ' + esc(wf.unit) + '"><span class="unit">' + esc(wf.unit) + '</span></div>' +
       '<small' + (ciState.warn ? ' class="warn"' : '') + ' id="ciMsg">' + (ciState.msg ? esc(ciState.msg) : 'Weigh first thing, same scale.') + '</small></label>', have ? 'Logged' : '');
   }
   var moveFields = fieldsOfKind('number').filter(function (f) { return !f.group; });
@@ -1735,15 +1737,16 @@ function renderLog() {
   var tail = '';
   fieldsOfKind('toggle').forEach(function (f) { var on = day.values[f.id] === 'TRUE'; tail += '<button class="sw' + (on ? ' on' : '') + '" data-sw="' + f.id + '" role="switch" aria-checked="' + on + '"><span>' + esc(f.prompt || f.label) + '</span><span class="knob"></span></button>'; });
   fieldsOfKind('text').forEach(function (f) { tail += '<label class="field"><textarea data-entry="' + f.id + '" maxlength="1000" placeholder="Anything about today: ill, travelling, slept badly, a win" aria-label="' + esc(f.label) + '">' + esc(day.values[f.id] || '') + '</textarea></label>'; });
-  if (tail) html += sec('var(--ink-muted)', 'note', 'Anything else', 'A note Adam will read, and your Instagram post', tail);
+  if (tail) html += sec('var(--ink-muted)', 'note', 'Anything else', fieldsOfKind('toggle').length ? 'A note Adam will read, and your Instagram post' : 'A note Adam will read', tail);
   html += '<button class="btn strong" id="saveBtn" data-act="save-log" data-state="' + (window._saveState || 'idle') + '">' +
-    '<span class="st st-idle">' + (ciState.confirm ? 'Save anyway' : 'Save') + '</span><span class="st st-saving">Saving…</span><span class="st st-saved"><svg class="tickdraw" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Saved to ' + esc(SAVED_TO) + '</span><span class="st st-failed">Not sent yet, kept on your phone</span></button>';
+    '<span class="st st-idle">' + (ciState.confirm ? 'Save anyway' : 'Save') + '</span><span class="st st-saving">Saving…</span><span class="st st-saved"><svg class="tickdraw" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Saved to ' + esc(SAVED_TO) + '</span><span class="st st-failed">' + (LS.mem ? 'Not sent yet, keep this page open' : 'Not sent yet, kept on your phone') + '</span></button>';
   html += '<p class="sync" id="sync"></p></div></section>';
   $('app').innerHTML = html;
   renderSync();
 }
 function numberField(f, day, compact) {
-  var tg = targetOf(f, day.date), v = day.values[f.id] || '', hint = f.weekly ? fmtNum(weekTotal(f)) + ' ' + f.unit + ' so far this week' + (tg ? ', target ' + tg.text : '') : tg ? 'Target ' + tg.text : '';
+  var tg = targetOf(f, day.date), v = day.values[f.id] || '', tt = tg && (tg.n && (String(tg.text).match(/\d[\d,.]*/g) || []).length === 1 ? fmtNum(tg.n) + ' ' + f.unit : tg.text); // one number reads "12,000 steps", never the sheet's raw "12000/d AVG"; a range or "3 x 30 mins" stays as typed
+  var hint = f.weekly ? fmtNum(weekTotal(f)) + ' ' + f.unit + ' so far this week' + (tg ? ', target ' + tt : '') : tg ? 'Target ' + tt : '';
   return '<label class="field"><span>' + esc(f.label) + '</span><div class="box"><input data-entry="' + f.id + '" inputmode="numeric" enterkeyhint="next" autocomplete="off" value="' + esc(v) + '" placeholder="' + esc(tg && tg.n ? fmtNum(tg.n) + (compact ? '' : ' target') : '0') + '" aria-label="' + esc(f.label + ' in ' + f.unit) + '"><span class="unit">' + esc(f.unit) + '</span></div>' + (hint && !compact ? '<small>' + esc(hint) + '</small>' : '') + '</label>';
 }
 function weekStrip(today) {
@@ -1768,7 +1771,7 @@ function saveLog() {
         ciState.confirm = 'replace'; ciState.warn = true; ciState.msg = 'You already logged ' + have + ' for ' + shortDate(date) + '. Tap Save anyway to change it.';
         return confirmInPlace();
       } else {
-        var warn = weightWarning(r.value, ciPrev(date, wf.id));
+        var warn = weightWarning(r.value, ciPrev(date, wf.id), wf.unit);
         if (warn && ciState.confirm !== 'jump') { ciState.replace = ciState.confirm === 'replace' || !!have; ciState.confirm = 'jump'; ciState.warn = true; ciState.msg = warn; return confirmInPlace(); }
         pending.push({ q: { type: 'ci', date: date, field: wf.id, value: r.value, replace: ciState.confirm === 'replace' || !!ciState.replace || !!have, prev: have }, el: $('ciVal') });
       }
@@ -1876,7 +1879,7 @@ function selfList() { // one card per session of the week; the next one takes a 
     out.push('<li><button class="day' + (next ? ' next' : '') + (fin ? ' is-done' : '') + '" data-self="' + i + '" style="--i:' + (i - 1) + '"' + (fin || !next ? ' disabled' : '') + '>' + (next ? '<span class="pool"></span>' : '') +
       '<span class="mini">' + ringSvg(fin ? 1 : 0) + (fin ? '<i class="tick">' + icon('check') + '</i>' : '') + '</span>' +
       '<span class="grow"><b>' + esc(data.selfTraining) + ' ' + i + '</b><span>' + (fin ? 'Done this week' : next ? (todayDone ? 'Today is counted. Tap this after your next session.' : 'Trained today? Tap to count it.') : 'After session ' + (i - 1)) + '</span></span>' +
-      (fin ? '' : next ? '<span class="go start">Done today</span>' : '') + '</button></li>');
+      (fin || !next || todayDone ? '' : '<span class="go start">Done today</span>') + '</button></li>'); // no button label once today is counted: a tap would only be refused
   }
   return '<ul class="days">' + out.join('') + '</ul><p class="meta" style="margin-top:var(--s-3)">Each tap marks today as a training day in your sheet. One session a day counts.</p>';
 }
@@ -1913,7 +1916,7 @@ function sessionList() {
 }
 function isoOfTime(t) { var d = new Date(t); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
 function renderWorkout() {
-  $('app').innerHTML = '<section class="screen"><h1 class="t l">Week ' + data.week + '</h1><p class="meta">' + (data.weekStart ? 'Week starting ' + esc(fmtDate(data.weekStart)) + '. ' : '') + sessionsDone() + ' of ' + trainingTarget() + ' sessions done.</p>' + LAB.html('workout:top') +
+  $('app').innerHTML = '<section class="screen"><h1 class="t l">Week ' + data.week + '</h1><p class="meta">' + (data.weekStart ? 'Week starting ' + esc(fmtDate(data.weekStart)) + '. ' : '') + sessionsDone() + ' of ' + trainingTarget() + (trainingTarget() === 1 ? ' session' : ' sessions') + ' done.</p>' + LAB.html('workout:top') +
     '<p class="sync" id="sync"></p>' + sessionList() + '</section>';
   renderSync();
 }
@@ -2069,7 +2072,7 @@ function renderEx(still) {
   var p = prevOf(x), d = draft(x.name), n = setCount(x), left = remaining().length, cur = curSet(x, d);
   var rest = /^\d+$/.test(x.rest) ? x.rest + 's' : '', u = unitOf(x), su = lab() ? setupOf(x) : '', pn = p ? (lab() ? noteIn(p.comment) : p.comment) : '';
   var html = '<section class="screen ex' + (still ? ' still' : '') + '">' + topBar(sess.day, 'Week ' + data.week + ', ' + (left ? left + (left === 1 ? ' exercise left' : ' exercises left') : 'all done'), 'workout', '<button class="pill" data-go="ov">Whole session</button>') +
-    '<h1>' + esc(x.name) + '</h1><ul class="target"><li><b>' + esc(x.sets || n) + '</b>sets</li><li><b>' + esc(x.reps) + '</b>reps</li>' + (rest ? '<li><b>' + esc(rest) + '</b>rest</li>' : '') + '</ul>' +
+    '<h1>' + esc(x.name) + '</h1><ul class="target"><li><b>' + esc(x.sets || n) + '</b>sets</li>' + (x.reps ? '<li><b>' + esc(x.reps) + '</b>reps</li>' : '') + (rest ? '<li><b>' + esc(rest) + '</b>rest</li>' : '') + '</ul>' +
     (x.video ? '<a class="video" href="' + esc(x.video) + '" target="_blank" rel="noopener">' + icon('play') + 'Watch the demo</a>' : '') +
     (su && !exUi.setupOpen ? '<button class="setup" data-setup aria-label="Edit machine setup"><b>Setup</b> ' + esc(su) + '</button>' : '') +
     '<p class="sync" id="sync"></p>' +
@@ -2136,7 +2139,8 @@ function paintRest() {
   if (!$('restT')) $('rest').innerHTML = '<div class="restbar" role="timer"><div class="in"><div class="t"><span id="restT"></span><small id="restNext" aria-live="polite"></small></div>' +
     '<button class="chip" data-rest="-15" aria-label="15 seconds less">-15</button><button class="chip" data-rest="15" aria-label="15 seconds more">+15</button><button class="chip skip" data-rest="skip">Skip</button><i class="track" id="restTrack"></i></div></div>';
   var left = restLeft();
-  $('restT').textContent = mmss(left); $('restNext').textContent = restNote(); $('restTrack').style.width = (100 * left / REST.total) + '%';
+  var nt = restNote(); if ($('restNext').textContent !== nt) $('restNext').textContent = nt; // only when it changes: a rewrite every second can make a screen reader repeat it
+  $('restT').textContent = mmss(left); $('restTrack').style.width = (100 * left / REST.total) + '%';
   $('app').classList.add('resting');
 }
 function renderOv() {
@@ -2147,7 +2151,7 @@ function renderOv() {
     var p = prevOf(x);
     html += '<li class="item' + (isDone ? ' is-done' : isSkip ? ' is-skipped' : isCur ? ' is-current' : '') + '">' +
       '<i class="tick' + (isDone ? '' : ' off') + '">' + icon('check') + '</i><span class="info"><b>' + esc(name) + '</b><span>' +
-      (isDone && !hasNums(sess.drafts[name] || { kg: [], reps: [] }) ? 'Completed, no sets logged' : esc(x.sets) + ' x ' + esc(x.reps) + (isDone ? ', logged' : isSkip ? ', skipped' : p ? (p.week === data.week - 1 ? ', last week ' : ', last time week ') + p.week : '')) + '</span></span>' +
+      (isDone && !hasNums(sess.drafts[name] || { kg: [], reps: [] }) ? 'Completed, no sets logged' : (x.sets || x.reps ? esc(x.sets) + (x.sets && x.reps ? ' x ' : '') + esc(x.reps) : 'No target set') + (isDone ? ', logged' : isSkip ? ', skipped' : p ? (p.week === data.week - 1 ? ', last week ' : ', last time week ') + p.week : '')) + '</span></span>' +
       (isSkip ? '<button class="chip go" data-act="unskip" data-n="' + esc(name) + '">Undo skip</button>'
         : isDone ? '<button class="chip" data-act="edit" data-n="' + esc(name) + '">Edit</button>'
         : '<button class="chip go" data-act="go" data-n="' + esc(name) + '">' + (isCur ? 'Resume' : 'Do now') + '</button><button class="chip skip" data-act="skip" data-n="' + esc(name) + '">Skip</button>') + '</li>';
@@ -2178,15 +2182,20 @@ function renderFin() {
   var done = sessionsDone(), of = trainingTarget(), trained = sess.done.length > 0, n = sess.order.length;
   var mins = sess.startedAt && sess.lastAt ? Math.round((sess.lastAt - sess.startedAt) / 60000) : -1;
   var parts = [n + (n === 1 ? ' exercise' : ' exercises')].concat(beat ? [beat + ' beat'] : [], held ? [held + ' held'] : [], skipN ? [skipN + ' skipped'] : []);
-  $('app').innerHTML = '<section class="screen fin"><div class="hero" style="margin-top:0">' + ringSvg(of ? done / of : 0, 'hero') + '<div><div class="n on"><span id="finDone">0</span><span class="of"> of ' + of + '</span></div><p class="meta">sessions this week.</p><p class="meta">' + (trained ? 'Training day marked in your sheet.' : 'Nothing logged, so your sheet is unchanged.') + '</p></div></div>' +
-    '<div class="moved"><span class="huge" id="finKg">0</span><small>kg moved</small>' + (mins < 0 ? '' : '<p class="meta">' + (mins < 1 ? 'Under a minute' : mins + ' min') + ', first set to last set</p>') + '</div>' +
+  $('app').innerHTML = '<section class="screen fin"><div class="hero" style="margin-top:0">' + ringSvg(of ? done / of : 0, 'hero') + '<div><div class="n on"><span id="finDone">0</span><span class="of"> of ' + of + '</span></div><p class="meta">' + (of === 1 ? 'session' : 'sessions') + ' this week.</p><p class="meta" id="finMark"></p></div></div>' +
+    (moved || mins >= 0 ? '<div class="moved">' + (moved ? '<span class="huge" id="finKg">0</span><small>kg moved</small>' : '') + (mins < 0 ? '' : '<p class="meta">' + (mins < 1 ? 'Under a minute' : mins + ' min') + ', first set to last set</p>') + '</div>' : '') + // no "0 kg moved" after a bodyweight or plate session
     '<h1 class="t l">' + esc(sess.day) + (trained ? ' done' : ' skipped') + '</h1><p class="meta">' + parts.join(', ') + '.</p>' +
     '<p class="sync" id="sync"></p><div class="sechead"><b>Records</b>' + (lastWk ? '<span>Best set, against week ' + lastWk + '</span>' : '') + '</div><ul class="recs">' + rows + '</ul>' + LAB.html('fin:actions', { day: day }) +
     '<button class="btn quiet" data-go="today">Back to today</button></section>';
   renderSync();
   if (window._finShown !== sess.day + data.week) { window._finShown = sess.day + data.week; buzz([20, 30, 40]); }
   countUp($('finDone'), Math.max(0, done - 1), done);
-  countUp($('finKg'), 0, Math.round(moved), '', tok('--t-hero'));
+  if ($('finKg')) countUp($('finKg'), 0, Math.round(moved), '', tok('--t-hero'));
+}
+function finMark() { // the done screen's line under the ring: only claims what is true right now (renderSync keeps it current)
+  if (!sess || !sess.done.length) return 'Nothing logged, so no training day marked.';
+  if (!data.checkIn || !fieldsOfKind('training').length) return 'Session logged.';
+  return syncState.error && queue.some(function (q) { return q.exercise && q.date; }) ? 'Your training day goes to your sheet when you are back online.' : 'Training day marked in your sheet.'; // the dated exercise save is what marks the day
 }
 function sentKg(d) { return d.kg.map(function (k, i) { return bwKg(k) !== null && !filled(d.reps[i]) ? '' : k; }); } // a BW set with no reps is not a set
 function commit(name, skip) {
@@ -2206,14 +2215,20 @@ function skipEx(name) { // Skip never drops sets already logged on the phone: wi
 
 /* ---------- Plan: meals, targets, supplements, cardio notes, shopping list ---------- */
 function loadPlan() {
-  var ft = data.features || {}; if (!(ft.plan || ft.supps) || !api.getPlan) return;
+  var ft = data.features || {}; if (!(ft.plan || ft.supps) || !api.getPlan || planBusy) return;
+  planBusy = true;
   api.getPlan().then(function (p) {
+    planBusy = false;
     if (!p) return; var was = JSON.stringify((plan && plan.targets) || {}); plan = p; store('cw:plan', plan);
     if (['plan', 'shop', 'meals', 'mealplan', 'supps', 'cardio'].indexOf(view.screen) > -1) { var y = document.body.scrollTop; show(view.screen === 'mealplan' ? 'mealplan:' + (view.mealTab || 0) : view.screen); document.body.scrollTop = y; } // same: keep the client's place
     else if (view.screen === 'log' && !logDirty()) renderLog();
     else if (view.screen === 'today' && data.checkIn && JSON.stringify(plan.targets || {}) !== was) keepFocus(renderToday); // calories and protein rows need plan targets; a re-render carries the cascade on (.again)
-  }, function () {});
+  }, function () { // no plan to show and the load failed: say so. Opening Plan again retries (renderPlan)
+    planBusy = false; var s = !plan && view.screen === 'plan' && document.querySelector('#app .skel');
+    if (s) s.outerHTML = '<p class="note warn">Could not load your plan. Check your signal, then tap Plan again.</p>';
+  });
 }
+var planBusy = false;
 function planTargets() { var mp = dayPlan(localIso()) || (plan && plan.plans && plan.plans[0]); return (mp && mp.targets) || (plan && plan.targets) || {}; } // today's plan: the weekend tab at the weekend
 function num0(v) { return Math.round(num(v)); }
 function mealKcal(m) { return m.totals ? num0(m.totals.calories) : m.foods.reduce(function (n, f) { return n + num(f.calories); }, 0); }
@@ -2223,13 +2238,13 @@ function renderPlan() {
   var ft = data.features || {}, again = !!document.querySelector('#app .screen.planhub'), html = '<section class="screen"><h1 class="t l">Plan</h1>';
   if (ft.gated) { $('app').innerHTML = html + '<p class="note">Your plan appears here once it goes live.</p></section>'; return; } // hub: before live
   if (!(ft.plan || ft.supps)) { $('app').innerHTML = html + '<p class="note">Your meal plan and supplements are not switched on in the app yet. ' + MESSAGE_ADAM + '.</p></section>'; return; }
-  if (!plan) { $('app').innerHTML = html + '<div class="skel"><i style="height:88px"></i><i style="height:88px"></i><i style="height:88px"></i></div></section>'; return; }
+  if (!plan) { $('app').innerHTML = html + '<div class="skel"><i style="height:88px"></i><i style="height:88px"></i><i style="height:88px"></i></div></section>'; loadPlan(); return; } // retry on every open while there is no plan
   var t = planTargets(), plans = plan.plans || [], supps = plan.supplements || [], cardio = plan.cardio || [];
   html += '<p class="meta">What Adam has set for you.</p>';
   if (t.calories) html += '<div class="targets"><div><b>' + esc(fmtNum(t.calories)) + '</b><span>kcal</span></div><div><b>' + esc(t.protein) + '</b><span>protein g</span></div><div><b>' + esc(t.carbs) + '</b><span>carbs g</span></div><div><b>' + esc(t.fats) + '</b><span>fats g</span></div></div>';
   html += LAB.html('plan:top');
   html += '<div class="entries">';
-  if (ft.plan) html += entry('meals', 'meal', 'Meal plans', plans.length ? plans.length + (plans.length === 1 ? ' plan, ' : ' plans, ') + plans.reduce(function (n, p) { return n + p.meals.length; }, 0) + ' meals, plus your shopping list' : 'No meals in your sheet yet');
+  if (ft.plan) html += entry('meals', 'meal', 'Meal plans', plans.length ? plans.length + (plans.length === 1 ? ' plan, ' : ' plans, ') + (function (n) { return n + (n === 1 ? ' meal' : ' meals'); })(plans.reduce(function (n, p) { return n + p.meals.length; }, 0)) + ', plus your shopping list' : 'No meals in your sheet yet');
   if (ft.supps) html += entry('supps', 'supp', 'Supplements', supps.length ? supps.length + ' to take, with doses and timing' : 'Nothing listed yet');
   if (ft.plan) html += entry('cardio', 'steps', 'Cardio and steps', cardio.length ? cardio.map(function (r) { return r.duration; }).filter(Boolean).join(', ') : 'Nothing listed yet');
   if (ft.plan) html += entryLink(WMF_URL, 'list', 'Weekend meal planner', 'Eating out this weekend? Pick the meal that fits your plan');
@@ -2259,7 +2274,7 @@ function renderMealPlan() {
   if (!mp) return show('meals');
   var t = mp.targets || {}, sum = { calories: 0, protein: 0, carbs: 0, fats: 0 };
   mp.meals.forEach(function (m) { ['calories', 'protein', 'carbs', 'fats'].forEach(function (k) { sum[k] += num(m.totals && m.totals[k]); }); });
-  var html = '<section class="screen">' + topBar(mp.tab, mp.meals.length + ' meals, ' + fmtNum(Math.round(sum.calories)) + ' kcal a day', 'meals');
+  var html = '<section class="screen">' + topBar(mp.tab, mp.meals.length + (mp.meals.length === 1 ? ' meal, ' : ' meals, ') + fmtNum(Math.round(sum.calories)) + ' kcal a day', 'meals');
   if (t.calories) html += '<div class="targets"><div><b>' + esc(fmtNum(t.calories)) + '</b><span>kcal</span></div><div><b>' + esc(t.protein) + '</b><span>protein g</span></div><div><b>' + esc(t.carbs) + '</b><span>carbs g</span></div><div><b>' + esc(t.fats) + '</b><span>fats g</span></div></div>';
   html += mp.meals.map(function (m, k) {
     return '<div class="pcard"><div class="hd"><div><span class="tag">Meal ' + (k + 1) + '</span><b>' + esc(m.name || 'Meal') + '</b></div>' +
@@ -2439,7 +2454,7 @@ function chartBlock(rs) {
   var html = modes.length > 1 ? '<div class="seg">' + modes.map(function (m) { return '<button data-pmode="' + m[0] + '" aria-pressed="' + (m[0] === PCHART.mode) + '">' + m[1] + '</button>'; }).join('') + '</div>' : '';
   if (PCHART.mode === 'weight') {
     return html + (rs.length ? chartSvg() : '') + '<p class="cap">' + (c.trend ? 'Trend <b>' + c.trend.value + ' ' + esc(wf.unit) + '</b>, ' + (c.trend.steady ? 'holding steady.' : (c.trend.perWeek < 0 ? 'coming down' : 'going up') + ' about ' + Math.abs(c.trend.perWeek) + ' ' + esc(wf.unit) + ' a week.')
-      : rs.length ? 'Your trend line appears after 2 weeks of weigh-ins. ' + Math.min(rs.length, 6) + ' of 6 so far.' : 'Your weight line starts with your first weigh-in on Log.') + (data.startWeight ? ' Started at ' + esc(data.startWeight) + ' ' + esc(wf ? wf.unit : '') + '.' : '') + '</p>';
+      : rs.length ? 'Your trend line appears after 2 weeks of weigh-ins. ' + Math.min(rs.length, 6) + ' of 6 so far.' : 'Your weight line starts with your first weigh-in on Log.') + (startW() ? ' Started at ' + esc(startW()) + ' ' + esc(wf ? wf.unit : '') + '.' : '') + '</p>';
   }
   var series = PCHART.mode === 'measure' ? measureSeries() : strengthSeries(), onSet = PCHART.on[PCHART.mode] || {};
   var withData = series.filter(function (s) { return s.pts.length; }), on = withData.filter(function (s) { return onSet[s.key]; }), allOn = withData.length > 0 && on.length === withData.length;
@@ -2465,7 +2480,7 @@ function renderProgress() {
   var c = data.checkIn, wf = weightField(), tw = c.thisWeek && wf && c.thisWeek.avg[wf.id], lw = c.lastWeek && wf && c.lastWeek.avg[wf.id], rs = readings();
   var diff = tw && lw ? Math.round((num(tw) - num(lw)) * 10) / 10 : null;
   html += '<div class="hero" style="align-items:flex-start"><div><div class="big on">' + (tw ? esc(tw) : rs.length ? esc(rs[rs.length - 1].v) : '&ndash;') + '</div><p class="meta">' + (tw ? 'average this week' : rs.length ? 'last weigh-in' : 'no weigh-ins yet') + '</p></div>' +
-    (diff !== null ? '<div style="margin-left:auto;text-align:right"><div class="big">' + (diff > 0 ? '+' : '') + diff + '</div><p class="meta">vs week ' + c.lastWeek.week + '</p></div>' : data.startWeight && rs.length ? '<div style="margin-left:auto;text-align:right"><div class="big">' + (function (d) { return (d > 0 ? '+' : '') + d; })(Math.round((rs[rs.length - 1].v - parseFloat(data.startWeight)) * 10) / 10) + '</div><p class="meta">since the start</p></div>' : '') + '</div>';
+    (diff !== null ? '<div style="margin-left:auto;text-align:right"><div class="big">' + (diff > 0 ? '+' : '') + diff + '</div><p class="meta">vs week ' + c.lastWeek.week + '</p></div>' : startW() && rs.length ? '<div style="margin-left:auto;text-align:right"><div class="big">' + (function (d) { return (d > 0 ? '+' : '') + d; })(Math.round((rs[rs.length - 1].v - parseFloat(data.startWeight)) * 10) / 10) + '</div><p class="meta">since the start</p></div>' : '') + '</div>';
   html += LAB.html('progress:weight');
   html += '<div class="pchart" id="pchart">' + chartBlock(rs) + '</div>';
   html += LAB.html('progress:cards');
@@ -2511,7 +2526,7 @@ function renderCheckin() {
   var html = '<section class="screen ci"><h1 class="t l">Check in</h1><p class="meta">Week ' + wk + '. ' + (n.length ? (done === n.length ? 'All in. Nice one.' : done + ' of ' + n.length + ' done.') : '') + (url && !sent ? ' Tap the tick on the form once it is sent.' : '') + '</p>';
   html += '<div class="tlist">' +
     (url ? ciCard(0, '', 'Check-in form', sent ? 'Sent, week ' + wk : 'Open the form', sent, url) : '<div class="trow" style="--i:0"><span class="tl"><span>Check-in form</span><b>Not linked yet. ' + MESSAGE_ADAM + '.</b></span></div>') +
-    (ft.measure ? ciCard(1, 'measure', 'Measurements', mDone ? 'Week ' + wk + ' logged' : 'Six measurements', mDone) : '') +
+    (ft.measure ? ciCard(1, 'measure', 'Measurements', mDone ? 'Week ' + wk + ' logged' : (function (n) { return !n || n === 6 ? 'Six measurements' : n + (n === 1 ? ' measurement' : ' measurements'); })(data.measurements && data.measurements.fields ? data.measurements.fields.length : 0), mDone) : '') +
     (ft.photos ? ciCard(2, 'photos', 'Progress photos', pDone ? 'Week ' + wk + ' uploaded' : 'Front, side and back', pDone) : '') + '</div>';
   html += '<div class="pcard" style="--i:3;margin-top:var(--s-5)"><div class="hd"><div><span class="tag">Deadline</span><b>Sunday, 12 noon</b></div></div>' +
     '<p class="dl">Send your check in any time from Friday. Anything in by Sunday midday is guaranteed a place in Adam\'s Sunday review. Later than that and it may wait until the following week.</p></div>';
@@ -2654,7 +2669,7 @@ function renderPhotos() {
   var done = photos.filter(function (p) { return p.status === 'done'; }).length;
   $('app').innerHTML = '<section class="screen">' + topBar('Progress photos', 'Week ' + data.week, 'checkin') +
     '<p class="meta">Front, side and back, same light and spot each week. They go straight into your Week ' + data.week + ' photos folder.' + (done ? ' <b>' + done + ' uploaded.</b>' : '') + '</p>' +
-    '<label class="pick">' + icon('plus') + '<span>Add photos</span><input type="file" id="photoIn" accept="image/*" multiple></label>' +
+    '<label class="pick">' + icon('plus') + '<span>Add photos</span><input class="sr" type="file" id="photoIn" accept="image/*" multiple></label>' +
     (photos.length ? '<p class="meta" style="margin-top:var(--s-2)">Keep this screen open until each photo says Uploaded.</p>' : '') +
     '<div class="thumbs">' + photos.map(function (x, i) {
       return '<figure><img src="' + x.url + '" alt="Photo ' + (i + 1) + '"><figcaption>' + esc(x.label) + (x.status === 'failed' ? '<br><button class="chip skip" data-retry="' + i + '">Try again</button>' : '') + '</figcaption></figure>';
@@ -5837,7 +5852,7 @@ function refresh() {
     LAB.start(); LAB.fire('data', data); // trial screens are registered before the render below; both do nothing without the switch
     if (first) resume(); else if (TABS[view.screen]) { var y = document.body.scrollTop; resume(); document.body.scrollTop = y; } // a background refresh must not move the page under the finger
     else if (view.screen === 'log' && !logDirty()) renderLog();
-    flush();
+    syncState.error = ''; flush(); // fresh data arrived, so the phone is online: drop a stale "Offline" line
   }, function (err) {
     refreshing = false;
     if (!data) $('app').innerHTML = '<div class="err"><b>Could not load your plan.</b>' + esc((err && err.message) || 'Check your signal and reopen the link.') + '</div>';
