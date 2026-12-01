@@ -1415,7 +1415,51 @@ function streak() { // consecutive days with something logged, counted back from
 function selfMode() { return !!(data.selfTraining && !data.days.length); } // the client runs their own training: sessions are the week's Training days in Check In
 function trainingDays() { var c = data.checkIn, wk = c && c.thisWeek ? c.thisWeek.week : -1; return c ? c.days.filter(function (d) { return d.week === wk && d.date <= localIso() && /^train/i.test(String(d.values.training || '')); }).length : 0; }
 function sessionsDone() { return selfMode() ? trainingDays() : data.days.filter(dayDone).length; }
-function trainingTarget() { var t = data.checkIn && data.checkIn.thisWeek && data.checkIn.thisWeek.targets; return (t && t.trainingdays) || data.days.length || (selfMode() ? data.selfSessions || 2 : 0); }
+function trainingTarget() {
+  var t = data.checkIn && data.checkIn.thisWeek && data.checkIn.thisWeek.targets, n = (t && t.trainingdays) || data.days.length || (selfMode() ? data.selfSessions || 2 : 0);
+  // on the rotation the week holds what three on, one off still fits, whatever the sheet's own target says: all of them or
+  // one fewer (6 or 5), never a "missed" sixth. Never lower than one fewer: extra days off must still read as short
+  return rota() ? Math.max(data.days.length - 1, Math.min(data.days.length, Math.max(sessionsDone(), trainingDays()) + rotaLeft())) : n;
+}
+/* Rotation: the owner trains three days on and one off, so his six sessions run over eight days and not Monday to Sunday
+   (Adam, 1 Dec 2026). His app only (lab()): the next session is the one after the last logged, the week counts what the
+   rotation fits, and the day after three training days is a rest day. Nothing here is written to the sheet.
+   ponytail: a client on a rotating split needs a switch in their own sheet, which means a backend redeploy. */
+function rota() { return lab() && data.rota !== false && !selfMode() && data.days.length > 1; } // rota: only the test mock sends it (false), so the trial features can be tested without it
+function trainedDay(iso) { var d = ciDay(iso); return !!d && /^train/i.test(String(d.values.training || '')); }
+function rotaRun(iso) { var n = 0; while (n < 3 && trainedDay(addDaysIso(iso, -n))) n++; return n; } // training days in a row up to and including iso, 3 at most
+function rotaLeft() { // sessions that still fit from now to Sunday; a day already trained is not counted again
+  var today = localIso(), on = trainedDay(today), d = on ? addDaysIso(today, 1) : today, run = rotaRun(on ? today : addDaysIso(today, -1));
+  var end = addDaysIso(today, 6 - (dateOf(today).getDay() + 6) % 7), k = 0;
+  for (; d <= end; d = addDaysIso(d, 1)) { if (run >= 3) run = 0; else { run++; k++; } }
+  return k;
+}
+function restToday() { return rota() && !trainedDay(localIso()) && rotaRun(addDaysIso(localIso(), -1)) >= 3; }
+// The next session. For everyone: the first one not done, in the sheet's order. On the rotation: the one after the last
+// logged. A week holds one stretch of the rotation (say 6, 1, 2, 3, 4), so in a part-done week the last one logged is the
+// one whose follower is not logged. With nothing logged yet this week the phone's own record of last week's sessions says
+// which came last (a full week of six cannot tell); without one, the sheet's latest week with anything in it decides.
+// ponytail: the sheet holds no date per session, so a skipped one mid-rotation is told apart by the phone's record only
+function nextDay() {
+  var open = data.days.filter(function (d) { return !dayDone(d); }), n = data.days.length;
+  if (!rota() || open.length < 2) return open[0];
+  function inWeek(d, w) { return w === data.week ? !!dayDone(d) : d.exercises.some(function (x) { return hasNums(x.history[w]); }); }
+  function when(d, w) { var s = load('cw:s:' + w + ':' + d.name, null), t = (s && s.lastAt) || 0; return Date.now() - t < 21 * 864e5 ? t : 0; } // these records are never cleared: one over three weeks old is an older block's same week number
+  function lastOf(w, ends) { // of these sessions of week w, the one the phone logged last; else the furthest down the sheet
+    var best = ends[ends.length - 1], at = 0;
+    ends.forEach(function (i) { var t = when(data.days[i], w); if (t > at) { at = t; best = i; } });
+    return best;
+  }
+  var last = -1;
+  for (var w = data.week; w >= 1 && last < 0; w--) {
+    var D = data.days.map(function (d) { return inWeek(d, w); }), all = [], ends = [];
+    D.forEach(function (on, i) { if (on) { all.push(i); if (!D[(i + 1) % n]) ends.push(i); } });
+    if (!all.length) continue; // an empty week moves nothing on
+    last = ends.length ? lastOf(w, ends) : all.some(function (i) { return when(data.days[i], w); }) ? lastOf(w, all) : n - 1; // a full week: the phone's record, else it ran top to bottom
+  }
+  var nx = last < 0 ? open[0] : data.days[(last + 1) % n];
+  return dayDone(nx) ? open[0] : nx;
+}
 function ringSvg(frac, cls) {
   var r = 48, C = 2 * Math.PI * r, off = C * (1 - Math.max(0, Math.min(1, frac || 0)));
   return '<svg class="ring' + (cls ? ' ' + cls : '') + '" viewBox="0 0 112 112" aria-hidden="true"><circle class="track" cx="56" cy="56" r="' + r + '"/>' +
@@ -1673,7 +1717,7 @@ function cell(label, v, unit, tg) {
 function nextSession(t) {
   if (!data.days.length && data.week === 0) return '<p class="note">This is your tracking week. Your plan starts on Monday.</p>'; // hub: week 0
   if (!data.days.length) return '<p class="note warn">Week ' + data.week + ' is not in your plan yet. ' + MESSAGE_ADAM + '.</p>';
-  var trained = t && /^train/i.test(t.values.training || ''), done = sessionsDone(), nxt = data.days.filter(function (d) { return !dayDone(d); })[0];
+  var trained = t && /^train/i.test(t.values.training || ''), done = sessionsDone(), nxt = nextDay();
   var html = '<h2 class="sec">Training</h2>';
   if (!nxt) return html + '<div class="session"><div><b>All ' + data.days.length + ' sessions logged</b><p class="meta">Week ' + data.week + ' done.</p></div>' + '<button class="btn auto quiet" data-go="workout">See them</button></div>';
   var beat = ''; nxt.exercises.some(function (x) { var l = lastSet(prevOf(x), 0); if (l) { beat = 'To beat: ' + esc(x.name) + ' ' + esc(loadTxt(l.kg, unitOf(x))) + ' x ' + esc(trimNum(l.reps)); return true; } return false; });
@@ -1940,13 +1984,13 @@ function sessionList() {
   if (selfMode()) return selfList();
   if (!data.days.length && data.week === 0) return '<p class="note">This is your tracking week. Your plan starts on Monday.</p>'; // hub: week 0
   if (!data.days.length) return '<p class="note warn">Week ' + data.week + ' is not in your plan yet. ' + MESSAGE_ADAM + '.</p>';
-  var nextDay = data.days.filter(function (d) { return !dayDone(d); })[0];
+  var nextUp = nextDay();
   return '<ul class="days">' + data.days.map(function (d, i) {
     var s = load(sessKey(d.name), null), n = d.exercises.length;
     var names = d.exercises.map(function (x) { return x.name; });
     var doneN = d.exercises.filter(function (x) { return hasNums(x.history[data.week]) || (s && s.done.indexOf(x.name) > -1 && hasNums(s.drafts[x.name])); }).length; // numbers in the sheet or in the draft: a Complete with no sets is not logged
     var skipped = s ? s.skipped.filter(function (nm) { return names.indexOf(nm) > -1; }).length : 0;
-    var finished = dayDone(d), isNext = d === nextDay; // every exercise logged or skipped: the session is done, the tick says so
+    var finished = dayDone(d), isNext = d === nextUp; // every exercise logged or skipped: the session is done, the tick says so
     var last = 0; d.exercises.forEach(function (x) { var p = prevOf(x); if (p && p.week > last) last = p.week; });
     var sub = finished ? doneN + ' of ' + n + ' logged' + (skipped ? ', ' + skipped + ' skipped' : '') + ', done ' + (s && s.lastAt && isoOfTime(s.lastAt) === localIso() ? 'today' : 'this week')
       : doneN || last ? doneN + ' of ' + n + ' logged' + (last ? ', last logged week ' + last : '') : 'First time';
@@ -1958,7 +2002,7 @@ function sessionList() {
 }
 function isoOfTime(t) { var d = new Date(t); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
 function renderWorkout() {
-  $('app').innerHTML = '<section class="screen"><h1 class="t l">Week ' + data.week + '</h1><p class="meta">' + (data.weekStart ? 'Week starting ' + esc(fmtDate(data.weekStart)) + '. ' : '') + sessionsDone() + ' of ' + trainingTarget() + (trainingTarget() === 1 ? ' session' : ' sessions') + ' done.</p>' + LAB.html('workout:top') +
+  $('app').innerHTML = '<section class="screen"><h1 class="t l">Week ' + data.week + '</h1><p class="meta">' + (data.weekStart ? 'Week starting ' + esc(fmtDate(data.weekStart)) + '. ' : '') + sessionsDone() + ' of ' + trainingTarget() + (trainingTarget() === 1 ? ' session' : ' sessions') + ' done.</p>' + (restToday() && nextDay() ? '<p class="note" id="rotaRest">Rest day today: three days on, one off. Next up: ' + esc(nextDay().name) + '.</p>' : '') + LAB.html('workout:top') +
     '<p class="sync" id="sync"></p>' + sessionList() + '</section>';
   renderSync();
 }
