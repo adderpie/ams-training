@@ -1166,14 +1166,14 @@ var FNS = { getData: 'getData', save: 'saveExercise', saveCheckIn: 'saveCheckIn'
   uploadPhoto: 'uploadPhoto', getWeeklyForm: 'getWeeklyForm', saveWeeklyCheckIn: 'saveWeeklyCheckIn' };
 var api = {};
 function timed(fn) { // a call that never settles would pin the queue: give up after 90 s and let the retry timer try again
-  return function (p) { return Promise.race([fn(p), new Promise(function (_, no) { setTimeout(function () { no(new Error('No reply from the sheet yet. Check your signal.')); }, 90000); })]); };
+  return function (p, keep) { return Promise.race([fn(p, keep), new Promise(function (_, no) { setTimeout(function () { no(new Error('No reply from the sheet yet. Check your signal.')); }, 90000); })]); };
 }
 Object.keys(FNS).forEach(function (k) {
-  api[k] = (typeof google !== 'undefined' && google.script) ? timed(gs(FNS[k])) : SCRIPT ? timed(function (p) { return post(FNS[k], p); }) : null;
+  api[k] = (typeof google !== 'undefined' && google.script) ? timed(gs(FNS[k])) : SCRIPT ? timed(function (p, keep) { return post(FNS[k], p, keep); }) : null;
 });
 if (!api.getData) api = mockApi();
-function post(fn, p) { // text/plain body: no CORS preflight, Apps Script answers with JSON {ok, result|error}
-  return fetch('https://script.google.com/macros/s/' + SCRIPT + '/exec', { method: 'POST', body: JSON.stringify({ fn: fn, c: CLIENT, k: KEY, p: p }) })
+function post(fn, p, keep) { // text/plain body: no CORS preflight, Apps Script answers with JSON {ok, result|error}. keep: the request outlives a closed page
+  return fetch('https://script.google.com/macros/s/' + SCRIPT + '/exec', { method: 'POST', keepalive: !!keep, body: JSON.stringify({ fn: fn, c: CLIENT, k: KEY, p: p }) })
     .then(function (r) { return r.json(); }).catch(function () { throw new Error(''); }) // no signal or a non-JSON reply: an empty message lets each caller show its own plain line
     .then(function (j) { if (!j.ok) throw new Error(j.error); return j.result; });
 }
@@ -1234,12 +1234,19 @@ function enqueue(p) {
   queue = queue.filter(function (q) { return qKey(q) !== qKey(p); });
   queue.push(p); store('cw:q', queue); flush();
 }
-function flush() {
-  if (syncState.busy || !queue.length) return renderSync();
-  syncState.busy = true; renderSync();
-  var p = queue[0], got = null; // got: the reply, once its handler below has run without throwing
-  var call = p.type === 'ci' ? api.saveCheckIn(p) : p.type === 'task' ? api.saveTask(p) : p.type === 'ms' ? api.saveMeasurement(p) : p.type === 'wc' ? api.saveWeeklyCheckIn(p) : api.save(p);
-  function fin() { syncState.busy = false; if (queue.length && !syncState.error) flush(); else renderSync(); }
+var flying = []; // sent and not answered yet. In memory only: a page that is killed forgets it, and the queue sends those again next time
+function idle(q) { var k = qKey(q); return !flying.some(function (f) { return qKey(f) === k; }); } // by key: a newer value never overtakes the older one still on its way
+function flush() { // one at a time, and never while an early one is still out: it would queue behind it at the sheet and could be refused
+  if (flying.length || !queue.length) return renderSync();
+  syncState.busy = true; renderSync(); send(queue[0]);
+}
+// away: sent as the app is hidden, alongside the one in turn. The sheet takes one save at a time and gives up on one that
+// waits over 15 s, so a failed one is expected: it says nothing and takes its normal turn again.
+function send(p, away) {
+  var got = null; // got: the reply, once its handler below has run without throwing
+  flying.push(p);
+  var call = p.type === 'ci' ? api.saveCheckIn(p, away || document.hidden) : p.type === 'task' ? api.saveTask(p) : p.type === 'ms' ? api.saveMeasurement(p) : p.type === 'wc' ? api.saveWeeklyCheckIn(p) : api.save(p);
+  function fin() { flying.splice(flying.indexOf(p), 1); if (!away) syncState.busy = false; if (queue.length && !syncState.error) flush(); else renderSync(); }
   call.then(function (res) {
     got = res || {};
     var i = queue.indexOf(p); if (i > -1) queue.splice(i, 1); // by identity: a superseded in-flight item is already gone, never shift the newer one
@@ -1251,10 +1258,19 @@ function flush() {
     var x = data && dayByName(p.day) && exByName(dayByName(p.day), p.exercise);
     if (x && !p.skip) { x.history[p.week] = { kg: p.kg, reps: p.reps, comment: p.comment }; store('cw:data', data); }
   }, function (err) {
+    if (away) return;
     syncState.error = (err && err.message) || 'No connection';
     if (p.type === 'ci') setSaveState('failed');
   }).then(function () { if (got && got.ok !== false) LAB.fire('saved', p, got); fin(); }, function (e) { syncState.error = (e && e.message) || 'Something went wrong showing that save'; fin(); }); // a render error must never pin the queue
 }
+// The app hidden or closed with check-in numbers still waiting (each is its own save, about 8 s): the next two go now and
+// outlive the page. Check-in saves only: a repeat of one is harmless, so a killed page just sends them again next time.
+// ponytail: two, in queue order, as only two fit in the sheet's 15 s wait (measured 1 Dec 2026: a third is refused, and which
+// one loses is luck, so protein could miss). One save for a whole day needs a backend redeploy.
+document.addEventListener('visibilitychange', function () {
+  if (!document.hidden || !SCRIPT || typeof google !== 'undefined' && google.script || navigator.onLine === false) return;
+  queue.filter(function (q) { return q.type === 'ci' && idle(q); }).slice(0, Math.max(0, 3 - flying.length)).forEach(function (q) { send(q, true); }); // never more than three at the sheet: the one in turn and two more
+});
 setInterval(function () { if (queue.length) { syncState.error = ''; flush(); } }, 30000);
 window.addEventListener('online', function () { syncState.error = ''; flush(); if (!data) refresh(); });
 function renderSync() {
@@ -3305,7 +3321,7 @@ function fits(date) {
 function typing() { var a = document.activeElement; return !!(a && a.closest && a.closest('#app') && /^(INPUT|TEXTAREA)$/.test(a.tagName)); }
 function paint() { if (view.screen === 'lab-food') RENDER['lab-food'](); } // the screen itself, not show(): show() would scroll to the top
 function late() { return Date.now() - ui.since > 12000; }
-function sig() { return !!plan + '|' + (!plan && late()) + '|' + saveState(ui.date) + '|' + pending(ui.date); }
+function sig() { return !!plan + '|' + (!plan && late()) + '|' + saveState(ui.date) + '|' + pending(ui.date) + '|' + !!syncState.error; }
 // Nothing tells this screen when a late plan arrives or the sheet refuses a queued save (core fires 'saved' only for a good reply),
 // so while it waits on either it looks again every 2 s, and redraws only when something it shows has changed: offline it stays still.
 function watch() {
@@ -3370,13 +3386,13 @@ function saveBlock(date) {
   var v = toSend(date), day = ciDay(date), sk = Object.keys(v), miss = sk.filter(function (k) { return cellNum(day.values[k]) !== v[k]; }); // the ones the sheet did not take, named when not all of them
   var TXT = { empty: 'Tick a meal or add something. It goes into your log by itself.', cleared: 'Nothing ticked now. Your log keeps the numbers from before.', 'new': 'Not in your log yet.',
     changed: 'Changed since you saved.', differs: ui.why ? 'Your sheet did not take ' + (miss.length < sk.length ? 'the ' + joinAnd(miss.map(function (k) { return LABEL[k]; })) : 'these') + '. ' + ui.why : 'Your log shows different numbers now. Save to send these again.',
-    sending: 'Saved on your phone. It goes to your sheet as soon as it can.', saved: 'Saved. These are the numbers in your log for ' + when + '.' };
+    sending: syncState.error ? 'Saved on your phone. It goes to your sheet when you have signal.' : 'Sending to your sheet. Keep the app open until this says Saved.', saved: 'Saved. These are the numbers in your log for ' + when + '.' };
   var done = st === 'saved' || st === 'sending';
   if ((st === 'new' || st === 'changed') && clashes(date).length) TXT[st] = 'Your log keeps the numbers you typed. Save to replace them with these.';
   var kept = fields().filter(function (k) { return !(k in v) && raw(day.values[k]) !== ''; }); // not sent this time, so never claimed as this screen's
   if (st === 'saved' && kept.length) TXT.saved = 'Saved. Your log keeps its own ' + joinAnd(kept.map(function (k) { return LABEL[k]; })) + '.';
   // it saves by itself, so the button is only there when something is not in the log: a day on hold, or ticks from before
-  return h + '<p class="lab-food-st' + (done ? ' on' : '') + '" id="labFoodSt">' + (done ? icon('check') : '') + esc(TXT[st]) + '</p>' +
+  return h + '<p class="lab-food-st' + (done ? ' on' : '') + '" id="labFoodSt">' + (st === 'saved' ? icon('check') : '') + esc(TXT[st]) + '</p>' +
     (st === 'new' || st === 'changed' || st === 'differs' ? '<button class="btn strong" data-lab="food-save" data-arg="1">Save to my log</button>' : '') + '</div>';
 }
 function extrasBlock(date) {
@@ -3527,7 +3543,7 @@ L.act('food-save', function () {
   // Past midnight the button still means the day it was drawn under, so that day is saved (save() asks and names it).
   // Only a tap with nothing to save just moves the screen on.
   var d = ui.date, st = saveState(d);
-  if (st === 'saved' || st === 'sending') { if (rolled()) return; return toast(st === 'sending' ? 'Already saved on your phone' : 'Already in your log'); }
+  if (st === 'saved' || st === 'sending') { if (rolled()) return; return toast(st === 'sending' ? 'Already on its way to your sheet' : 'Already in your log'); }
   save(d);
 });
 
