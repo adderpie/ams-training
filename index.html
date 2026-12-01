@@ -1203,7 +1203,7 @@ function openSession(dayName) {
     s = { order: day.exercises.map(function (x) { return x.name; }), done: [], skipped: [], drafts: {} };
     day.exercises.forEach(function (x) {
       var cur = x.history[data.week];
-      if (hasNums(cur)) { s.done.push(x.name); s.drafts[x.name] = { kg: cur.kg.slice(), reps: cur.reps.slice(), comment: lab() ? noteIn(cur.comment) : cur.comment }; if (lab() && setupIn(cur.comment) !== null) s.drafts[x.name].setup = setupIn(cur.comment); if (lab() && tagsIn(cur.comment)) s.drafts[x.name].tags = tagsIn(cur.comment); }
+      if (hasNums(cur)) { s.done.push(x.name); s.drafts[x.name] = { kg: cur.kg.slice(), reps: cur.reps.slice(), comment: released() ? noteIn(cur.comment) : cur.comment }; if (released() && setupIn(cur.comment) !== null) s.drafts[x.name].setup = setupIn(cur.comment); if (released() && tagsIn(cur.comment)) s.drafts[x.name].tags = tagsIn(cur.comment); }
     });
   }
   var names = day.exercises.map(function (x) { return x.name; });
@@ -1995,11 +1995,12 @@ function loadOf(v) { var b = bwKg(v), q = pinN(v), p = platesN(v); return b !== 
    a place on a stack with no numbers, so it converts to nothing. An exercise opens in the unit it was last logged in. ---------- */
 var LB = 0.45359237, PLATE = loadOf('1 plate').n, UNIT_LIST = [['kg', 'kg'], ['lb', 'lb'], ['plates', 'plates (20 kg each)'], ['pin', 'pin (stack position)']];
 function lab() { return !!(data && data.lab); } // new features on trial: only a backend that sends lab shows them
+function released() { return !!data; } // the fifteen features that were on trial: for every client since the release of 1 Dec 2026 (Adam). Gate the NEXT trial on lab(), never on this
 function lastRec(x) { var e = x.history[data.week]; return hasNums(e) ? e : prevOf(x); } // the latest logged entry, this week's first
 function recSig(x) { var e = lastRec(x); return e ? e.kg.join('|') + '/' + e.reps.join('|') : ''; } // changes when anything new is logged
 function recUnit(x) { // what the latest entry was logged in: pin or plates when the cells say so, else '' (kg and lb are both kg in the sheet)
   var e = lastRec(x), k = e ? e.kg : [];
-  return lab() && k.some(function (v) { return pinN(v) !== null; }) ? 'pin' : k.some(function (v) { return platesN(v) !== null; }) ? 'plates' : '';
+  return released() && k.some(function (v) { return pinN(v) !== null; }) ? 'pin' : k.some(function (v) { return platesN(v) !== null; }) ? 'plates' : '';
 }
 function unitOf(x) { // the unit this exercise was last logged in; a unit picked on this phone holds until something new is logged
   if (data.plusLb) return 'kg';
@@ -2120,18 +2121,18 @@ function renderEx(still) {
   if (!x) return show(remaining().length ? 'ov' : 'fin');
   if (exUi.name !== x.name) exUi = { name: x.name, cur: null }; // the rest carries over to the next exercise ("then the next exercise"); show() clears it on any other screen
   var p = prevOf(x), d = draft(x.name), n = setCount(x), left = remaining().length, cur = curSet(x, d);
-  var rest = /^\d+$/.test(x.rest) ? x.rest + 's' : '', u = unitOf(x), su = lab() ? setupOf(x) : '', pn = p ? (lab() ? noteIn(p.comment) : p.comment) : '';
+  var rest = /^\d+$/.test(x.rest) ? x.rest + 's' : '', u = unitOf(x), su = released() ? setupOf(x) : '', pn = p ? (released() ? noteIn(p.comment) : p.comment) : '';
   var html = '<section class="screen ex' + (still ? ' still' : '') + '">' + topBar(sess.day, 'Week ' + data.week + ', ' + (left ? left + (left === 1 ? ' exercise left' : ' exercises left') : 'all done'), 'workout', '<button class="pill" data-go="ov">Whole session</button>') +
     '<h1>' + esc(x.name) + '</h1><ul class="target"><li><b>' + esc(x.sets || n) + '</b>sets</li>' + (x.reps ? '<li><b>' + esc(x.reps) + '</b>reps</li>' : '') + (rest ? '<li><b>' + esc(rest) + '</b>rest</li>' : '') + '</ul>' +
     (x.video ? '<a class="video" href="' + esc(x.video) + '" target="_blank" rel="noopener">' + icon('play') + 'Watch the demo</a>' : '') +
     (su && !exUi.setupOpen ? '<button class="setup" data-setup aria-label="Edit machine setup"><b>Setup</b> ' + esc(su) + '</button>' : '') +
     '<p class="sync" id="sync"></p>' + LAB.html('ex:top', { x: x, d: d }) +
-    '<div class="ledger"><div class="hd">' + (lab() && !data.plusLb ? '<label class="unitsw">Unit: ' + esc(u) + '<select data-unitsel aria-label="Unit">' + UNIT_LIST.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === u ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' : '<span>Set</span>') + '<span>' + (p ? 'Last time week ' + p.week : 'First time') + '</span><span class="on" id="setsDone">' + doneCount(x, d, cur) + '</span></div>';
+    '<div class="ledger"><div class="hd">' + (released() && !data.plusLb ? '<label class="unitsw">Unit: ' + esc(u) + '<select data-unitsel aria-label="Unit">' + UNIT_LIST.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === u ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' : '<span>Set</span>') + '<span>' + (p ? 'Last time week ' + p.week : 'First time') + '</span><span class="on" id="setsDone">' + doneCount(x, d, cur) + '</span></div>';
   for (var i = 0; i < n; i++) html += setRow(x, p, d, i, cur);
   html += '</div>' + (cur == null ? '<p class="alldone"><i class="tick">' + icon('check') + '</i>' + (n === 1 ? 'Set logged.' : 'All ' + n + ' sets logged.') + ' Add a note if you like, then tap Complete.</p>' : '') +
     (pn ? '<p class="meta" style="margin-top:var(--s-2)">You noted last time: "' + esc(pn) + '"</p>' : '') +
     '<div class="comment"><input data-f="comment" value="' + esc(d.comment) + '" placeholder="Note for Adam (optional)" aria-label="Note for Adam" enterkeyhint="done"></div>' +
-    (!lab() ? '' : exUi.setupOpen ? '<label class="comment"><span>Machine setup</span><input data-f="setup" value="' + esc(su) + '" placeholder="For example seat 6, foot pad 2" aria-label="Machine setup" enterkeyhint="done"></label>' : su ? '' : '<button class="addsetup" data-setup>' + icon('plus') + 'Add machine setup</button>') +
+    (!released() ? '' : exUi.setupOpen ? '<label class="comment"><span>Machine setup</span><input data-f="setup" value="' + esc(su) + '" placeholder="For example seat 6, foot pad 2" aria-label="Machine setup" enterkeyhint="done"></label>' : su ? '' : '<button class="addsetup" data-setup>' + icon('plus') + 'Add machine setup</button>') +
     LAB.html('ex:tools', { x: x, d: d }) + LAB.html('ex:below', { x: x, d: d }) +
     '<p class="hint" id="hint" hidden></p></section>';
   $('app').innerHTML = html;
@@ -2756,7 +2757,7 @@ function retryPhoto(i) { var x = photos[i]; if (x && x.data) { x.status = 'waiti
 
 /* ---------- events ---------- */
 document.addEventListener('click', function (e) {
-  var lb = lab() && e.target.closest('[data-lab]'); if (lb) return LAB.tap(lb, e); // a trial action, on any element, only with the switch
+  var lb = released() && e.target.closest('[data-lab]'); if (lb) return LAB.tap(lb, e); // a trial action, on any element, only with the switch
   var dr = e.target.closest('.lrow.done'); if (dr && sess && !e.target.closest('.ok')) return editSet(+dr.dataset.i); // a tap on a done set (not its tick) reopens it
   var b = e.target.closest('button'); if (!b) return;
   if (b.dataset.log !== undefined) return logSet(+b.dataset.log);
@@ -2821,7 +2822,7 @@ function confirmSheet(o) { // a bottom sheet with one question and two answers; 
   if (back && back.tagName === 'BUTTON') el.querySelector('[data-c="no"]').focus({ preventScroll: true }); // only when a button had focus (keyboard, Android): a box keeps its keyboard, an iPhone tap changes nothing
 }
 document.addEventListener('change', function (e) {
-  if (e.target.dataset && e.target.dataset.unitsel != null) { var ue = exNow(); if (ue && lab()) setUnit(ue, e.target.value); return; } // the unit list on an exercise
+  if (e.target.dataset && e.target.dataset.unitsel != null) { var ue = exNow(); if (ue && released()) setUnit(ue, e.target.value); return; } // the unit list on an exercise
   if (e.target.id === 'ciDate' && e.target.value) { var nd = e.target.value; logLeave(function () { ciState = { date: nd, confirm: '', msg: '', warn: false }; renderLog(); }, function () { e.target.value = ciState.date; }); }
 });
 document.addEventListener('input', function (e) {
@@ -2864,8 +2865,8 @@ document.addEventListener('keydown', function (e) { // Enter moves to the next b
 });
 
 /* ---------- trial features (LAB): each feature is a module in lab-build/modules, pasted between the marks below by
-   test/lab-assemble.js. Every client loads this page but only the owner has the switch (lab()), so a module body runs only
-   when lab() is true, lazily, inside try/catch, and every slot, filter, action, screen and event call is guarded: a broken trial
+   test/lab-assemble.js. Every client loads this page. Until the 1 Dec 2026 release only the owner had them (the switch lab(), still there for the next trial); since then every
+   client does (released()). A module body runs lazily, inside try/catch, and every slot, filter, action, screen and event call is guarded: a broken trial
    gives '' and a console.warn, never an error in the page. Without the switch every call here returns at once. ---------- */
 var LAB = (function () {
   var mods = [], slots = {}, filters = {}, events = {}, acts = {}, inputs = {}, seq = 0;
@@ -2879,7 +2880,7 @@ var LAB = (function () {
     started: false, screens: {}, features: [], x: {},
     mod: function (id, fn) { mods.push({ id: id, fn: fn }); }, // at load: only remembered, never run
     start: function () {
-      if (L.started || !lab()) return;
+      if (L.started || !released()) return;
       L.started = true; // first, so a module calling back in cannot run the bodies twice
       mods.forEach(function (m) { try { m.fn(L); } catch (e) { warn('module ' + m.id, e); } });
     },
@@ -2888,7 +2889,7 @@ var LAB = (function () {
       slots[name].sort(function (a, b) { return a.order - b.order || a.n - b.n; });
     },
     html: function (name, ctx) {
-      if (!lab()) return ''; // the switch off: nothing started, nothing run
+      if (!released()) return ''; // the switch off: nothing started, nothing run
       L.start();
       return (slots[name] || []).map(function (s) {
         try { var h = s.fn(ctx || {}); return h == null ? '' : String(h); } catch (e) { warn('slot ' + name, e); return ''; }
@@ -2896,7 +2897,7 @@ var LAB = (function () {
     },
     filter: function (name, fn) { add(filters, name, fn); },
     run: function (name, value, ctx) {
-      if (!lab()) return value;
+      if (!released()) return value;
       L.start();
       (filters[name] || []).forEach(function (f) { // a filter that throws, or returns nothing or another type, is skipped: its input goes on
         try { var v = f(value, ctx || {}); if (v != null && typeof v === typeof value) value = v; else if (v !== undefined) warn('filter ' + name, 'wrong type'); } catch (e) { warn('filter ' + name, e); }
@@ -2905,7 +2906,7 @@ var LAB = (function () {
     },
     on: function (name, fn) { add(events, name, fn); },
     fire: function (name, a, b) {
-      try { if (!lab()) return; L.start(); } catch (e) { return; } // never throws: flush() calls it just before fin()
+      try { if (!released()) return; L.start(); } catch (e) { return; } // never throws: flush() calls it just before fin()
       (events[name] || []).forEach(function (f) { try { f(a, b); } catch (e) { warn('event ' + name, e); } });
     },
     screen: function (name, fn, o) {
@@ -2913,7 +2914,7 @@ var LAB = (function () {
       RENDER['lab-' + name] = function () {
         try { fn(); } catch (e) { // never a blank page: a short note and the way back
           warn('screen ' + name, e);
-          $('app').innerHTML = '<section class="screen">' + topBar('Trial feature', '', o.parent || 'today') + '<p class="note">This trial feature hit a problem.</p></section>';
+          $('app').innerHTML = '<section class="screen">' + topBar('Sorry', '', o.parent || 'today') + '<p class="note">This screen hit a problem. Go back and try again.</p></section>';
         }
       };
     },
@@ -2927,7 +2928,7 @@ var LAB = (function () {
     tag: { // trial parts of the exercise Comments cell, see TAGS above
       get: function (name, t) { var d = sess && sess.drafts[name]; return (d && d.tags && d.tags[t]) || ''; },
       set: function (name, t, v) {
-        if (!lab() || !sess || TAGS.indexOf(t) < 0 || sess.order.indexOf(name) < 0) return false;
+        if (!released() || !sess || TAGS.indexOf(t) < 0 || sess.order.indexOf(name) < 0) return false;
         var d = draft(name); v = String(v == null ? '' : v).replace(/\|/g, '/').trim(); // a typed | would split the cell
         d.tags = d.tags || {}; if (v) d.tags[t] = v; else delete d.tags[t];
         saveSess();
@@ -2951,8 +2952,8 @@ var LAB = (function () {
   };
   return L;
 })();
-document.addEventListener('input', function (e) { var el = lab() && e.target.closest && e.target.closest('[data-lab-in]'); if (el) LAB.typed(el, e); });
-document.addEventListener('change', function (e) { var el = lab() && e.target.closest && e.target.closest('[data-lab-in]'); if (el) LAB.typed(el, e); });
+document.addEventListener('input', function (e) { var el = released() && e.target.closest && e.target.closest('[data-lab-in]'); if (el) LAB.typed(el, e); });
+document.addEventListener('change', function (e) { var el = released() && e.target.closest && e.target.closest('[data-lab-in]'); if (el) LAB.typed(el, e); });
 /* lab:mods:start */
 LAB.mod('miss', function (L) {
 // "Never miss twice": after a gap, Today swaps the streak line for one calm opener and offers ONE small task.
@@ -6041,7 +6042,7 @@ var STEPS = [
 // until: the last day the what's new row and sheet show, the same end date for every client (Adam, 30 Nov 2026: 30 days
 // after the release). SET IT AT EACH RELEASE. After it only the tour and a quiet "Replay the app tour" link remain,
 // and every feature is found in its own place. No until: it never ends.
-var NEWS = [{ id: '2026-11-25', title: 'New in your app', until: '2026-12-30', items: null }];
+var NEWS = [{ id: '2026-11-25', title: 'New in your app', until: '2026-12-31', items: null }];
 
 var tip = null, at = 0, sheet = null, timer = 0, until = 0, stepAt = 0;
 
