@@ -548,7 +548,10 @@ button.row:active { background: var(--surface-2); transform: none; }
 .ledger .hd .unitsw { position: relative; display: inline-flex; align-items: center; height: 32px; margin: -8px 0; padding: 0 var(--s-3); border-radius: var(--r-pill); background: var(--surface-2); color: var(--ink); font-size: var(--fs-12); font-weight: var(--w-bold); }
 .ex .setup { display: block; width: 100%; text-align: left; margin-top: var(--s-3); font-size: var(--fs-14); line-height: var(--lh-body); color: var(--ink-muted); }
 .ex .setup b { color: var(--ink); font-weight: var(--w-bold); }
-.ex .addsetup { display: block; margin-top: var(--s-2); min-height: 32px; font-size: var(--fs-12); font-weight: var(--w-bold); color: var(--ink-muted); }
+.ex .addsetup { display: flex; align-items: center; gap: var(--s-2); min-height: 44px; margin-top: var(--s-2); font-size: var(--fs-14); font-weight: var(--w-bold); color: var(--ink-muted); }
+.ex .addsetup .i { width: 18px; height: 18px; }
+.ex label.comment { display: block; }
+.ex .comment > span { display: block; margin: 0 0 var(--s-1) var(--s-1); font-size: var(--fs-12); font-weight: var(--w-bold); color: var(--ink-muted); }
 .lrow .edit { margin-left: auto; flex: none; height: 32px; padding: 0 var(--s-3); border-radius: var(--r-pill); background: var(--surface-2); color: var(--ink-muted); font-size: var(--fs-12); font-weight: var(--w-bold); }
 .lrow.done { box-shadow: inset 3px 0 0 var(--accent-strong); cursor: pointer; }
 .lrow.done .no { color: var(--accent); }
@@ -789,6 +792,7 @@ button.row:active { background: var(--surface-2); transform: none; }
 .lab-food-save { display: grid; gap: var(--s-2); margin-top: var(--s-5); }
 .lab-food-st { margin: 0; font-size: var(--fs-14); color: var(--ink-muted); text-align: center; }
 .lab-food-st.on { color: var(--accent); font-weight: var(--w-bold); }
+.lab-food-st .i { width: 16px; height: 16px; margin-right: var(--s-1); vertical-align: -3px; }
 .lab-food-save .note { margin-top: 0; }
 
 /* Today: one quiet line under the target cards */
@@ -854,8 +858,6 @@ button.row:active { background: var(--surface-2); transform: none; }
 .lab-week-opts input, .lab-week-opts select { display: block; width: 100%; min-width: 0; height: var(--tap); padding: 0 var(--s-3); border: 0; border-radius: var(--r-card); background: var(--canvas); color: var(--ink); font: inherit; font-size: var(--fs-16); font-weight: var(--w-bold); box-shadow: var(--elev-1); color-scheme: dark; }
 .lab-week-opts input:focus, .lab-week-opts select:focus { outline: none; box-shadow: 0 0 0 2px var(--focus); }
 .lab-week-none { display: flex; align-items: center; height: var(--tap); font-style: normal; font-size: var(--fs-14); color: var(--ink-muted); }
-.lab-week-cal { margin-top: var(--s-5); display: grid; gap: var(--s-2); }
-.lab-week-cal a.btn { text-decoration: none; }
 @media (max-width: 359px) { .lab-week-ic { display: none; } }
 /* trial: why */
 /* My why, the craving pause and this week's focus. Built on the page's own .list .row .hab .card .scale .btn .trow; only the gaps are here. */
@@ -924,6 +926,10 @@ button.row:active { background: var(--surface-2); transform: none; }
 .lab-why-take { min-height: var(--tap); }
 .lab-why-card .hab + .row { border-top: 1px solid var(--line); }
 .lab-why-ci { margin-top: var(--s-3); }
+.lab-why-more { margin-top: var(--s-3); }
+.lab-why-still { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-3); }
+.lab-why-still > div { display: flex; gap: var(--s-2); }
+.lab-why-card .lab-why-still { margin: 0; padding: var(--s-2) var(--s-4) var(--s-3); border-top: 1px solid var(--line); }
 /* trial: wins */
 .lab-wins-entry { margin-top: var(--s-4); }
 .lab-wins-list { display: grid; gap: var(--s-2); }
@@ -935,6 +941,14 @@ button.row:active { background: var(--surface-2); transform: none; }
 .lab-wins-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-top: var(--s-1); min-height: var(--s-5); }
 .lab-wins-when { font-size: var(--fs-12); font-weight: var(--w-bold); color: var(--accent); }
 .lab-wins-share { flex: none; height: var(--tap); margin-right: calc(var(--s-2) * -1); }
+.lab-wins-weeks { display: grid; gap: var(--s-2); }
+.lab-wins-week summary { display: flex; align-items: center; gap: var(--s-3); min-height: 52px; padding: var(--s-2) var(--s-4); border-radius: var(--r-card); background: var(--surface); list-style: none; cursor: pointer; }
+.lab-wins-week summary::-webkit-details-marker { display: none; }
+.lab-wins-week summary b { flex: 1; font-weight: var(--w-bold); }
+.lab-wins-week summary span { font-size: var(--fs-14); color: var(--ink-muted); }
+.lab-wins-week summary .i { transition: transform var(--t-micro); }
+.lab-wins-week[open] summary .i { transform: rotate(90deg); }
+.lab-wins-week .lab-wins-list { margin-top: var(--s-2); }
 /* trial: scale */
 .lab-scale-card { margin-top: var(--s-3); padding-bottom: 0; }
 .lab-scale-msg { margin: 0; font-size: var(--fs-16); line-height: var(--lh-body); color: var(--ink); }
@@ -985,8 +999,10 @@ button.row:active { background: var(--surface-2); transform: none; }
 .lab-warm-ed .lab-warm-say { margin: 0 var(--s-1) var(--s-1); } /* under the header, so it stays in view above the rows while typing */
 /* trial: swap */
 .lab-swap-link { display: block; min-height: var(--tap); margin-top: var(--s-1); font-size: var(--fs-14); font-weight: var(--w-bold); color: var(--ink-muted); text-align: left; }
-.lab-swap-on, .lab-swap-hint { margin-top: var(--s-3); }
-.lab-swap-on { box-shadow: 0 0 0 1px var(--accent); }
+.lab-swap-hint { margin-top: var(--s-3); }
+.lab-swap-on { margin: 0 0 var(--s-3); box-shadow: 0 0 0 1px var(--accent); }
+.lab-swap-slim { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-3) var(--s-4); }
+.lab-swap-chg { flex: none; min-width: var(--tap); min-height: var(--tap); padding: 0 var(--s-1); font-size: var(--fs-14); font-weight: var(--w-bold); color: var(--accent); }
 .lab-swap-now { margin: 0; font-size: var(--fs-16); line-height: var(--lh-body); overflow-wrap: anywhere; }
 .lab-swap-now b { color: var(--accent); font-weight: var(--w-bold); }
 .lab-swap-on .meta, .lab-swap-hint .meta { margin-top: var(--s-1); }
@@ -994,6 +1010,7 @@ button.row:active { background: var(--surface-2); transform: none; }
 .lab-swap-q { font-size: var(--fs-16); }
 .lab-swap-screen .comment { margin-top: var(--s-4); }
 .lab-swap-screen .list { margin-top: var(--s-2); }
+.lab-swap-screen .lab-swap-undo { margin-top: var(--s-4); }
 .lab-swap-screen .row .l { overflow-wrap: anywhere; }
 .lab-swap-screen .row .v .i { color: var(--accent); }
 /* trial: share */
@@ -1014,9 +1031,6 @@ button.row:active { background: var(--surface-2); transform: none; }
 .lab-video-count { margin-top: var(--s-3); }
 .lab-video-item { display: flex; align-items: stretch; }
 .lab-video-item + .lab-video-item { border-top: 1px solid var(--line); }
-.lab-video-tick { flex: none; width: 64px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--s-1); padding: var(--s-4) 0 var(--s-3); font-size: var(--fs-12); color: var(--ink-muted); }
-.lab-video-tick:active { background: var(--surface-2); transform: none; }
-.lab-video-seen .lab-video-tick { color: var(--accent); font-weight: var(--w-bold); }
 .lab-video-link { flex: 1; min-width: 0; display: block; padding: var(--s-3) var(--s-4) var(--s-3) 0; min-height: 44px; text-decoration: none; }
 .lab-video-link:active { background: var(--surface-2); }
 .lab-video-sub { display: block; margin-top: var(--s-1); font-size: var(--fs-14); color: var(--ink-muted); }
@@ -1024,6 +1038,13 @@ button.row:active { background: var(--surface-2); transform: none; }
 .lab-video-seen .lab-video-title { color: var(--ink-muted); }
 .lab-video-now { font-style: normal; font-weight: var(--w-bold); color: var(--accent); margin-right: var(--s-2); }
 .lab-video-foot { margin-top: var(--s-5); }
+.lab-video-thumbs { flex: none; width: 60px; display: flex; flex-direction: column; align-items: center; padding: var(--s-2) 0; }
+.lab-video-thumb { flex: none; width: var(--tap); height: var(--tap); display: grid; place-items: center; border-radius: var(--r-pill); color: var(--ink-muted); }
+.lab-video-thumb:active { background: var(--surface-2); transform: none; }
+.lab-video-thumb.on { background: var(--surface-2); color: var(--accent); }
+.lab-video-thumb.on[data-arg=down] { color: var(--ink); }
+.lab-video-rate { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-1) var(--s-2) var(--s-1) var(--s-4); border-top: 1px solid var(--line); font-size: var(--fs-14); color: var(--ink-muted); }
+.lab-video-pair { display: flex; gap: var(--s-1); }
 /* trial: pattern */
 .lab-pattern-list { display: grid; gap: var(--s-2); }
 .lab-pattern-card { display: grid; gap: var(--s-1); }
@@ -1040,6 +1061,8 @@ button.row:active { background: var(--surface-2); transform: none; }
 .lab-pattern-switch { margin-bottom: var(--s-3); }
 .lab-pattern-foot { margin-top: var(--s-2); }
 .lab-pattern-link { padding: 0 var(--s-4); margin-top: var(--s-2); }
+.lab-pattern-wait { margin-top: 0; display: grid; } /* grid, so the bar's bottom margin stays inside the card */
+.lab-pattern-wait .lab-pattern-bar { margin: 0 0 var(--s-3); }
 .screen.lab-pattern-still { animation: none; }
 /* trial: tour */
 /* tour: the card sits just above the dock, so the dock stays tappable and the highlighted tab is in view.
@@ -1056,8 +1079,10 @@ button.row:active { background: var(--surface-2); transform: none; }
 /* Today: one compact row after the tasks */
 .lab-tour-row { margin-top: var(--s-5); }
 .lab-tour-row svg { flex: none; color: var(--ink-muted); }
+/* the quiet link that stays once the what's new row has gone */
+.lab-tour-link { display: block; min-height: 44px; margin-top: var(--s-5); font-size: var(--fs-12); font-weight: var(--w-bold); color: var(--ink-muted); }
 
-/* the Trial features screen */
+/* the What's new screen */
 .lab-tour-lead { margin-bottom: var(--s-4); }
 .lab-tour-list .row { padding-top: var(--s-3); padding-bottom: var(--s-3); }
 .lab-tour-list .btn { flex: none; }
@@ -1434,7 +1459,7 @@ function renderToday() {
   var today = localIso(), head = '<h1 class="t l">' + esc(weekday(today)) + '</h1><p class="meta">' + esc(fmtDate(today)) + ', ' + esc(weekLine()) + '.</p>';
   if (!data.checkIn) { // a client whose sheet has no daily check in switched on: today is the session list
     emberStop();
-    $('app').innerHTML = '<section class="screen">' + head + '<p class="sync" id="sync"></p>' + sessionList() + '</section>';
+    $('app').innerHTML = '<section class="screen">' + head + '<p class="sync" id="sync"></p>' + sessionList() + LAB.html('today:plain', { today: today }) + '</section>';
     return renderSync();
   }
   var t = ciDay(today), core = coreDone(t), st = streak(), tl = todayLines(today);
@@ -2100,13 +2125,13 @@ function renderEx(still) {
     '<h1>' + esc(x.name) + '</h1><ul class="target"><li><b>' + esc(x.sets || n) + '</b>sets</li>' + (x.reps ? '<li><b>' + esc(x.reps) + '</b>reps</li>' : '') + (rest ? '<li><b>' + esc(rest) + '</b>rest</li>' : '') + '</ul>' +
     (x.video ? '<a class="video" href="' + esc(x.video) + '" target="_blank" rel="noopener">' + icon('play') + 'Watch the demo</a>' : '') +
     (su && !exUi.setupOpen ? '<button class="setup" data-setup aria-label="Edit machine setup"><b>Setup</b> ' + esc(su) + '</button>' : '') +
-    '<p class="sync" id="sync"></p>' +
+    '<p class="sync" id="sync"></p>' + LAB.html('ex:top', { x: x, d: d }) +
     '<div class="ledger"><div class="hd">' + (lab() && !data.plusLb ? '<label class="unitsw">Unit: ' + esc(u) + '<select data-unitsel aria-label="Unit">' + UNIT_LIST.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === u ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' : '<span>Set</span>') + '<span>' + (p ? 'Last time week ' + p.week : 'First time') + '</span><span class="on" id="setsDone">' + doneCount(x, d, cur) + '</span></div>';
   for (var i = 0; i < n; i++) html += setRow(x, p, d, i, cur);
   html += '</div>' + (cur == null ? '<p class="alldone"><i class="tick">' + icon('check') + '</i>' + (n === 1 ? 'Set logged.' : 'All ' + n + ' sets logged.') + ' Add a note if you like, then tap Complete.</p>' : '') +
     (pn ? '<p class="meta" style="margin-top:var(--s-2)">You noted last time: "' + esc(pn) + '"</p>' : '') +
     '<div class="comment"><input data-f="comment" value="' + esc(d.comment) + '" placeholder="Note for Adam (optional)" aria-label="Note for Adam" enterkeyhint="done"></div>' +
-    (!lab() ? '' : exUi.setupOpen ? '<div class="comment"><input data-f="setup" value="' + esc(su) + '" placeholder="Machine setup, for example seat 6, foot pad 2" aria-label="Machine setup" enterkeyhint="done"></div>' : su ? '' : '<button class="addsetup" data-setup>Add machine setup</button>') +
+    (!lab() ? '' : exUi.setupOpen ? '<label class="comment"><span>Machine setup</span><input data-f="setup" value="' + esc(su) + '" placeholder="For example seat 6, foot pad 2" aria-label="Machine setup" enterkeyhint="done"></label>' : su ? '' : '<button class="addsetup" data-setup>' + icon('plus') + 'Add machine setup</button>') +
     LAB.html('ex:tools', { x: x, d: d }) + LAB.html('ex:below', { x: x, d: d }) +
     '<p class="hint" id="hint" hidden></p></section>';
   $('app').innerHTML = html;
@@ -2272,7 +2297,7 @@ function renderPlan() {
   if (ft.plan) html += entry('meals', 'meal', 'Meal plans', plans.length ? plans.length + (plans.length === 1 ? ' plan, ' : ' plans, ') + (function (n) { return n + (n === 1 ? ' meal' : ' meals'); })(plans.reduce(function (n, p) { return n + p.meals.length; }, 0)) + ', plus your shopping list' : 'No meals in your sheet yet');
   if (ft.supps) html += entry('supps', 'supp', 'Supplements', supps.length ? supps.length + ' to take, with doses and timing' : 'Nothing listed yet');
   if (ft.plan) html += entry('cardio', 'steps', 'Cardio and steps', cardio.length ? cardio.map(function (r) { return r.duration; }).filter(Boolean).join(', ') : 'Nothing listed yet');
-  if (ft.plan) html += entryLink(WMF_URL, 'list', 'Weekend meal planner', 'Eating out this weekend? Pick the meal that fits your plan');
+  if (ft.plan && !RENDER['lab-eatout']) html += entryLink(WMF_URL, 'list', 'Weekend meal planner', 'Eating out this weekend? Pick the meal that fits your plan'); // Eating out does the same job inside the app (Adam, 30 Nov 2026): one row, not two
   html += LAB.html('plan:rows');
   $('app').innerHTML = html + '</div></section>';
   var sec = document.querySelector('#app .screen'); sec.classList.add('planhub'); stage(sec, again); // the skeleton above is not .planhub, so the real hub still cascades in
@@ -2504,7 +2529,7 @@ function renderProgress() {
   if (!data.checkIn) { $('app').innerHTML = html + '<p class="meta">' + esc(weekLine()) + '.</p><p class="note">Your check in is not switched on in the app yet, so there is no weight trend here. ' + MESSAGE_ADAM + '.</p>' + weeklyLinks() + '</section>'; stage(document.querySelector('#app .screen'), again); return; }
   var c = data.checkIn, wf = weightField(), tw = c.thisWeek && wf && c.thisWeek.avg[wf.id], lw = c.lastWeek && wf && c.lastWeek.avg[wf.id], rs = readings();
   var diff = tw && lw ? Math.round((num(tw) - num(lw)) * 10) / 10 : null;
-  html += '<div class="hero" style="align-items:flex-start"><div><div class="big on">' + (tw ? esc(tw) : rs.length ? esc(rs[rs.length - 1].v) : '&ndash;') + '</div><p class="meta">' + (tw ? 'average this week' : rs.length ? 'last weigh-in' : 'no weigh-ins yet') + '</p></div>' +
+  html += '<div class="hero" style="align-items:flex-start"><div>' + (tw || rs.length ? '<div class="big on">' + esc(tw || rs[rs.length - 1].v) + '</div>' : '') + '<p class="meta">' + (tw ? 'average this week' : rs.length ? 'last weigh-in' : 'no weigh-ins yet') + '</p></div>' +
     (diff !== null ? '<div style="margin-left:auto;text-align:right"><div class="big">' + (diff > 0 ? '+' : '') + diff + '</div><p class="meta">vs week ' + c.lastWeek.week + '</p></div>' : startW() && rs.length ? '<div style="margin-left:auto;text-align:right"><div class="big">' + (function (d) { return (d > 0 ? '+' : '') + d; })(Math.round((rs[rs.length - 1].v - parseFloat(data.startWeight)) * 10) / 10) + '</div><p class="meta">since the start</p></div>' : '') + '</div>';
   html += LAB.html('progress:weight');
   html += '<div class="pchart" id="pchart">' + chartBlock(rs) + '</div>';
@@ -2540,7 +2565,7 @@ function averagesList() {
 function ciCard(i, go, title, sub, done, href) {
   var tick = '<i class="tick' + (done ? '' : ' off') + '">' + icon('check') + '</i>', chev = icon('chev').replace('<svg', '<svg aria-hidden="true"');
   if (href) return '<div class="trow' + (done ? ' hit' : '') + '" style="--i:' + i + '"><a class="tl" href="' + esc(href) + '" target="_blank" rel="noopener"><span>' + esc(title) + '</span><b>' + esc(sub) + '</b></a>' +
-    '<button class="cit" data-cisent="1" role="switch" aria-checked="' + !!done + '" aria-label="Mark the check-in form as sent">' + tick + '</button></div>';
+    '<button class="cit" data-cisent="1" role="switch" aria-checked="' + !!done + '" aria-label="Mark the check in form as sent">' + tick + '</button></div>';
   return '<button class="trow' + (done ? ' hit' : '') + '" data-go="' + go + '" style="--i:' + i + '" aria-label="' + esc(title + ', ' + sub) + '"><span class="tl"><span>' + esc(title) + '</span><b>' + esc(sub) + '</b></span>' + tick + chev + '</button>';
 }
 function renderCheckin() {
@@ -2550,7 +2575,7 @@ function renderCheckin() {
   var done = n.filter(Boolean).length;
   var html = '<section class="screen ci"><h1 class="t l">Check in</h1><p class="meta">Week ' + wk + '. ' + (n.length ? (done === n.length ? 'All in. Nice one.' : done + ' of ' + n.length + ' done.') : '') + (url && !sent ? ' Tap the tick on the form once it is sent.' : '') + '</p>';
   html += '<div class="tlist">' +
-    (url ? ciCard(0, '', 'Check-in form', sent ? 'Sent, week ' + wk : 'Open the form', sent, url) : '<div class="trow" style="--i:0"><span class="tl"><span>Check-in form</span><b>Not linked yet. ' + MESSAGE_ADAM + '.</b></span></div>') +
+    (url ? ciCard(0, '', 'Check in form', sent ? 'Sent, week ' + wk : 'Open the form', sent, url) : '<div class="trow" style="--i:0"><span class="tl"><span>Check in form</span><b>Not linked yet. ' + MESSAGE_ADAM + '.</b></span></div>') +
     (ft.measure ? ciCard(1, 'measure', 'Measurements', mDone ? 'Week ' + wk + ' logged' : (function (n) { return !n || n === 6 ? 'Six measurements' : n + (n === 1 ? ' measurement' : ' measurements'); })(data.measurements && data.measurements.fields ? data.measurements.fields.length : 0), mDone) : '') +
     (ft.photos ? ciCard(2, 'photos', 'Progress photos', pDone ? 'Week ' + wk + ' uploaded' : 'Front, side and back', pDone) : '') + '</div>';
   html += '<div class="pcard" style="--i:3;margin-top:var(--s-5)"><div class="hd"><div><span class="tag">Deadline</span><b>Sunday, 12 noon</b></div></div>' +
@@ -2934,7 +2959,7 @@ LAB.mod('miss', function (L) {
 // Everything is worked out from data on every render (no "seen" flag), so it cannot get stuck: the gap is the run of
 // unlogged days straight before today, and once today has anything in it the opener becomes an affirmation.
 // Words come from lab-build/content/minimum-day.json, with every line that says "catch up" dropped and "your coach"
-// made "Adam" (house style). Phone storage only: miss:off (date dismissed), miss:went (last task tapped, used for the plan task today), miss:set (date a set was logged).
+// made "Adam" (house style). Phone storage only: miss:off (date dismissed), miss:went (last task tapped, used for the plan task today), miss:set (date a set was last logged), miss:sets (the last 30 such dates).
 var OPEN = [ // by gap size: 1 day, 2 to 3 days, 4 or more
   ['Today is a fresh page.', 'One gap does not undo your progress.', 'Missing one day changes very little. What you do next matters more.',
     'Here is one small way into today.', 'Days like that happen. You can pick up right where you left off.'],
@@ -2988,16 +3013,18 @@ function taskFor(today) {
   });
 }
 
-// Missed = nothing in Log for that day (dayLogged), the brief's rule and the same rule the core streak uses, so the
-// count is the same for every task and a record kept on one phone cannot hide or move a gap. Today is "done" more
-// widely: Log has anything, a workout marked it as Training, a set was logged on this phone today, the plan task was
-// opened today (looking at the plan is the whole task), or a meal was ticked in the food module.
+// A day the client showed up (Adam, 30 Nov 2026: a logged workout or a ticked meal counts, not only the Log):
+// something in Log, a workout (the sheet's Training mark, or a set logged on this phone that day), or a meal ticked in
+// the food module on this phone that day. A missed day is a day with none of those. The core streak count is not
+// changed: it still counts Log days only. Today is also "done" when the plan task was opened today (looking at the
+// plan is the whole task); that alone does not make today a day shown up for tomorrow's count.
+function setDays() { var a = L.get('miss:sets', []); return Array.isArray(a) ? a : []; }
+function ate(iso) { try { var f = L.x.food && L.x.food.totals && L.x.food.totals(iso); return !!(f && num(f.calories) > 0); } catch (e) { return false; } }
+function showed(iso) { return dayLogged(ciDay(iso)) || trainedOn(iso) || L.get('miss:set', '') === iso || setDays().indexOf(iso) > -1 || ate(iso); }
 function doneToday(today) {
-  if (dayLogged(ciDay(today)) || trainedOn(today) || L.get('miss:set', '') === today) return true;
+  if (showed(today)) return true;
   var went = L.get('miss:went', null);
-  if (went && went.date === today && went.task === 'plan-look') return true;
-  try { var f = L.x.food && L.x.food.totals && L.x.food.totals(today); if (f && num(f.calories) > 0) return true; } catch (e) {}
-  return false;
+  return !!(went && went.date === today && went.task === 'plan-look');
 }
 
 // null = say nothing (no check in, today not in the tab, no gap, or a client who has not logged a day yet).
@@ -3005,7 +3032,7 @@ function state(today) {
   var c = data && data.checkIn;
   if (!c || !c.days || !c.firstDate || !ciDay(today)) return null;
   var d = addDaysIso(today, -1), n = 0;
-  while (d >= c.firstDate && !dayLogged(ciDay(d))) { n++; d = addDaysIso(d, -1); }
+  while (d >= c.firstDate && !showed(d)) { n++; d = addDaysIso(d, -1); }
   if (!n) return null;
   if (d < c.firstDate && !(c.streakBefore > 0)) return null; // nothing logged in the whole window: a new client is not missing
   return { missed: n, done: doneToday(today) };
@@ -3013,7 +3040,7 @@ function state(today) {
 function band(n) { return n === 1 ? 0 : n <= 3 ? 1 : 2; }
 function line(s, today) { var a = s.done ? AFTER : OPEN[band(s.missed)]; return a[dayNo(today) % a.length]; }
 
-L.x.miss = { pick: pick, state: state, tasks: TASKS, task: taskFor, line: line, words: function () { // every string a client can read, for the copy test
+L.x.miss = { pick: pick, state: state, showed: showed, tasks: TASKS, task: taskFor, line: line, words: function () { // every string a client can read, for the copy test
   var all = AFTER.slice(); OPEN.forEach(function (a) { all = all.concat(a); });
   Object.keys(TASKS).forEach(function (k) { all.push(TASKS[k].title, TASKS[k].how, TASKS[k].btn); });
   return all.concat(['One small thing today', 'Not today']);
@@ -3052,13 +3079,18 @@ L.act('miss-go', function (el) {
   show(t.go === 'food' ? (RENDER['lab-food'] ? 'lab-food' : 'plan') : t.go);
 });
 L.act('miss-off', function () { L.set('miss:off', localIso()); show('today'); });
-L.on('setlogged', function () { L.set('miss:set', localIso()); });
+L.on('setlogged', function () {
+  var t = localIso(), a = setDays().filter(function (d) { return d !== t; }); a.push(t);
+  L.set('miss:set', t); L.set('miss:sets', a.slice(-30)); // the list lets an earlier training day count when the sheet has no Training column
+});
 });
 LAB.mod('food', function (L) {
-// Food log, a trial for the owner: tick the meals of the day's plan, add anything else, see what is left, then send the
-// four day totals to the Log through the normal queue. Kept on the phone per day under 'food:<iso>':
+// Food log, a trial for the owner: tick the meals of the day's plan, add anything else, see what is left. Every change
+// sends the four day totals to the Log by itself through the normal queue (Adam, 30 Nov 2026: a client who ticks all day
+// and forgets a Save button leaves the sheet empty). Kept on the phone per day under 'food:<iso>':
 //   { ticks: { '<index>:<meal name>': { name, calories, protein, carbs, fats } }, extras: [{ id, name, calories, protein, carbs, fats }],
-//     sent: { calories: 2150, protein: 180, ... } | null }   (sent = the totals this screen last put in the Log, for the "typed by hand" check)
+//     sent: { calories: 2150, protein: 180, ... } | null,   (sent = the totals this screen last put in the Log, for the "typed by hand" check)
+//     hold: true }   (hold = saving by itself is off for this day: he chose Keep mine, or the sheet refused a save. Save by hand lifts it)
 // A tick keeps a copy of the meal's numbers, so a day already eaten does not move when Adam edits the plan later.
 var K = ['calories', 'protein', 'carbs', 'fats'], LABEL = { calories: 'calories', protein: 'protein', carbs: 'carbs', fats: 'fats' };
 var ui = { on: false, next: null, date: '', from: 'today', adding: false, draft: {}, since: 0, sig: '', was: '', why: '' }, timer = null;
@@ -3082,7 +3114,7 @@ function state(date) { // always a fresh copy from storage, with every part pres
   // junk from an older version is dropped; an extra without an id gets one from its place, the same on every read, so Remove finds it
   var x = (Array.isArray(s.extras) ? s.extras : []).filter(function (e) { return e && typeof e === 'object' && raw(e.name); })
     .map(function (e, i) { e.name = raw(e.name); if (!e.id) e.id = 'old' + i; return e; });
-  return { ticks: t, extras: x, sent: s.sent && typeof s.sent === 'object' ? s.sent : null };
+  return { ticks: t, extras: x, sent: s.sent && typeof s.sent === 'object' ? s.sent : null, hold: s.hold === true };
 }
 function keep(date, s) { L.set('food:' + date, s); }
 function items(s) { return Object.keys(s.ticks).map(function (k) { return s.ticks[k] || {}; }).concat(s.extras); }
@@ -3155,13 +3187,26 @@ function saveState(date) { // worked out from the Log itself each time: core rol
   return s.sent ? 'changed' : 'new';
 }
 function said(k, v) { return fmt(v) + (k === 'calories' ? ' kcal' : ' g ' + LABEL[k]); }
-function save(date, sure) {
+function clashes(date) { // anything in the log that this screen did not put there was typed by hand, words included
+  var day = ciDay(date), v = toSend(date), s = state(date);
+  return !day ? [] : Object.keys(v).filter(function (k) { var r = raw(day.values[k]), have = cellNum(r); return r !== '' && have !== v[k] && !(have != null && s.sent && s.sent[k] === have); });
+}
+// Saving by itself: every change to a day calls this. Nothing typed by hand is ever replaced without asking: the question
+// is asked once, and unless he answers Replace the day is on hold (it is written before the sheet opens, as the sheet
+// tells nobody when it is closed). On hold nothing is sent until he taps Save himself.
+function auto(date) {
+  var s = state(date);
+  if (s.hold || !ciDay(date) || !Object.keys(toSend(date)).length) return;
+  if (!clashes(date).length) return save(date, false, true);
+  s.hold = true; keep(date, s);
+  save(date);
+}
+function save(date, sure, quiet) {
   var day = ciDay(date), v = toSend(date), ks = Object.keys(v), s = state(date), bad = '';
   if (!day || !ks.length) return;
   ks.forEach(function (k) { var r = parseNumberField(String(v[k]), fieldById(k)); if (r.error) bad = bad || r.error; });
   if (bad) return toast(bad); // all or nothing, as the Log does
-  // Anything in the log that this screen did not put there was typed by hand, words included: ask before replacing it.
-  var clash = ks.filter(function (k) { var r = raw(day.values[k]), have = cellNum(r); return r !== '' && have !== v[k] && !(have != null && s.sent && s.sent[k] === have); });
+  var clash = clashes(date); // ask before replacing it
   if (clash.length && !sure) {
     var when = date === localIso() ? 'today' : shortDate(date), was = function (k) { var have = cellNum(day.values[k]); return have != null ? said(k, have) : '"' + raw(day.values[k]).slice(0, 30).trim() + '" as ' + LABEL[k]; };
     return confirmSheet({ title: 'Replace what you logged?', ok: 'Replace', cancel: 'Keep mine', onOk: function () { save(date, true); },
@@ -3172,7 +3217,11 @@ function save(date, sure) {
   ks.forEach(function (k) { // the same payload and the same optimistic edit as the Log's Save: it sets the value, a repeat is harmless
     var have = day.values[k] == null ? '' : String(day.values[k]);
     if (cellNum(have) === v[k]) return;
-    enqueue({ type: 'ci', date: date, field: k, value: v[k], replace: true, prev: have });
+    // prev is what core puts back if the sheet refuses. A tick lands while the last tick's save is still waiting, so prev
+    // is taken from that waiting save: the cell then held a number that never reached the sheet.
+    // ponytail: if the earlier save lands and only the later one is refused, the phone shows blank until the next load
+    var wait = queue.filter(function (q) { return q.type === 'ci' && q.date === date && q.field === k; })[0];
+    enqueue({ type: 'ci', date: date, field: k, value: v[k], replace: true, prev: wait ? wait.prev : have });
     day.values[k] = String(v[k]); put[k] = 1;
   });
   store('cw:data', data);
@@ -3180,12 +3229,35 @@ function save(date, sure) {
   // same number was typed by hand, so it is never claimed as this screen's own, and a later change here asks first
   var was = s.sent || {}; s.sent = {};
   K.forEach(function (k) { if (put[k]) s.sent[k] = v[k]; else if (k in was) s.sent[k] = was[k]; });
-  keep(date, s); buzz(20); ui.why = '';
+  s.hold = false; keep(date, s); if (!quiet) buzz(20); ui.why = '';
   paint();
-  if (ui.date !== date) toast('Saved for ' + shortDate(date) + '. This now shows today.'); // saved past midnight for the day the screen showed, which has now moved on
+  if (view.screen === 'lab-food' && ui.date !== date) toast('Saved for ' + shortDate(date) + '. This now shows today.'); // saved past midnight for the day the screen showed, which has now moved on
 }
 
 // Extras and favourites.
+// Something added on a day whose log holds numbers typed by hand goes on top of them (Adam, 30 Nov 2026: 2,100 kcal typed
+// and a 1,136 kcal meal out make 3,236, never "replace 2,100 with 1,136"). What the log holds beyond this screen's own
+// items is first brought in as one extra, "Already in your log", so the totals here and the log agree from then on.
+// Words in a cell cannot be added up, and neither can a cell lower than what is ticked: those are left to the question.
+function carry(date) {
+  var day = ciDay(date), s = state(date), t = totals(date), x = { id: 'log' + Date.now().toString(36), name: 'Already in your log', carry: true }, any = false, odd = false;
+  K.forEach(function (k) { x[k] = null; });
+  if (!day) return null;
+  fields().forEach(function (k) {
+    var r = raw(day.values[k]), have = cellNum(r), more;
+    if (r === '' || (have != null && s.sent && s.sent[k] === have)) return; // blank, or this screen's own number
+    if (have == null) { odd = true; return; }
+    more = have - Math.round(t[k] || 0);
+    if (more < 0) odd = true; else if (more > 0) { x[k] = more; any = true; }
+  });
+  return any && !odd ? x : null;
+}
+function addX(date, x) { // every extra goes in through here: the form, a favourite, eating out
+  var c = carry(date), s = state(date);
+  if (c) s.extras.push(c);
+  s.extras.push(x); keep(date, s);
+  if (c) save(date, true, true); else auto(date); // on top of what was there, so nothing is lost and there is nothing to ask
+}
 function extraFrom(o) { // { x } or { error }: a name, calories and protein, carbs and fats if given
   o = o || {};
   var name = String(o.name == null ? '' : o.name).replace(/\s+/g, ' ').trim().slice(0, 60), x = { id: 'x' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), name: name }, err = '';
@@ -3285,7 +3357,8 @@ function saveBlock(date) {
     ui.why = (ciState.warn && ciState.msg) || '';
     // a refused number never reached the log, so this screen stops claiming it: if the same number is typed by hand later, a save here asks first
     var rs = state(date), rv = toSend(date), rd = ciDay(date);
-    Object.keys(rv).forEach(function (k) { if (cellNum(rd.values[k]) !== rv[k]) delete rs.sent[k]; }); keep(date, rs);
+    Object.keys(rv).forEach(function (k) { if (cellNum(rd.values[k]) !== rv[k]) delete rs.sent[k]; });
+    rs.hold = true; keep(date, rs); // and the day goes on hold: the next ticks do not send and get refused again
   }
   if (st !== 'differs') ui.why = '';
   ui.was = st;
@@ -3294,21 +3367,23 @@ function saveBlock(date) {
   if (st === 'noday' && date === localIso() && fetchedOn !== date) return h + '<p class="note warn">Your log for today has not loaded on this phone yet. Close the app and open it again, then save.</p></div>';
   if (st === 'noday') return h + '<p class="note warn">' + esc(shortDate(date)) + ' is not in your Check In tab yet, so these totals stay on your phone. ' + MESSAGE_ADAM + '.</p></div>';
   var v = toSend(date), day = ciDay(date), sk = Object.keys(v), miss = sk.filter(function (k) { return cellNum(day.values[k]) !== v[k]; }); // the ones the sheet did not take, named when not all of them
-  var TXT = { empty: 'Tick a meal or add something, then save it to your log.', cleared: 'Nothing ticked now. Your log keeps what you saved.', 'new': 'Not in your log yet.',
+  var TXT = { empty: 'Tick a meal or add something. It goes into your log by itself.', cleared: 'Nothing ticked now. Your log keeps the numbers from before.', 'new': 'Not in your log yet.',
     changed: 'Changed since you saved.', differs: ui.why ? 'Your sheet did not take ' + (miss.length < sk.length ? 'the ' + joinAnd(miss.map(function (k) { return LABEL[k]; })) : 'these') + '. ' + ui.why : 'Your log shows different numbers now. Save to send these again.',
     sending: 'Saved on your phone. It goes to your sheet as soon as it can.', saved: 'Saved. These are the numbers in your log for ' + when + '.' };
   var done = st === 'saved' || st === 'sending';
+  if ((st === 'new' || st === 'changed') && clashes(date).length) TXT[st] = 'Your log keeps the numbers you typed. Save to replace them with these.';
   var kept = fields().filter(function (k) { return !(k in v) && raw(day.values[k]) !== ''; }); // not sent this time, so never claimed as this screen's
   if (st === 'saved' && kept.length) TXT.saved = 'Saved. Your log keeps its own ' + joinAnd(kept.map(function (k) { return LABEL[k]; })) + '.';
-  return h + '<p class="lab-food-st' + (done ? ' on' : '') + '" id="labFoodSt">' + esc(TXT[st]) + '</p>' +
-    '<button class="btn ' + (done ? 'quiet' : 'strong') + '" data-lab="food-save" data-arg="1"' + (st === 'empty' || st === 'cleared' ? ' disabled' : '') + '>' + (st === 'sending' ? icon('check') + 'Saved on your phone' : done ? icon('check') + 'Saved to your log' : 'Save to my log') + '</button></div>';
+  // it saves by itself, so the button is only there when something is not in the log: a day on hold, or ticks from before
+  return h + '<p class="lab-food-st' + (done ? ' on' : '') + '" id="labFoodSt">' + (done ? icon('check') : '') + esc(TXT[st]) + '</p>' +
+    (st === 'new' || st === 'changed' || st === 'differs' ? '<button class="btn strong" data-lab="food-save" data-arg="1">Save to my log</button>' : '') + '</div>';
 }
 function extrasBlock(date) {
   var s = state(date), fv = favs(), h = '<div class="sechead"><b>Something else</b>' + (s.extras.length ? '<span>' + s.extras.length + ' added</span>' : '') + '</div>';
   if (s.extras.length) h += '<div class="list lab-food-extras">' + s.extras.map(function (x) {
     var on = isFav(x.name);
     return '<div class="lab-food-x"><span class="tx"><b>' + esc(x.name) + '</b><span>' + esc(line(pick(x))) + '</span></span>' +
-      '<button class="lab-food-ib" data-lab="food-fav" data-arg="' + esc(x.id) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove from favourites' : 'Save as a favourite') + '">' + icon('heart') + '</button>' +
+      (x.carry ? '' : '<button class="lab-food-ib" data-lab="food-fav" data-arg="' + esc(x.id) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove from favourites' : 'Save as a favourite') + '">' + icon('heart') + '</button>') + // not for "Already in your log": a favourite of it would add a whole day's numbers to another day
       '<button class="lab-food-rm" data-lab="food-rm" data-arg="' + esc(x.id) + '" aria-label="' + esc('Remove ' + x.name) + '">Remove</button></div>';
   }).join('') + '</div>';
   if (fv.length) h += '<p class="lab-food-hint">Favourites, one tap adds them</p><div class="chips lab-food-favs">' + fv.map(function (f, i) {
@@ -3379,7 +3454,13 @@ function rolled() {
 // Remove moves the rows up and Add puts a new row where the button was, so a quick second tap would land on the next
 // Remove or on the new extra's heart: those two ignore a tap within half a second of either.
 function bounce() { return Date.now() - (ui.tapAt || 0) < 500; }
-L.on('saved', function (p) { if (p && p.type === 'ci' && K.indexOf(p.field) > -1 && view.screen === 'lab-food' && !typing()) paint(); }); // "Sending" turns to "Saved"
+// "Sending" turns to "Saved" once the last one lands. Only the save line is redrawn: there is a save behind every tick
+// now, and a whole screen redrawn under the next tap would lose that tap.
+L.on('saved', function (p) {
+  var el = $('labFoodSave');
+  if (!el || !p || p.type !== 'ci' || K.indexOf(p.field) < 0 || view.screen !== 'lab-food' || pending(ui.date)) return;
+  el.outerHTML = saveBlock(ui.date); ui.sig = sig();
+});
 
 L.act('food-open', function (el) {
   // only Log's button carries a day to back-fill: Today's line and Plan's entry always mean today, even when drawn before midnight
@@ -3397,19 +3478,19 @@ L.act('food-tick', function (el) {
     var r = rows(d).filter(function (x) { return x.key === k; })[0]; if (!r) return;
     s.ticks[k] = { name: r.name }; K.forEach(function (q) { s.ticks[k][q] = r.nums[q]; }); buzz(10);
   }
-  keep(d, s); paint();
+  keep(d, s); auto(d); paint();
 });
 L.act('food-all', function () {
   if (rolled()) return;
   var d = ui.date, s = state(d);
   rows(d).forEach(function (r) { if (!r.old && !s.ticks[r.key]) { s.ticks[r.key] = { name: r.name }; K.forEach(function (q) { s.ticks[r.key][q] = r.nums[q]; }); } });
-  keep(d, s); buzz(20); paint();
+  keep(d, s); buzz(20); auto(d); paint();
 });
 L.act('food-same', function () {
   if (rolled()) return;
   var d = ui.date, s = state(d), y = state(addDaysIso(d, -1));
   if (used(s) || !used(y)) return; // only onto an empty day, so a second tap cannot double anything
-  s.ticks = y.ticks; s.extras = y.extras.map(copyOf); keep(d, s); buzz(20); paint();
+  s.ticks = y.ticks; s.extras = y.extras.filter(function (x) { return !x.carry; }).map(copyOf); keep(d, s); buzz(20); auto(d); paint(); // not yesterday's "Already in your log": that was never food ticked here
 });
 L.act('food-adding', function () {
   ui.adding = true; paint();
@@ -3422,12 +3503,12 @@ L.act('food-add', function () {
   if (rolled()) return; // the form stays open with what was typed: the next Add puts it on the new day
   var r = extraFrom(ui.draft), e = $('labFoodErr');
   if (r.error) { if (e) e.textContent = r.error; return; } // said in place: a re-render would close the keyboard
-  var s = state(ui.date); s.extras.push(r.x); keep(ui.date, s);
+  addX(ui.date, r.x);
   ui.adding = false; ui.draft = {}; buzz(10); paint(); ui.tapAt = Date.now();
 });
 L.act('food-rm', function (el) {
   if (bounce() || rolled()) return;
-  var s = state(ui.date); s.extras = s.extras.filter(function (x) { return x.id !== el.dataset.arg; }); keep(ui.date, s); paint(); ui.tapAt = Date.now();
+  var s = state(ui.date); s.extras = s.extras.filter(function (x) { return x.id !== el.dataset.arg; }); keep(ui.date, s); auto(ui.date); paint(); ui.tapAt = Date.now();
 });
 L.act('food-fav', function (el) {
   if (bounce() || rolled()) return;
@@ -3439,7 +3520,7 @@ L.act('food-fav', function (el) {
 });
 L.act('food-chip', function (el) {
   var f = favs()[+el.dataset.arg]; if (!f || rolled()) return;
-  var s = state(ui.date); s.extras.push(copyOf(f)); keep(ui.date, s); buzz(10); paint();
+  addX(ui.date, copyOf(f)); buzz(10); paint();
 });
 L.act('food-save', function () {
   // Past midnight the button still means the day it was drawn under, so that day is saved (save() asks and names it).
@@ -3470,7 +3551,8 @@ L.slot('meals:top', function () {
 
 L.x.food = {
   left: left, totals: totals, targets: targets, nums: nums, fits: fits, toSend: toSend, saveState: saveState, extraFrom: extraFrom,
-  addExtra: function (date, o) { var r = extraFrom(o); if (r.error) return false; var s = state(date); s.extras.push(r.x); keep(date, s); return true; }
+  addExtra: function (date, o) { var r = extraFrom(o); if (r.error) return false; addX(date, r.x); return true; }, // eating out adds through here, so that saves too
+  clashes: clashes
 };
 });
 LAB.mod('eatout', function (L) {
@@ -3547,13 +3629,16 @@ function nutField(id) { // the check in field, or null for a client without chec
 function tgt(f, t) { try { var r = f && targetOf(f, t), n = r ? num(r.n) : 0; return n > 0 ? whole(n) : null; } catch (e) { return null; } } // num() first: targetOf can hand back plan text like "2,718"
 function auto() {
   var t = localIso(), food = L.x.food, l = null;
-  if (food && typeof food.left === 'function') { try { l = food.left(t); } catch (e) { l = null; } }
-  if (l && whole(l.calories) != null) return { kcal: whole(l.calories), protein: whole(l.protein), raw: whole(l.calories), from: 'food' };
+  // The Log first (30 Nov 2026): the food log saves into it by itself now, so it holds ticked meals and numbers typed by
+  // hand alike. Before, a client who typed 2,100 kcal on Log was shown the whole day as left.
   var fk = nutField('calories'), fp = nutField('protein'), tk = tgt(fk, t);
   if (tk) {
     var tp = tgt(fp, t), day = ciDay(t), v = (day && day.values) || {}, ek = num(v.calories), ep = fp ? num(v.protein) : 0;
     return { kcal: tk - Math.round(ek), protein: tp == null ? null : tp - Math.round(ep), raw: tk - Math.round(ek), from: ek || ep ? 'logged' : 'targets', ek: ek, ep: ep };
   }
+  // no food boxes in the Log (or no target there): the food log's own count, which then lives on the phone only
+  if (food && typeof food.left === 'function') { try { l = food.left(t); } catch (e) { l = null; } }
+  if (l && whole(l.calories) != null) return { kcal: whole(l.calories), protein: whole(l.protein), raw: whole(l.calories), from: 'food' };
   var pt = {}; try { pt = planTargets() || {}; } catch (e) { pt = {}; }
   if (num(pt.calories) > 0) return { kcal: whole(num(pt.calories)), protein: num(pt.protein) > 0 ? whole(num(pt.protein)) : null, raw: 1, from: 'plan' };
   return { kcal: null, protein: null, raw: 1, from: 'none' };
@@ -3708,13 +3793,13 @@ L.act('eatout-add', function (el) {
 L.x.eatout = { fit: fit, chains: function () { return CHAIN.slice(); }, count: ITEMS.length, budget: budget };
 });
 LAB.mod('week', function (L) {
-// Trial "week": plan which day (and time) each session of the week happens, with a backup day, and hand the plan to the
-// phone calendar as one .ics file. Deciding when in advance makes follow-through more likely (implementation intention).
+// Trial "week": plan which day (and time) each session of the week happens, with a backup day. Deciding when in advance
+// makes follow-through more likely (implementation intention). The plan stays in the app: the calendar file it used to
+// offer was taken out on 30 Nov 2026 (on a phone it only downloaded a file, it did not reach the calendar).
 // Everything is kept on the phone (L.get / L.set 'week:<n>'); nothing is sent to the sheet.
 // Stored shape per week: { '<session key>': { day: 0..6, time: 'HH:MM' or '', backup: 0..6 (after day) } }.
 // Days are offsets from the week's Monday, so "use last week's plan" copies weekdays, not dates.
-var CRLF = String.fromCharCode(13, 10), TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/, ISO_RE = /^\d{4}-\d\d-\d\d$/;
-var lastUrl = null; // the current calendar Blob URL, revoked when a new one is made
+var TIME_RE =/^([01]\d|2[0-3]):[0-5]\d$/, ISO_RE = /^\d{4}-\d\d-\d\d$/;
 var drawnFor = ''; // the week and session list the screen was drawn for (see stale())
 var lastTap = { k: '', t: 0 }; // the last chip tap, so a quick double tap does not pick a day and then clear it
 
@@ -3771,7 +3856,7 @@ function items(w) { // planned sessions in session order, with real dates; i is 
   var ds = dates(), p = plan(w);
   var list = sessions().map(function (s, i) {
     var e = entryOf(p, s.key);
-    return e && { i: i, key: s.key, name: s.name, title: 'Training: ' + s.name, date: ds[e.day], time: e.time, backup: e.backup == null ? '' : ds[e.backup], self: s.self || 0, done: done(s) };
+    return e && { i: i, key: s.key, name: s.name, date: ds[e.day], time: e.time, backup: e.backup == null ? '' : ds[e.backup], self: s.self || 0, done: done(s) };
   }).filter(Boolean);
   selfDone(list, ds);
   return list;
@@ -3784,50 +3869,9 @@ function summary(e, ds) { // "Monday at 18:00. Backup Tuesday."
 }
 function byWhen(a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.time || '99') < (b.time || '99') ? -1 : 1; }
 
-// ---------- the calendar file (pure) ----------
-// plan = { week: 6, start: 'YYYY-MM-DD' (the Monday), items: [{ i (session index), key, title, date: 'YYYY-MM-DD', time: 'HH:MM' or '', backup: 'YYYY-MM-DD' or '' }] }
-// Timed sessions are floating local time (no Z, no TZID): the phone shows them at the time typed, wherever it is.
-// A session with no time is an all-day event with no alarm (a 30 minute alarm on an all-day event rings at 23:30 the night before).
-function icsText(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
-function fold(l) { var out = ''; while (l.length > 74) { out += l.slice(0, 74) + CRLF + ' '; l = l.slice(74); } return out + l; }
-function compact(iso) { return iso.replace(/-/g, ''); }
-function ics(pl, stamp) {
-  var st = (stamp || new Date()).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''); // 20261019T173000Z
-  var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Coaching app//Plan my week//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
-  ((pl && pl.items) || []).forEach(function (it, n) {
-    if (!it || !ISO_RE.test(it.date || '')) return;
-    // The id names the week by its Monday (week numbers come round again in a later block) and the session by its
-    // place in the week, so two names with the same slug, or a name with no Latin letters, still get their own event.
-    var wid = ISO_RE.test(pl.start || '') ? compact(pl.start) : String(pl.week || 0);
-    var slug = String(it.key).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'session';
-    lines.push('BEGIN:VEVENT', 'UID:w' + wid + '-' + (it.i >= 0 ? it.i : n) + '-' + slug + '@coaching-app', 'DTSTAMP:' + st);
-    if (TIME_RE.test(it.time || '')) {
-      var m = +it.time.slice(0, 2) * 60 + +it.time.slice(3) + 60, endDay = it.date; // 60 minutes, rolling past midnight by date, not by clock
-      if (m >= 1440) { m -= 1440; endDay = addDaysIso(it.date, 1); }
-      lines.push('DTSTART:' + compact(it.date) + 'T' + it.time.replace(':', '') + '00', 'DTEND:' + compact(endDay) + 'T' + pad2(Math.floor(m / 60)) + pad2(m % 60) + '00');
-    } else {
-      lines.push('DTSTART;VALUE=DATE:' + compact(it.date), 'DTEND;VALUE=DATE:' + compact(addDaysIso(it.date, 1)));
-    }
-    lines.push('SUMMARY:' + icsText(it.title));
-    if (ISO_RE.test(it.backup || '')) lines.push('DESCRIPTION:' + icsText('If you miss it, your backup day is ' + weekday(it.backup) + ' ' + fmtDate(it.backup) + '.'));
-    if (TIME_RE.test(it.time || '')) lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsText(it.title), 'TRIGGER:-PT30M', 'END:VALARM');
-    lines.push('END:VEVENT');
-  });
-  lines.push('END:VCALENDAR');
-  return lines.map(fold).join(CRLF) + CRLF;
-}
-function icsLink() { // a fresh Blob URL for the current plan; the old one is released
-  var it = items(); if (!it.length) return '';
-  var text = ics({ week: wk(), start: weekStart(), items: it }), blob = new Blob([text], { type: 'text/calendar' });
-  try { if (lastUrl) URL.revokeObjectURL(lastUrl); } catch (e) {}
-  lastUrl = URL.createObjectURL(blob);
-  L.x.week.last = { name: 'training-week-' + wk() + '.ics', type: blob.type, text: text, url: lastUrl };
-  return lastUrl;
-}
-
 L.x.week = {
   today: function () { var t = localIso(); return items().filter(function (x) { return x.date === t; })[0] || null; },
-  ics: ics, items: items, sessions: sessions, last: null
+  items: items, sessions: sessions
 };
 L.feature({ id: 'week', name: 'Plan my week', where: 'Workout, then Plan my week', go: 'lab-week' });
 
@@ -3886,10 +3930,6 @@ function screenHtml(again) {
     return '<div class="card lab-week-s" id="labWeekS' + i + '"><div class="lab-week-hd"><b>' + esc(s.name) + '</b><span id="labWeekSum' + i + '">' + esc(summary(e, ds)) + '</span></div>' +
       '<div class="lab-week-days" role="group" aria-label="' + esc('Day for ' + s.name) + '">' + chips + '</div>' + same + opts + '</div>';
   }).join('') + '</div>';
-  var url = icsLink();
-  html += '<div class="lab-week-cal">' + (url ? '<a class="btn strong" id="labWeekIcs" href="' + esc(url) + '" download="training-week-' + w + '.ics">Add to my calendar</a>' +
-    '<p class="meta">One event for each planned session, with a reminder 30 minutes before. A session with no time goes in as an all-day event.</p>'
-    : '<button class="btn strong" disabled>Add to my calendar</button><p class="meta">Pick a day for a session first.</p>') + '</div>';
   return html + '</section>';
 }
 L.screen('week', function () { $('app').innerHTML = screenHtml(false); }, { parent: 'workout' });
@@ -3929,10 +3969,9 @@ L.act('week-copy', function () {
   save(function (p) { sessions().forEach(function (s) { var e = entryOf(lastP, s.key); if (e) p[s.key] = { day: e.day, time: e.time, backup: e.backup == null ? undefined : e.backup }; }); });
   toast('Last week\'s plan is in.'); draw();
 });
-function patch(i) { // after a time or backup change: update the line and the calendar link in place, so the picker stays open
-  var s = sessions()[i], e = s && entryOf(plan(), s.key), el = $('labWeekSum' + i), a = $('labWeekIcs');
+function patch(i) { // after a time or backup change: update the line in place, so the picker stays open
+  var s = sessions()[i], e = s && entryOf(plan(), s.key), el = $('labWeekSum' + i);
   if (el) el.textContent = summary(e, dates());
-  if (a) a.href = icsLink();
 }
 L.input('week-time', function (el) {
   if (stale()) return;
@@ -3951,7 +3990,8 @@ L.input('week-backup', function (el) {
 LAB.mod('why', function (L) {
 // Copy from lab-build/content/why.json and struggles.json (reviewed drafts). Changed: "your coach" reads Adam (house style);
 // the coach-only principle and source fields are left out. A struggle is [id, label, reflection, open question, tell Adam first,
-// [three steps as [id, title, how, why]]].
+// [steps as [id, title, how, why]]]. Steps show three at a time, so the first three are the first view: keep any "tell Adam" step there.
+// A ruler is [question, {low|mid|high: [follow-up questions]}]: the reviewed line is first, lists can be any length.
 var C = {
   q: [
     ["When you picture yourself six months from now, what would you love to be different?","For example: I want to keep up with my kids in the park without getting out of breath."],
@@ -3962,8 +4002,8 @@ var C = {
     ["What would you like to be able to say about yourself a year from now?","For example: I kept going even when life got busy, and I am proud of that."]
   ],
   r: {
-    imp: ["On a scale of 0 to 10, how important is this to you right now?",{"low":"What would need to change for this to feel a little more important to you?","mid":"What made you pick that number and not a lower one? What makes it matter that much?","high":"That clearly matters to you. What would help you act on it this week?"}],
-    conf: ["On a scale of 0 to 10, how confident are you right now that you can stick with your plan?",{"low":"What is one small thing that would make this feel a bit more doable?","mid":"What made you pick that number and not a lower one? What is already working for you?","high":"What strengths or past wins will you lean on when life gets busy?"}]
+    imp: ["On a scale of 0 to 10, how important is this to you right now?",{"low":["What would need to change for this to feel a little more important to you?","What else is taking up your attention right now? It is fine if this is not top of the list.","If this did start to matter more to you, what do you think would have changed?","What is one thing, however small, that you would still like to be different?"],"mid":["What made you pick that number and not a lower one? What makes it matter that much?","What would it take to move that number up by one?","If nothing changed over the next six months, how would you feel about that?","What is the best thing that could come from sticking with this?"],"high":["That clearly matters to you. What would help you act on it this week?","What is the main reason it matters so much to you right now?","What is most likely to get in the way this week, and how might you handle it?","Who or what could help you keep this near the top of your list?"]}],
+    conf: ["On a scale of 0 to 10, how confident are you right now that you can stick with your plan?",{"low":["What is one small thing that would make this feel a bit more doable?","Which part of your plan feels hardest right now? You could tell Adam, as the plan can change.","Think of something hard you have stuck with before. What helped you then?","Which one part of your plan do you feel you could manage this week?"],"mid":["What made you pick that number and not a lower one? What is already working for you?","What would move that number up by one?","Which part of your plan feels most solid, and which part feels shaky?","What has gone well lately that tells you that you can do this?"],"high":["What strengths or past wins will you lean on when life gets busy?","What makes you feel this sure?","What might knock that number down, and what will you do if it happens?","Which habit is doing the most for you right now?"]}]
   },
   wob: [
     "You wrote this: {why}",
@@ -4008,59 +4048,96 @@ var S = [
   ["evening-hunger","Hungry in the evening","Evenings are when hunger tends to catch up with you, even on days that went well.","What has helped, even a little, on evenings when the hunger felt easier?",1, [
     ["evening-hunger-1","Keep some of today's food for later","You could keep part of a planned meal or snack from today for after dinner. It is the same food, just at the time you tend to want it most.","Having something already planned for the evening can take the edge off while keeping you within your plan."],
     ["evening-hunger-2","Add a big portion of vegetables to dinner","You could add a large handful of salad or vegetables alongside your planned dinner tonight. If you are hungry most evenings, you could tell Adam, as your plan may need a change.","Foods with lots of water and fibre fill your plate and can help you feel full for fewer calories."],
-    ["evening-hunger-3","Plan what you will do when hungry","You could finish this sentence and save it on your phone. If I get in from work hungry, then I will start with my next meal from my plan.","Deciding in advance means you are not making the choice when you are tired and hungry, and you know food is coming."]]],
+    ["evening-hunger-3","Plan what you will do when hungry","You could finish this sentence and save it on your phone. If I get in from work hungry, then I will start with my next meal from my plan.","Deciding in advance means you are not making the choice when you are tired and hungry, and you know food is coming."],
+    ["evening-hunger-4","Have a hot drink after dinner","You could make a tea, a decaf coffee or another hot drink you like after dinner, and sit down with it.","A warm drink can mark the end of the meal and gives you a moment to notice whether you are still hungry."],
+    ["evening-hunger-5","Eat dinner slowly, sitting at a table","You could sit at a table for dinner tonight, put your fork down between mouthfuls and take your time.","Eating slowly gives your body time to notice that it is full."],
+    ["evening-hunger-6","Try having dinner a little later","If dinner is early and your evening is long, you could try having it half an hour later for a few days and see how the evening feels.","A shorter gap between dinner and bed can leave less time for hunger to build."]]],
   ["weekends","Weekends throw me off","Your weekdays have a rhythm, and weekends pull you in lots of different directions.","What is one part of your weekend that feels easiest to keep the same?",0, [
     ["weekends-1","Keep one weekend meal the same","You could pick one meal on Saturday and Sunday, such as breakfast, and have it just as it is on your meal plan. That one meal is a good place to start.","One steady anchor gives the day some shape without taking the fun out of it."],
     ["weekends-2","Shop for the weekend on Thursday or Friday","You could use your shopping list before the weekend starts, so the food for your planned meals is already in the house.","When the right food is at home and easy to reach, it is more likely to be what you choose."],
-    ["weekends-3","Take food from your plan when out","You could write one line for the weekend. For example: if I am out for most of Saturday, then I will take food from my plan with me.","Having food from your plan with you means you are not relying on whatever is nearby when hunger hits."]]],
+    ["weekends-3","Take food from your plan when out","You could write one line for the weekend. For example: if I am out for most of Saturday, then I will take food from my plan with me.","Having food from your plan with you means you are not relying on whatever is nearby when hunger hits."],
+    ["weekends-4","Choose the meal you want to enjoy","You could decide today which weekend meal you most want to enjoy, and keep your other meals as they are on your plan.","Choosing one in advance means you can enjoy it properly, and the rest of the weekend stays simple."],
+    ["weekends-5","Get up close to your weekday time","You could get up within an hour of your weekday time on Saturday and Sunday, and have your first meal when you usually would.","A similar start gives the day the same shape, so your meals fall in their usual places."],
+    ["weekends-6","Log Saturday before Sunday starts","You could fill in Saturday's log on Saturday night or first thing on Sunday, even with rough numbers.","Seeing Saturday clearly helps Sunday feel like a normal day."]]],
   ["eating-out","Eating out knocks me off","Eating out is part of your life, and it can be hard to know what fits your plan.","When you have eaten out before and felt good about it afterwards, what did you do?",0, [
     ["eating-out-1","Look at the menu before you go","You could look up the menu online earlier in the day and choose your meal while you are calm and not hungry.","Choosing ahead takes the pressure off ordering on the spot."],
     ["eating-out-2","Build your order around a protein","One option is a dish built around a protein, such as chicken, fish, steak, eggs or tofu, with vegetables or salad on the side. You can still have the rice, chips or bread you enjoy.","Protein and vegetables tend to be filling, so you can enjoy the meal and still feel satisfied."],
-    ["eating-out-3","Log your best guess afterwards","You could add the meal to your log with your best guess at the numbers. A rough entry is more useful than no entry.","Keeping a record, even a rough one, helps you and Adam see the whole week."]]],
+    ["eating-out-3","Log your best guess afterwards","You could add the meal to your log with your best guess at the numbers. A rough entry is more useful than no entry.","Keeping a record, even a rough one, helps you and Adam see the whole week."],
+    ["eating-out-4","Eat your normal meals before you go","You could have your planned meals as normal earlier in the day, so you do not arrive very hungry.","When you are not starving, it is easier to choose the meal you really want."],
+    ["eating-out-5","Pick the one extra you want most","You could choose which extra you will enjoy most, such as a starter, a dessert or a drink, and have that one.","Choosing your favourite means you enjoy it fully and the meal stays close to your plan."],
+    ["eating-out-6","Pause halfway through your meal","You could put your cutlery down halfway through and check how full you feel. It is fine to leave some, and it is fine to finish it.","A short pause lets you decide how much you want, so the size of the plate does not decide for you."]]],
   ["no-time-to-train","No time to train","Your week is full, and finding time for a whole session can feel out of reach.","If you had twenty spare minutes this week, when would they most likely be?",0, [
     ["no-time-to-train-1","Do a shorter version of your session","You could pick the first two or three exercises from today's plan and do just those. You can stop there, or carry on if you have time.","A short session still counts, and it keeps the habit going."],
     ["no-time-to-train-2","Book your sessions into your calendar","You could open your calendar now and put this week's sessions in like appointments, with a time and a place.","A set time and place can make it more likely that the session happens."],
-    ["no-time-to-train-3","Pack your gym bag the night before","You could put your kit by the door or in the car tonight, so it is ready to go.","Fewer small jobs between you and the session makes it easier to get started."]]],
+    ["no-time-to-train-3","Pack your gym bag the night before","You could put your kit by the door or in the car tonight, so it is ready to go.","Fewer small jobs between you and the session makes it easier to get started."],
+    ["no-time-to-train-4","Tie training to something fixed","You could attach a session to something that already happens, such as going straight from work or from the school run.","Going straight from one thing to the next leaves less room to talk yourself out of it."],
+    ["no-time-to-train-5","Ask for a shorter version","You could ask Adam for a shorter or at home version of your sessions for the weeks when time is tight.","Adam can cut a session down so the parts that matter most still get done."],
+    ["no-time-to-train-6","Choose your training days on Sunday","You could look at the week ahead on Sunday and mark the days that can take a session, before the week fills up.","Choosing the days early protects the time before other things claim it."]]],
   ["low-motivation-to-train","Not feeling like training","Part of you wants to train, and part of you is just not feeling it at the moment.","What has made training feel worth it for you in the past?",1, [
     ["low-motivation-to-train-1","Agree to just do the warm-up","You could tell yourself you will only do the warm-up today. If you still do not want to carry on after that, you can stop there.","Starting is often the hardest part, and a small start can make the rest feel easier."],
     ["low-motivation-to-train-2","Write down your own reason to train","You could write one line in your notes about why training matters to you, in your own words, and read it before your next session.","Reasons that come from you tend to keep you going for longer than reasons that come from other people."],
-    ["low-motivation-to-train-3","Tell Adam what is in the way","You could send Adam a short message about how training feels at the moment. If anything hurts or a niggle is holding you back, you could mention that too.","Adam can change the plan so it fits how you feel and what your body needs right now."]]],
+    ["low-motivation-to-train-3","Tell Adam what is in the way","You could send Adam a short message about how training feels at the moment. If anything hurts or a niggle is holding you back, you could mention that too.","Adam can change the plan so it fits how you feel and what your body needs right now."],
+    ["low-motivation-to-train-4","Arrange to train with someone","You could ask a friend to train at the same time as you, or message someone when you set off and again when you finish.","Knowing someone is expecting you can make it easier to turn up."],
+    ["low-motivation-to-train-5","Save a playlist just for training","You could put together a few songs you like and keep them for training only.","Music you enjoy can make a session feel easier and more fun."],
+    ["low-motivation-to-train-6","Write how you feel after a session","After your next session, you could write one line about how you feel, and read it the next time you do not feel like going.","It is easy to forget how good finishing feels. Your own words are a useful reminder."]]],
   ["missing-steps","Missing my step target","The steps matter to you, and some days just end before you get there.","Which part of your day already has a bit of walking in it?",0, [
     ["missing-steps-1","Add a ten-minute walk after one meal","You could pick one meal today and go for a ten-minute walk straight after it.","Linking a walk to something you already do each day helps it become automatic over time."],
     ["missing-steps-2","Leave your trainers by the door","You could put your trainers and coat by the front door tonight, so a short walk is easy to start.","Seeing your shoes ready can prompt you to head out, and it takes away one small job."],
-    ["missing-steps-3","Check your steps at lunchtime","You could look at your step count at lunch, so you know how many are left for the afternoon. You can log the full total tonight.","Checking in halfway gives you time to catch up, rather than finding out at bedtime."]]],
+    ["missing-steps-3","Check your steps at lunchtime","You could look at your step count at lunch, so you know how many are left for the afternoon. You can log the full total tonight.","Checking in halfway gives you time to catch up, rather than finding out at bedtime."],
+    ["missing-steps-4","Walk during one phone call a day","You could walk during one phone call a day, even if it is only around the house or the office.","It adds steps to time you were already spending, so nothing else has to give."],
+    ["missing-steps-5","Park further away or get off early","You could park at the far end of the car park, or get off the bus a stop early, once a day.","A few extra minutes at each end of a trip add up over the week."],
+    ["missing-steps-6","Set one walk alarm for the afternoon","You could set one alarm for a time when you are usually sat down, and walk for five minutes when it goes off.","A reminder at a set time means you do not have to remember, and it breaks up a long sit."]]],
   ["tracking-chore","Tracking food is a chore","Logging every meal takes effort, and it can start to feel like homework.","What would make tracking feel lighter for you this week?",0, [
     ["tracking-chore-1","Log the whole day in one go","You could fill in your whole day in one go this evening, at a time that suits you. One sitting can feel lighter than logging all day.","A smaller job is easier to keep doing, and you can build from there."],
     ["tracking-chore-2","Log each meal as soon as you finish","You could add to your log straight after you eat, before you get up from the table.","Tying the log to the end of the meal means you do not have to remember it later."],
-    ["tracking-chore-3","Let a rough entry count","When you are not sure of an amount, you could log your best guess and move on. A rough entry still tells you and Adam a lot.","A rough record still shows you and Adam the pattern of your week."]]],
+    ["tracking-chore-3","Let a rough entry count","When you are not sure of an amount, you could log your best guess and move on. A rough entry still tells you and Adam a lot.","A rough record still shows you and Adam the pattern of your week."],
+    ["tracking-chore-4","Log your planned day in the morning","If your day is already planned, you could log it in the morning and only change what turns out differently.","Most of the job is done before the day gets busy."],
+    ["tracking-chore-5","Lean on meals you already know","You could have a few meals this week whose numbers you already know.","Meals you know take seconds to log, and there is less to work out."],
+    ["tracking-chore-6","Set one daily reminder to log","You could set an alarm for a time when you are usually free, such as after dinner, and log when it goes off.","A reminder at the same time each day means you do not have to remember."]]],
   ["cravings-snacking","I keep snacking","Cravings can feel strong and sudden, and it is tiring to keep pushing back against them.","What has helped you get through a craving before, even once?",1, [
     ["cravings-snacking-1","Move tempting snacks out of sight","You could put tempting snacks in a cupboard or on a high shelf. Fruit or food from your plan could go where you will see it first.","You may be more likely to eat the food that is easiest to see and reach."],
     ["cravings-snacking-2","Ride out a craving for ten minutes","Next time a craving comes, you could set a ten-minute timer and notice where you feel it in your body. After that the choice is yours, and if you are hungry you could eat something from your plan.","Cravings often build, peak and fade, and noticing them can make them easier to ride out."],
-    ["cravings-snacking-3","Tell Adam about the cravings","If cravings feel hard to manage, or you sometimes feel out of control around food, you could tell Adam. A short message or a line in your weekly check in is enough.","Adam can look at your plan with you and find changes that make this easier."]]],
+    ["cravings-snacking-3","Tell Adam about the cravings","If cravings feel hard to manage, or you sometimes feel out of control around food, you could tell Adam. A short message or a line in your weekly check in is enough.","Adam can look at your plan with you and find changes that make this easier."],
+    ["cravings-snacking-4","Put one portion in a bowl","When you have a snack, you could put one portion in a bowl and put the packet away before you sit down.","A set portion lets you enjoy it without eating more than you meant to."],
+    ["cravings-snacking-5","Keep your meals at regular times","You could keep to your usual meal times today, without long gaps between them.","Long gaps can leave you very hungry, and that is when snacks are hardest to pass by."],
+    ["cravings-snacking-6","Note when the snacking happens","For three days, you could jot down the time and what you were doing each time you snack.","A pattern, such as the same time or the same mood, shows you and Adam where to start."]]],
   ["poor-sleep","Not sleeping well","Poor sleep makes everything else feel harder, from hunger to training.","What has helped you sleep a little better in the past?",1, [
     ["poor-sleep-1","Charge your phone outside the bedroom","You could charge your phone in another room tonight, or at least out of reach of the bed.","Keeping your phone away from the bed can make it easier to wind down."],
     ["poor-sleep-2","Have your last coffee a little earlier","You could try having your last coffee, tea or energy drink by early afternoon for a few days and see how you sleep.","Caffeine stays in your body for hours and can make it harder to fall asleep."],
-    ["poor-sleep-3","Write tomorrow's jobs down before bed","If your mind is busy at night, you could write a quick list of tomorrow's jobs before you go to bed. If pain, worry or low mood is keeping you awake, you could tell Adam.","Getting your thoughts onto paper can help clear your mind for sleep."]]],
+    ["poor-sleep-3","Write tomorrow's jobs down before bed","If your mind is busy at night, you could write a quick list of tomorrow's jobs before you go to bed. If pain, worry or low mood is keeping you awake, you could tell Adam.","Getting your thoughts onto paper can help clear your mind for sleep."],
+    ["poor-sleep-4","Get up at the same time each day","You could get up at the same time every day this week, weekends included.","A steady wake up time helps your body clock settle, which can make it easier to fall asleep at night."],
+    ["poor-sleep-5","Get outside in the morning light","You could spend ten minutes outside within an hour or so of waking up.","Daylight early in the day helps to set your body clock."],
+    ["poor-sleep-6","Start a wind-down at a set time","You could pick a time to start winding down, and do the same calm thing each night, such as reading or stretching.","A regular routine tells your body that sleep is coming."]]],
   ["stress-eating","Eating when stressed","When stress builds up, food can feel like the quickest way to get some comfort, and that makes sense.","What else has helped you feel even a little calmer when things got stressful?",1, [
     ["stress-eating-1","Pause for five slow breaths first","When you notice stress pulling you towards food, you could pause and take five slow breaths. Then you could ask yourself what would help most right now.","A short pause gives you a moment to choose, rather than acting on autopilot."],
     ["stress-eating-2","Pick one other way to unwind","You could choose one thing that calms you, such as a short walk, a shower or calling a friend. Then plan it: if I feel stressed after work, then I will do that first.","A ready plan can give you something else to turn to."],
-    ["stress-eating-3","Let Adam know how you are","If stress or low mood has been hanging around, or eating feels out of your control, you could send Adam a message. You do not have to explain everything.","Adam can adjust your plan and help you find the right support."]]],
+    ["stress-eating-3","Let Adam know how you are","If stress or low mood has been hanging around, or eating feels out of your control, you could send Adam a message. You do not have to explain everything.","Adam can adjust your plan and help you find the right support."],
+    ["stress-eating-4","Name what you are feeling","Before you eat, you could say or write one word for how you feel, such as tired, worried or bored.","Putting a name to a feeling can take some of the heat out of it."],
+    ["stress-eating-5","Sit down and eat it from a plate","If you decide to eat, you could put it on a plate, sit down and give it your full attention.","Eating on purpose, and enjoying it, feels different from eating on autopilot."],
+    ["stress-eating-6","Take a five-minute walk first","When stress builds, you could step outside for five minutes, then decide what you want.","A short walk can ease the tension and gives you a moment to choose."]]],
   ["alcohol-social","Nights out and drinks","You want to enjoy time with friends, and you also want to keep making progress.","What would a night out look like that you still felt happy about the next morning?",0, [
     ["alcohol-social-1","Decide your number before you go","You could choose how many drinks you will have before you leave the house, and tell a friend if that helps.","A limit set in advance can be easier to stick to than one made in the moment."],
     ["alcohol-social-2","Alternate each drink with a soft drink","You could have a glass of water or a soft drink between each alcoholic drink, or try a lower-strength or alcohol-free option.","This slows the pace, which can mean fewer drinks over the evening without missing out."],
-    ["alcohol-social-3","Have a planned meal before you go out","You could have one of your planned meals before you head out, rather than going out hungry.","Eating first means you are not out on an empty stomach, and one planned meal is already done."]]],
+    ["alcohol-social-3","Have a planned meal before you go out","You could have one of your planned meals before you head out, rather than going out hungry.","Eating first means you are not out on an empty stomach, and one planned meal is already done."],
+    ["alcohol-social-4","Keep the days around it drink-free","You could keep the day before and the day after a night out free of alcohol.","Days off give your body a rest, and they stop one night turning into a run of them."],
+    ["alcohol-social-5","Set up the next morning before you go","You could plan the morning after before you head out, such as your usual breakfast and a short walk.","A plan for the next day makes it easier to pick straight back up, however the night went."],
+    ["alcohol-social-6","Buy your own drinks, not rounds","You could buy your own drinks for the night, so you go at your own pace.","In a round, the fastest drinker sets the pace. On your own, you do."]]],
   ["giving-up","I feel like giving up","Today did not go the way you hoped, and it makes sense that you feel like throwing it all in.","What would you say to a friend who had the day you just had?",1, [
     ["giving-up-1","Treat this as one day, not the week","You could write down one thing that did go to plan this week. Your next meal is a fresh start.","Being kind to yourself after a hard day can make it easier to carry on."],
     ["giving-up-2","Do one small thing from your plan","You could pick the easiest thing on your plan for tomorrow, such as your first meal or a short walk. That one thing is enough.","A small win can help you feel back in control."],
-    ["giving-up-3","Send Adam a quick message","You could send Adam a short message, even just a few words about how today went. If you have been feeling low for a while, you could mention that too.","You do not have to work it out on your own, and Adam would rather hear from you."]]]
+    ["giving-up-3","Send Adam a quick message","You could send Adam a short message, even just a few words about how today went. If you have been feeling low for a while, you could mention that too.","You do not have to work it out on your own, and Adam would rather hear from you."],
+    ["giving-up-4","Read what you wrote in My why","You could open My why and read what you wrote. If it no longer fits, you could change it.","Your own reason, in your own words, is a steadier guide than how one hard day feels."],
+    ["giving-up-5","Look at how far you have come","You could look back at where you started, in your photos, your measurements or your first check in, and compare it with now.","Progress is easy to miss from day to day and easier to see over weeks."],
+    ["giving-up-6","Ask for a smaller plan this week","You could ask Adam for a smaller version of your plan for the next few days.","A plan you can keep on a hard week does more for you than a perfect one you drop."]]]
 ];
 
 // Everything here stays on this phone (L.get / L.set). Nothing new goes to the sheet: the only thing that can leave the
 // phone is a mailto the client sends from their own mail app.
-// Keys: why:text {text, q, at}, why:draft (unsaved typing or null), why:rulers {imp|conf: {n, at, a:{low,mid,high}}},
+// Keys: why:text {text, q, at, ok} (ok: the last day they said it still holds), why:draft (unsaved typing or null), why:rulers {imp|conf: {n, at, v, a:{}}} where v counts
+// the days a score was picked and a holds one typed line per question (keys low, mid, high, then low:1, low:2 ...),
 // why:pause {at: ms} while a pause runs, why:tally [{d, p}], why:focus:<Monday iso> {s, st, days[]}.
 var MIN = 60000, LEN = 10 * MIN, STALE = 60 * MIN, KIDS = ['today', 'checkin', 'lab-why'];
-var cur = '', from = {}, ui = { q: 0, pick: '', change: false, result: '' }, timer = 0, R = {};
+var cur = '', from = {}, ui = { q: 0, pick: '', page: -1, change: false, result: '' }, timer = 0, R = {};
 
 function today() { return localIso(); }
 function monday(iso) { return addDaysIso(iso, -((dateOf(iso).getDay() + 6) % 7)); } // Monday to Sunday from the phone's clock, so a stale cached data.week cannot file a tick under the wrong week
@@ -4074,9 +4151,23 @@ function qi(n) { n = Math.floor(+n); return n >= 0 && n < C.q.length ? n : 0; } 
 function adam() { var m = /mailto:([^"?]+)/.exec(MESSAGE_ADAM || ''); return m ? m[1] : ''; } // the address from MESSAGE_ADAM at call time, so it follows any change there
 
 function why() { var w = L.get('why:text', null); return w && typeof w.text === 'string' && w.text.trim() ? w : null; }
+var STILL = 28; // days between the "Still your why?" checks
+function stillDue() { // four weeks since they wrote it or last said it still holds; a stored date in any other shape never asks
+  var w = why(); if (!w) return false;
+  var last = [w.at, w.ok].filter(function (d) { return day(d); }).sort().pop();
+  return !!last && last <= addDaysIso(today(), -STILL);
+}
+function stillAsk() {
+  return '<div class="lab-why-still"><b>Still your why?</b><div><button class="btn auto" data-lab="why-still" data-arg="keep">Keep it</button>' +
+    '<button class="btn auto" data-lab="why-still" data-arg="change">Change it</button></div></div>';
+}
 function draftText() { var d = L.get('why:draft', null); return typeof d === 'string' ? d : null; }
 function rulers() { var r = L.get('why:rulers', null); return r && typeof r === 'object' ? r : {}; }
 function band(n) { return n <= 3 ? 'low' : n <= 6 ? 'mid' : 'high'; } // 0 to 3, 4 to 6, 7 to 10
+function fq(k, r) { // [the follow-up question for this score, the key its typed line is kept under]. It moves on once per new day, so tapping around in one sitting never flicks it
+  var b = band(r.n), l = [].concat(C.r[k][1][b]), i = Math.abs(Math.floor(+r.v) || 0) % l.length;
+  return [l[i], i ? b + ':' + i : b];
+}
 
 function struggle(id) { for (var i = 0; i < S.length; i++) if (S[i][0] === id) return S[i]; return null; }
 function stepOf(s, id) { for (var i = 0; i < s[5].length; i++) if (s[5][i][0] === id) return s[5][i]; return null; }
@@ -4085,6 +4176,11 @@ function focus(mon) { // this week's pick, or null; a stored id the content no l
   mon = mon || monday(today());
   var f = L.get(fkey(mon), null), s = f && struggle(f.s), st = s && stepOf(s, f.st), end = addDaysIso(mon, 6);
   return st ? { s: s, st: st, days: arr(f.days).filter(function (d) { return typeof d === 'string' && d >= mon && d <= end; }) } : null;
+}
+function page(s, f) { // which three steps show: the three holding this week's pick the first time a struggle opens, else the first three
+  var n = Math.ceil(s[5].length / 3) || 1;
+  if (ui.page < 0) { ui.page = 0; if (f && f.s[0] === s[0]) s[5].forEach(function (x, i) { if (x[0] === f.st[0]) ui.page = Math.floor(i / 3); }); }
+  return ui.page % n;
 }
 function setFocus(mon, s, st, days) { L.set(fkey(mon), s ? { s: s, st: st, days: days || [] } : null); }
 
@@ -4146,13 +4242,14 @@ function links() {
 }
 
 /* ---------- My why ---------- */
+var ENDS = { imp: 'important', conf: 'confident' }; // which end of the scale is which
 function ruler(k) {
   var r = rulers()[k], n = r && typeof r.n === 'number' ? r.n : -1, q = C.r[k], h = '<div class="lab-why-ruler"><p class="lab-why-rq">' + esc(q[0]) + '</p><div class="scale lab-why-scale">';
   for (var i = 0; i <= 10; i++) h += '<button class="' + (i === n ? 'sel' : '') + '" data-lab="why-rate" data-arg="' + k + '" data-n="' + i + '" aria-pressed="' + (i === n) + '">' + i + '</button>';
-  h += '</div>';
+  h += '</div><div class="scale-ends"><span>0 = not ' + ENDS[k] + '</span><span>10 = very ' + ENDS[k] + '</span></div>';
   if (n > -1) {
-    var a = (r.a && typeof r.a[band(n)] === 'string') ? r.a[band(n)] : '';
-    h += '<p class="lab-why-fq">' + esc(q[1][band(n)]) + '</p><input class="lab-why-line" data-lab-in="why-ans" data-arg="' + k + '" maxlength="200" autocomplete="off" placeholder="Optional, one line is plenty" aria-label="' + esc(q[1][band(n)]) + '" value="' + esc(a) + '">' +
+    var f = fq(k, r), a = (r.a && typeof r.a[f[1]] === 'string') ? r.a[f[1]] : '';
+    h += '<p class="lab-why-fq">' + esc(f[0]) + '</p><input class="lab-why-line" data-lab-in="why-ans" data-arg="' + k + '" maxlength="200" autocomplete="off" placeholder="Optional, one line is plenty" aria-label="' + esc(f[0]) + '" value="' + esc(a) + '">' +
       '<p class="lab-why-kept">You picked ' + n + (day(r.at) ? ' on ' + esc(day(r.at)) : '') + '.</p>';
   }
   return h + '</div>';
@@ -4168,7 +4265,7 @@ R.why = function () {
       '<div class="lab-why-acts"><button class="btn strong" data-lab="why-save" data-arg="1">Save my why</button>' + (w ? '<button class="btn quiet" data-lab="why-cancel" data-arg="1">Keep what I had</button>' : '') + '</div>';
   } else {
     h += '<figure class="lab-why-quote"><blockquote>' + esc(quote(w.text.trim())) + '</blockquote>' + (day(w.at) ? '<figcaption>' + esc(day(w.at)) + '</figcaption>' : '') + '</figure>' +
-      '<button class="btn auto quiet lab-why-edit" data-lab="why-edit" data-arg="1">Change it</button>' +
+      (stillDue() ? stillAsk() : '<button class="btn auto quiet lab-why-edit" data-lab="why-edit" data-arg="1">Change it</button>') +
       '<h2 class="sec">Two quick numbers<span>for you, not a test</span></h2>' + ruler('imp') + ruler('conf');
   }
   paint('lab-why', h + links());
@@ -4182,16 +4279,24 @@ L.act('why-save', function () {
   redraw('why'); document.body.scrollTop = 0; toast('Saved');
 });
 L.act('why-edit', function () { var w = why(); if (!w) return; ui.q = qi(w.q); L.set('why:draft', w.text); redraw('why'); document.body.scrollTop = 0; });
+L.act('why-still', function (el) { // keep: note the day, so it is four weeks before it asks again; change: open it for editing
+  var w = why(); if (!w) return;
+  if (el.getAttribute('data-arg') === 'change') { ui.q = qi(w.q); L.set('why:draft', w.text); if (view.screen === 'lab-why') redraw('why'); else show('lab-why'); document.body.scrollTop = 0; return; }
+  L.set('why:text', { text: w.text, q: w.q, at: w.at, ok: today() }); toast('Kept');
+  if (view.screen === 'lab-why') return redraw('why');
+  var card = $('lab-why-today'); if (card) card.outerHTML = todayCard();
+});
 L.act('why-cancel', function () { L.set('why:draft', null); redraw('why'); });
 L.act('why-rate', function (el) {
   var k = el.getAttribute('data-arg'), n = +el.getAttribute('data-n');
   if (!C.r[k] || !(n >= 0 && n <= 10)) return;
-  var r = rulers(), o = r[k] || {}; r[k] = { n: n, at: today(), a: o.a && typeof o.a === 'object' ? o.a : {} }; // answers are kept per band, so a typed line never sits under a different question
+  var r = rulers(), o = r[k] || {}, v = Math.abs(Math.floor(+o.v) || 0);
+  r[k] = { n: n, at: today(), v: typeof o.n !== 'number' || o.at === today() ? v : v + 1, a: o.a && typeof o.a === 'object' ? o.a : {} }; // answers are kept per question, so a typed line never sits under a different one
   L.set('why:rulers', r); redraw('why');
 });
 L.input('why-ans', function (el) {
   var k = el.getAttribute('data-arg'), r = rulers(); if (!r[k]) return;
-  r[k].a = r[k].a && typeof r[k].a === 'object' ? r[k].a : {}; r[k].a[band(r[k].n)] = String(el.value).slice(0, 200); L.set('why:rulers', r);
+  r[k].a = r[k].a && typeof r[k].a === 'object' ? r[k].a : {}; r[k].a[fq(k, r[k])[1]] = String(el.value).slice(0, 200); L.set('why:rulers', r);
 });
 
 /* ---------- Craving pause ---------- */
@@ -4242,11 +4347,11 @@ R.focus = function () {
   if (s) { // one struggle open: its own back arrow returns to the list, not out of the screen
     h = '<div class="top"><button class="back" data-lab="why-pick" data-arg="none" aria-label="Back to the list">' + icon('back') + '</button><div class="title"><b>' + esc(s[1]) + '</b><span>Pick one small step</span></div></div>';
     if (s[4]) h += '<p class="note lab-why-first">Adam can help with this one.</p>' + (adam() ? '<a class="btn quiet lab-why-msg" href="mailto:' + esc(adam()) + '">Message Adam</a>' : ''); // a full-size target on the screens where it matters most
-    h += '<p class="lab-why-lead">' + esc(s[2]) + '</p><p class="lab-why-ask">' + esc(s[3]) + '</p><div class="lab-why-steps">' + s[5].map(function (st) {
+    h += '<p class="lab-why-lead">' + esc(s[2]) + '</p><p class="lab-why-ask">' + esc(s[3]) + '</p><div class="lab-why-steps">' + s[5].slice(page(s, f) * 3, page(s, f) * 3 + 3).map(function (st) {
       var on = f && f.st[0] === st[0];
       return '<div class="card lab-why-step' + (on ? ' lab-why-picked' : '') + '"><b>' + esc(st[1]) + '</b><p>' + esc(st[2]) + '</p><p class="lab-why-because"><b>Why it can help.</b> ' + esc(st[3]) + '</p>' +
         (on ? '<p class="lab-why-now">' + icon('check') + 'Your focus this week</p>' : '<button class="btn auto" data-lab="why-try" data-arg="' + esc(st[0]) + '">I\'ll try this one</button>') + '</div>';
-    }).join('') + '</div>';
+    }).join('') + '</div>' + (s[5].length > 3 ? '<button class="btn quiet lab-why-more" data-lab="why-more" data-arg="1">Show me others</button>' : '');
     return paint('lab-focus', h);
   }
   h = topBar('This week\'s focus', 'Week of ' + fmtDate(mon), back('focus'));
@@ -4267,7 +4372,11 @@ R.focus = function () {
   }).join('') + '</div>';
   paint('lab-focus', h);
 };
-L.act('why-pick', function (el) { var a = el.getAttribute('data-arg'); ui.pick = struggle(a) ? a : ''; redraw('focus'); document.body.scrollTop = 0; });
+L.act('why-pick', function (el) { var a = el.getAttribute('data-arg'); ui.pick = struggle(a) ? a : ''; ui.page = -1; redraw('focus'); document.body.scrollTop = 0; });
+L.act('why-more', function () { // the next three; the list is put back in view, since the button sits under it
+  ui.page = Math.max(0, ui.page) + 1; redraw('focus');
+  var e = document.querySelector('.lab-why-steps'); if (e) document.body.scrollTop += e.getBoundingClientRect().top - 16;
+});
 L.act('why-change', function () { ui.change = !ui.change; redraw('focus'); });
 L.act('why-try', function (el) {
   var s = struggle(ui.pick), st = s && stepOf(s, el.getAttribute('data-arg')), mon = monday(today()), f = focus(mon);
@@ -4295,6 +4404,7 @@ L.act('why-tick', function () { // set or unset today only; a set, never a count
 function todayCard() {
   var w = why(), f = focus(), at = pauseAt(), h = '<div id="lab-why-today"><div class="sechead"><b>My why</b></div><div class="list lab-why-card">';
   h += '<button class="row" data-go="lab-why">' + (w ? '<span class="l lab-why-mine">' + esc(quote(cut(w.text.trim(), 70))) + '</span>' : '<span class="l">Write your why<span>One question, in your own words</span></span>') + chev() + '</button>';
+  if (stillDue()) h += stillAsk();
   if (f) {
     var on = f.days.indexOf(today()) > -1;
     h += '<button class="hab" data-lab="why-tick" data-arg="1" role="switch" aria-checked="' + on + '" aria-label="' + esc('Did it today: ' + f.st[1]) + '"><i class="tick' + (on ? '' : ' off') + '">' + icon('check') + '</i>' +
@@ -4331,7 +4441,8 @@ var MILES = [7, 14, 30, 60, 100];
 var LIVE = { streak: 1, gain: 1, wstart: 1, ms: 1 }; // progress that is recomputed from full data every time: never archived
 var ICONS = { check: 1, bar: 1, chart: 1, meal: 1, steps: 1, scale: 1, list: 1, heart: 1 };
 function ico(n) { return icon(ICONS[n] ? n : 'check'); } // an archived win comes from phone storage: only a known sprite id reaches the HTML
-var EMPTY = 'Nothing to show yet. As you log your days and train, the app picks out what you did: runs of logged days, sessions done, lifts that beat last time and targets hit. They will show here.';
+var EMPTY = 'Nothing to show yet. As you log your days and train, the app picks out what you did, one card for each thing you are working on: sessions done, lifts that beat last time, steps, cardio and food on target. They will show here.';
+var SHARE_FROM = 0.6; // a card gets a Share button only when at least this much of its target is done (Adam, 30 Nov 2026)
 
 function r1(n) { return Math.round(n * 10) / 10; } // 78.7 minus 49.5 is not 29.2 in floating point
 function fmt(n) { return fmtNum(r1(n)); }
@@ -4360,9 +4471,10 @@ function weekOf(iso) {
 }
 function cap1(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
 
-// Each finder adds wins through add(); one that throws on odd data is skipped, the others still run.
-function list() {
-  var out = [], wk = wkNow(), today = localIso(), ci = data && data.checkIn, tw = ci && ci.thisWeek, lw = ci && ci.lastWeek;
+// Each finder adds what it finds through add(); one that throws on odd data is skipped, the others still run. These are
+// the single items (one per lift, per target, per tape site): list() folds them into one card per measure.
+function items() {
+  var out = [], tried = 0, wk = wkNow(), today = localIso(), ci = data && data.checkIn, tw = ci && ci.thisWeek, lw = ci && ci.lastWeek;
   function add(w) { out.push(w); }
   var finders = [
     function streakWins() {
@@ -4385,14 +4497,15 @@ function list() {
       // archived wins outlive their week: the words name the week, never "this week"
       add({ id: 'sessions:' + wk, kind: 'sessions', ic: 'bar', week: wk, score: all ? 4 : 1 + done / (of || 4), when: 'Week ' + wk,
         title: all ? 'Every planned session done' : plural(done, 'session') + ' done', detail: (of ? done + ' of ' + plural(of, 'session') : plural(done, 'session')) + ' in week ' + wk + '.',
-        big: done, unit: of ? 'of ' + plural(of, 'session') : (done === 1 ? 'session' : 'sessions') });
+        big: done, unit: of ? 'of ' + plural(of, 'session') : (done === 1 ? 'session' : 'sessions'), pct: of ? done / of : 1 });
     },
     function liftWins() { // this week's best set against the last week with numbers, the done screen's own test
       (data.days || []).forEach(function (day) {
         (day.exercises || []).forEach(function (x) {
           if (!x || !x.history) return;
           var cur = x.history[wk], p = prevOwn(x, wk); if (!own(cur) || !p) return;
-          var a = bestSet(p.kg, p.reps), b = bestSet(cur.kg, cur.reps); if (!a || !b || resultOf(a, b) !== 'beat') return;
+          var a = bestSet(p.kg, p.reps), b = bestSet(cur.kg, cur.reps); if (!a || !b) return;
+          tried++; if (resultOf(a, b) !== 'beat') return; // tried: lifts done this week that had a last time to beat
           var u = unitOf(x), was = loadTxt(a.kg, u), now = loadTxt(b.kg, u);
           var gain = a.k > 0 && b.k > a.k ? (b.k - a.k) / a.k : 0;
           add({ id: 'beat:' + wk + ':' + day.name + '|' + x.name, kind: 'lift', ic: 'bar', week: wk, score: 3 + gain, when: 'Week ' + wk,
@@ -4449,9 +4562,16 @@ function list() {
           add({ id: 'tgt:' + id + ':' + blk.week, kind: 'tgt', ic: T[id][2], week: blk.week, score: 2 + hits / 7, when: 'Week ' + blk.week,
             title: T[id][0] + ' on target ' + (hits === logged ? 'every day you logged' : 'for ' + hits + ' days'),
             detail: hits + ' of ' + plural(logged, 'logged day') + ' ' + how + ' in week ' + blk.week + '.',
-            big: hits, unit: 'days on target for ' + T[id][0].toLowerCase() });
+            big: hits, unit: 'days on target for ' + T[id][0].toLowerCase(), pct: hits / logged });
         });
       });
+    },
+    function cardioWins() { // the week's minutes against the week's target, as Today reads them; this week only, so a changed target never rewrites last week
+      var cf = ci && fieldById('cardio'), cg = cf && targetOf(cf), done = cf ? weekTotal(cf) : 0, w = tw ? num(tw.week) : wk;
+      if (!cg || !(cg.n > 0) || !(done > 0)) return;
+      add({ id: 'cardio:' + w, kind: 'cardio', ic: 'steps', week: w, score: done >= cg.n ? 3.5 : 1 + done / cg.n, when: 'Week ' + w, pct: done / cg.n,
+        title: done >= cg.n ? 'Cardio target hit' : fmtNum(done) + ' mins of cardio done', detail: fmtNum(done) + ' of ' + fmtNum(cg.n) + ' mins in week ' + w + '.',
+        big: fmtNum(done), unit: 'of ' + fmtNum(cg.n) + ' mins of cardio' });
     },
     function weightWins() {
       var dirn = phaseDir(); if (!ci || !dirn) return;
@@ -4472,19 +4592,21 @@ function list() {
       if (n >= 3 && a > 0 && b > 0 && good(r1(a - b)) && !odd(a, b)) add({ id: 'wavg:' + tw.week, kind: 'weight', ic: 'scale', week: tw.week, score: 3, when: 'Week ' + tw.week, share: false,
         title: 'Weekly average ' + (a < b ? 'down ' : 'up ') + fmt(Math.abs(a - b)) + u, detail: fmt(a) + u + ' in week ' + tw.week + ', ' + fmt(b) + u + ' in week ' + lw.week + '.' });
     },
-    function tapeWins() { // waist down when dieting, arm or chest up when building; first measured week against the newest
+    function tapeWins() { // dieting: waist or hips down, nothing else (most clients do not want smaller arms or legs named a win); building: any other site up; first measured week against the newest
       var m = data.measurements, dirn = phaseDir(); if (!m || !dirn || !data.features || !data.features.measure) return; // measuring switched off: say nothing
-      var weeks = (m.weeks || []).slice(), want = dirn === 'down' ? /waist/i : /arm|chest/i;
+      var weeks = (m.weeks || []).slice(), sites = 0, found = [];
       if (m.thisWeek && m.thisWeek.values && !weeks.some(function (w) { return w && w.week === m.thisWeek.week; })) weeks.push(m.thisWeek);
       (m.fields || []).forEach(function (f) {
-        if (!f || !want.test(f.id + ' ' + f.label)) return;
+        if (!f || /waist|hip/i.test(f.id + ' ' + f.label) !== (dirn === 'down')) return; // a cut counts waist and hips only; a build counts every other site
         var pts = weeks.filter(function (w) { return w && w.values && num(w.values[f.id]) > 0; }).sort(function (a, b) { return a.week - b.week; });
         if (pts.length < 2) return;
+        sites++; // a site measured twice or more: it could have moved
         var p0 = pts[0], pl = pts[pts.length - 1], v0 = num(p0.values[f.id]), vl = num(pl.values[f.id]), d = r1(vl - v0);
         if (dirn === 'down' ? !(d < 0) : !(d > 0)) return;
-        add({ id: 'ms:' + f.id, kind: 'ms', ic: 'scale', week: null, score: 2.5, when: 'Since week ' + p0.week, share: false,
+        found.push({ id: 'ms:' + f.id, kind: 'ms', ic: 'scale', week: null, score: 2.5 + Math.abs(d) / v0, when: 'Since week ' + p0.week, share: false,
           title: f.label + (d < 0 ? ' down ' : ' up ') + fmt(Math.abs(d)) + ' cm', detail: fmt(v0) + ' cm in week ' + p0.week + ', ' + fmt(vl) + ' cm in week ' + pl.week + '.' });
       });
+      found.forEach(function (w) { w.of = sites; add(w); });
     },
     function taskWins() {
       var t = data.tasks; if (!t || !t.tasks || !data.features || !data.features.tasks) return;
@@ -4494,7 +4616,7 @@ function list() {
         // the count only: a task can be private ("Book your blood test") and Share puts the detail on a picture
         title: done.length === t.tasks.length ? 'Every task ticked' : plural(done.length, 'task') + ' ticked off',
         detail: done.length + ' of ' + t.tasks.length + ' done in week ' + w + '.',
-        big: done.length, unit: 'of ' + plural(t.tasks.length, 'task') + ' ticked' });
+        big: done.length, unit: 'of ' + plural(t.tasks.length, 'task') + ' ticked', pct: done.length / t.tasks.length });
     },
     function habitWins() { // the habit ticked most often, per week, from 3 days up; today counts only once something is ticked
       var h = ci && ci.habits; if (!h || !h.days || !h.names || !ci.days) return;
@@ -4508,12 +4630,79 @@ function list() {
         var nm = cap1(h.names[bi]), all = best === dates.length;
         add({ id: 'hab:' + blk.week, kind: 'habits', ic: 'heart', week: blk.week, score: 1.5 + best / 7, when: 'Week ' + blk.week,
           title: all ? 'Habit kept every day: ' + nm : nm + ' ticked on ' + best + ' days', detail: 'Ticked on ' + best + ' of ' + dates.length + ' days in week ' + blk.week + '.',
-          big: best, unit: all ? 'days kept' : 'days ticked' });
+          big: best, unit: all ? 'days kept' : 'days ticked', pct: best / dates.length });
       });
     }
   ];
   finders.forEach(function (fn) { try { fn(); } catch (e) { try { console.warn('wins: ' + (fn.name || 'a finder') + ' skipped: ' + (e && e.message)); } catch (x) {} } });
+  out.forEach(function (w) { if (w.kind === 'lift') w.of = tried; });
   return sortWins(out);
+}
+
+// One card per measure. A client who beats every lift and hits every target reads about ten cards, never a list of
+// exercises: lifts become one card (lift:<week>), calories and protein one (food:<week>), the tape sites one (ms),
+// weight one, and the biggest strength gain stands in only in a week with no lift card.
+function top(a) { return a.slice().sort(function (x, y) { return (y.score || 0) - (x.score || 0); })[0]; }
+function liftCard(g, week, of) { // g: the week's lifts that beat last time; of: how many lifts had a last time to beat (0: not known, an older week)
+  var b = top(g), n = g.length, cnt = of ? 'of ' + plural(of, 'lift') : n === 1 ? 'lift' : 'lifts';
+  return { id: 'lift:' + week, kind: 'lift', ic: 'bar', week: week, score: 3 + (of ? n / of : 0.5), when: 'Week ' + week, pct: of ? n / of : 1,
+    title: 'Beat last time on ' + n + ' ' + cnt, detail: (n > 1 ? 'Best: ' : '') + String(b.title).replace(/^Beat last time on /, '') + ', ' + b.detail, big: n, unit: cnt + ' beat last time' };
+}
+function fold(all) {
+  var out = [], by = {}, keys = [];
+  function grp(k, w) { if (!by[k]) { by[k] = []; keys.push(k); } by[k].push(w); }
+  all.forEach(function (w) {
+    if (w.kind === 'lift') grp('lift:' + w.week, w);
+    else if (w.kind === 'gain') grp('gain', w);
+    else if (w.kind === 'tgt' && /^tgt:(calories|protein):/.test(w.id)) grp('food:' + w.week, w);
+    else if (w.kind === 'ms') grp('ms', w);
+    else if (w.kind === 'weight' || w.kind === 'wstart') grp('weight', w);
+    else out.push(w);
+  });
+  keys.forEach(function (k) {
+    var g = by[k], b = top(g);
+    if (b.kind === 'lift') return out.push(liftCard(g, b.week, num(b.of)));
+    if (k === 'gain') { if (!by['lift:' + wkNow()]) out.push(b); return; } // the biggest gain since the first week, only when this week has no lift card
+    if (b.kind === 'tgt') {
+      var c = g.filter(function (w) { return /^tgt:calories:/.test(w.id); })[0], p = g.filter(function (w) { return /^tgt:protein:/.test(w.id); })[0];
+      if (!c || !p) return out.push(b); // only one of the two is on target: its own card, as it reads
+      return out.push({ id: 'food:' + c.week, kind: 'tgt', ic: 'meal', week: c.week, score: Math.max(c.score, p.score) + 0.5, when: c.when, pct: Math.min(c.pct, p.pct),
+        title: 'Calories and protein on target', detail: 'Calories: ' + c.detail + ' Protein: ' + p.detail, big: c.big, unit: c.unit, pic: 'Protein on target for ' + plural(p.big, 'day') });
+    }
+    if (b.kind === 'ms') return out.push({ id: 'ms', kind: 'ms', ic: 'scale', week: null, score: 2.5, when: b.when, share: false, title: b.title,
+      // a cut has two sites at most (waist, hips): the other one is named; a build can have many, so they are counted
+      detail: b.detail + (/ down /.test(b.title) ? g.filter(function (w) { return w !== b; }).map(function (w) { return ' ' + w.title + '.'; }).join('')
+        : num(b.of) > 1 ? ' ' + g.length + ' of ' + num(b.of) + ' measurements up.' : '') });
+    var wkAvg = g.filter(function (w) { return w.kind === 'weight'; })[0], st = g.filter(function (w) { return w.kind === 'wstart'; })[0]; // weight: the week's average, with the change since the start beside it
+    if (wkAvg && st) wkAvg.detail += ' ' + st.title + '.';
+    out.push(wkAvg || st);
+  });
+  return out;
+}
+function list() { return sortWins(fold(items())); }
+
+// How many measures this client is working on this week, for "7 of 10 wins so far this week": only what applies to them.
+var MEASURE = { gain: 'lift', wstart: 'weight', mile: 'streak' };
+function measureOf(w) { return w.kind === 'tgt' ? (/steps/.test(w.id) ? 'steps' : 'food') : MEASURE[w.kind] || w.kind; }
+function measures() {
+  var ci = data && data.checkIn, today = localIso(), ft = (data && data.features) || {}, n = 0;
+  function tg(id) { var f = ci && fieldById(id), t = f && (id === 'cardio' ? targetOf(f) : targetOf(f, today)); return !!(t && t.n > 0); }
+  [function () { return trainingTarget() > 0; },
+    function () { return (data.days || []).some(function (d) { return (d.exercises || []).length; }); },
+    function () { return tg('steps'); }, function () { return tg('cardio'); }, function () { return tg('calories') || tg('protein'); },
+    function () { return !!(ci && phaseDir() && weightField()); },
+    function () { return !!(phaseDir() && ft.measure && data.measurements); },
+    function () { return !!(ci && ci.habits && (ci.habits.names || []).length); },
+    function () { return !!ci; },
+    function () { return !!(ft.tasks && data.tasks && (data.tasks.tasks || []).length); }
+  ].forEach(function (c) { try { if (c()) n++; } catch (e) {} });
+  return n;
+}
+function isCur(w) { return w.week == null || isNow(w); } // this week's cards and the since-the-start ones
+function tally(cur) { // cards are counted by measure, so the first number can never pass the second
+  var m = {}; cur.forEach(function (w) { m[measureOf(w)] = 1; });
+  var n = Object.keys(m).length;
+  return n + ' of ' + Math.max(n, measures()) + (n === 1 ? ' win' : ' wins') + ' so far this week';
 }
 
 function rank(w) { return w.week == null ? wkNow() - 0.5 : num(w.week); } // live progress sits after this week, before older weeks
@@ -4531,6 +4720,12 @@ function keep() {
   old = (Object.prototype.toString.call(old) === '[object Array]' ? old : []).filter(function (w) {
     return w && typeof w.id === 'string' && typeof w.title === 'string' && typeof w.detail === 'string' && str(w.when) && str(w.seen) && str(w.unit);
   });
+  // Shapes kept from before the wall was one card per measure: a card per lift, and calories and protein as two cards.
+  // An older week cannot be worked out again, so its lifts are joined into one card and a doubled food card is dropped.
+  var beats = {}, has = {};
+  old.forEach(function (o) { has[o.id] = 1; if (/^beat:/.test(o.id)) (beats[num(o.week)] = beats[num(o.week)] || []).push(o); });
+  old = old.filter(function (o) { return !/^beat:/.test(o.id) && !(/^tgt:protein:/.test(o.id) && has['tgt:calories:' + o.id.slice(12)]); });
+  Object.keys(beats).forEach(function (k) { if (!has['lift:' + k]) old.push(liftCard(beats[k], num(k), 0)); });
   var byId = {}; old.forEach(function (o) { byId[o.id] = o; });
   fresh.forEach(function (w) { var o = byId[w.id]; w.seen = (o && ISO.test(o.seen || '') && o.seen) || localIso(); seen[w.id] = 1; });
   var all = sortWins(fresh.concat(old.filter(function (o) {
@@ -4547,29 +4742,36 @@ function whenOf(w) { return w.when || (ISO.test(w.seen || '') ? shortDate(w.seen
 function cardHtml(w, canShare) {
   return '<div class="card lab-wins-card"><span class="lab-wins-ic">' + ico(w.ic) + '</span><div class="lab-wins-tx"><b>' + esc(w.title) + '</b>' +
     '<p>' + esc(w.detail) + '</p><div class="lab-wins-foot"><span class="lab-wins-when">' + esc(whenOf(w)) + '</span>' + // Share sits under the text so a 320 px screen keeps the full width for words
-    (canShare && w.share !== false && w.big != null ? '<button class="chip go lab-wins-share" data-lab="wins-share" data-id="' + esc(w.id) + '" aria-label="Share this win">Share</button>' : '') + '</div></div></div>';
+    (canShare && w.share !== false && w.big != null && !(w.pct < SHARE_FROM) ? '<button class="chip go lab-wins-share" data-lab="wins-share" data-id="' + esc(w.id) + '" aria-label="Share this win">Share</button>' : '') + '</div></div></div>';
 }
 
 L.feature({ id: 'wins', name: 'Wins wall', where: 'Progress, then the wins card', go: 'lab-wins' });
 
 L.slot('progress:cards', function () {
-  var all = keep(), now = all.filter(isNow), pool = now.length ? now : all;
+  var all = keep(), now = all.filter(isCur), pool = now.length ? now : all;
   if (!pool.length) return ''; // nothing to say: no card
   var best = pool.slice().sort(function (a, b) { return (b.score || 0) - (a.score || 0); })[0];
   return '<button class="entry lab-wins-entry" data-go="lab-wins" id="winsCard"><span class="ic">' + ico(best.ic) + '</span><span class="tx"><b>' +
-    esc(now.length ? plural(now.length, 'win') + ' this week' : plural(all.length, 'win') + ' so far') + '</b><span>' + esc(best.title) + '</span></span>' + icon('chev') + '</button>';
+    esc(now.length ? tally(now) : plural(all.length, 'win') + ' so far') + '</b><span>' + esc(best.title) + '</span></span>' + icon('chev') + '</button>';
 });
 
 L.screen('wins', function () {
-  var all = keep(), now = all.filter(isNow), past = all.filter(function (w) { return !isNow(w); }), share = !!(L.x.share && L.x.share.card);
-  var sub = now.length ? plural(now.length, 'win') + ' this week' : all.length ? plural(all.length, 'win') + ' so far' : '';
+  var all = keep(), now = all.filter(isNow), live = all.filter(function (w) { return w.week == null; }), past = all.filter(function (w) { return !isCur(w); }), share = !!(L.x.share && L.x.share.card);
+  var cur = now.concat(live), sub = cur.length ? tally(cur) : all.length ? plural(all.length, 'win') + ' so far' : '';
+  var cards = function (a) { return '<div class="lab-wins-list">' + a.map(function (w) { return cardHtml(w, share); }).join('') + '</div>'; };
   var html = '<section class="screen" id="winsScreen">' + topBar('Your wins', sub, L.screens.wins.parent);
   if (!all.length) html += '<p class="note lab-wins-empty">' + esc(EMPTY) + '</p>';
   else {
     html += '<div class="sechead first"><b>This week</b><span>' + esc('Week ' + wkNow()) + '</span></div>' +
-      (now.length ? '<div class="lab-wins-list">' + now.map(function (w) { return cardHtml(w, share); }).join('') + '</div>'
-        : '<p class="note lab-wins-none">Nothing yet this week. Your wins show here as you log and train.</p>');
-    if (past.length) html += '<div class="sechead"><b>So far</b><span>' + esc(plural(past.length, 'win')) + '</span></div><div class="lab-wins-list">' + past.map(function (w) { return cardHtml(w, share); }).join('') + '</div>';
+      (now.length ? cards(now) : '<p class="note lab-wins-none">Nothing yet this week. Your wins show here as you log and train.</p>');
+    if (live.length) html += '<div class="sechead"><b>Since you started</b></div>' + cards(live);
+    if (past.length) { // an older week is one line that opens: the wall does not grow by a screen a week
+      var wks = {}, order = [];
+      past.forEach(function (w) { var k = num(w.week); if (!wks[k]) { wks[k] = []; order.push(k); } wks[k].push(w); });
+      html += '<div class="sechead"><b>Earlier weeks</b></div><div class="lab-wins-weeks">' + order.sort(function (a, b) { return b - a; }).map(function (k) {
+        return '<details class="lab-wins-week"><summary><b>' + esc('Week ' + k) + '</b><span>' + esc(plural(wks[k].length, 'win')) + '</span>' + icon('chev') + '</summary>' + cards(wks[k]) + '</details>';
+      }).join('') + '</div>';
+    }
   }
   $('app').innerHTML = html + '</section>';
 }, { parent: 'progress' });
@@ -4578,19 +4780,30 @@ L.act('wins-share', function (el) {
   if (!(L.x.share && L.x.share.card)) return; // the share module may be gone since the screen was drawn
   var w = keep().filter(function (x) { return x.id === el.dataset.id; })[0];
   if (!w || w.share === false) return; // weight and tape never go on a picture
-  // The picture leaves out what may be private: a habit's name and the kcal, protein or steps figures. A win with no
-  // known week (a gain, an undated milestone) gets no week on it. No footer: the share module draws its own brand line.
-  var hab = w.kind === 'habits', tgt = w.kind === 'tgt';
-  L.x.share.card({ title: hab ? (w.unit === 'days kept' ? 'Habit kept every day' : 'A habit ticked on ' + w.big + ' days') : w.title,
-    big: String(w.big), unit: w.unit || '', lines: tgt ? [] : [w.detail], kicker: w.week != null ? 'Week ' + num(w.week) : '' });
+  L.x.share.card(pic(w));
 });
+// What a win says on a picture. It leaves out what may be private: a habit's name and the kcal, protein or steps
+// figures. A win with no known week (a gain, an undated milestone) gets no week on it. No footer: the share module
+// draws its own brand lines. And it says each thing once (Adam, 30 Nov 2026): the big number carries the count, so a
+// heading with a number in it gives way to a short one, and a line that only repeats the number is left off.
+var HEAD = { lift: 'Beat last time', mile: 'Logging streak', streak: 'Logging streak', sessions: 'Sessions done', tasks: 'Tasks ticked', cardio: 'Cardio done', gain: 'Stronger', habits: 'A habit ticked' };
+var ECHO = { mile: 1, sessions: 1, tasks: 1, cardio: 1 }; // their detail is the count again
+function pic(w) {
+  var hab = w.kind === 'habits', tgt = w.kind === 'tgt', unit = String(w.unit || '');
+  var title = hab ? (unit === 'days kept' ? 'Habit kept every day' : HEAD.habits) : String(w.title || '');
+  if (!hab && /\d/.test(title)) {
+    if (tgt) { title = unit.replace(/^days on target for /, ''); title = title.charAt(0).toUpperCase() + title.slice(1); unit = 'days on target'; }
+    else if (HEAD[w.kind]) { title = HEAD[w.kind]; unit = unit.replace(/ (beat last time|ticked)$/, ''); }
+  }
+  return { title: title, big: String(w.big), unit: unit, lines: tgt ? (typeof w.pic === 'string' ? [w.pic] : []) : ECHO[w.kind] ? [] : [w.detail], kicker: w.week != null ? 'Week ' + num(w.week) : '' };
+}
 
 // Record wins on every fresh load and after every save lands (a set, a check in value), so a week the client never
 // opens Progress for still reaches the archive, up to the last thing saved.
 L.on('data', function () { try { keep(); } catch (e) {} });
 L.on('saved', function () { try { keep(); } catch (e) {} });
 
-L.x.wins = { list: list, all: keep };
+L.x.wins = { list: list, all: keep, items: items, pic: pic };
 });
 LAB.mod('scale', function (L) {
 // Scale explainer: one calm line under the weight that puts today's reading next to the weekly average, so a
@@ -4653,10 +4866,12 @@ function message(d) {
   var mode = modeOf(d.phase, d.calories), sign = mode === 'build' ? -1 : 1; // building mirrors dieting: there a dip is the odd-looking reading
   var out = function (kind, text, line) { return { kind: kind, text: text, line: line }; };
 
-  if (mode === 'other') return out('describe', head + '.' + (w === null ? '' : ' Weekly average ' + tw.toFixed(1) + u + ', last week ' + lw.toFixed(1) + u + '.'), short);
   // Order matters when two cases are true at once: a big jump first, then a flat week, then today against the week.
+  // The jump comes before the phase is looked at: a 3 lb overnight rise is water on maintenance too, and that is the
+  // day a client most needs to read it (Adam, 30 Nov 2026).
   if (delta > 0 && gap === 1 && delta > av * 0.01)
     return out('jump', head + ', which is mostly water, salt, food still in your gut or a late meal. A jump that size usually settles in a few days.', head + ', mostly water.');
+  if (mode === 'other') return out('describe', head + '.' + (w === null ? '' : ' Weekly average ' + tw.toFixed(1) + u + ', last week ' + lw.toFixed(1) + u + '.'), short);
   if (w === null) return out('day', head + '. Day to day, weight moves mostly with water. ' + (d.thin ? 'Your weekly average needs a few more weigh-ins this week before it means much.' : 'Your weekly average shows the real direction.'), head + '. Daily weight moves with water.');
   if (Math.abs(w) < (kg ? 0.1 : 0.2)) { // the server's own "steady" line: under 0.1 kg or 0.2 lb a week
     var lev = (w === 0 ? 'level' : 'almost level') + ' with last week';
@@ -4731,12 +4946,12 @@ function parse(text) {
 // Rows back to the cell text. A number carries its unit word unless it is kg ("20 lb x 8", "3 plates x 10"); a row
 // with no unit of its own takes the exercise's unit. A load left mid-typing ("20." or ".") is tidied to a number or
 // nothing, so it never reaches the sheet without its unit. Empty rows are dropped.
-function format(rows, unit) {
+function format(rows, unit, kgWord) { // kgWord: for the screen only, a kg load reads "40 kg x 8"
   return (rows || []).map(function (o) {
     var w = String(o.w || '').trim(), r = String(o.r || '').trim(), u = o.u || unit || 'kg';
     if (/^\d*\.?\d*$/.test(w)) w = /\d/.test(w) ? String(parseFloat(w)) : '';
     if (/^\d+$/.test(r)) r = String(parseInt(r, 10)).replace(/^0$/, ''); // "08" is 8 reps; 0 reps is no reps
-    var load = w && /^\d+(\.\d+)?$/.test(w) && u !== 'kg' ? w + ' ' + u : w;
+    var load = w && /^\d+(\.\d+)?$/.test(w) && (u !== 'kg' || kgWord) ? w + ' ' + u : w;
     return load && r ? load + ' x ' + r : load || (r ? 'x ' + r : '');
   }).filter(Boolean).join(', ');
 }
@@ -4791,15 +5006,18 @@ function editor(x, u) {
     '<button class="btn auto strong lab-warm-done" data-lab="warm-done" data-n="' + n + '">Done</button></div></div>';
 }
 
-L.slot('ex:tools', function (c) {
+// Above the working sets: a warm up is done first (Adam, 30 Nov 2026). The lines show the unit, kg included, so
+// "40 x 8" is never read as lb; the cell itself keeps its text as it was.
+function shown(text, x) { return format(parse(text), unitOf(x), true); }
+L.slot('ex:top', function (c) {
   var x = c.x; if (!x || !sess || !data) return '';
   var n = esc(x.name), now = L.tag.get(x.name, T);
   if (ed && ed.k === key(x.name)) return editor(x, unitOf(x));
   var tail = unsent(x) ? say() : '';
-  if (now) return '<button class="lab-warm-line" data-lab="warm-edit" data-n="' + n + '"><span><b>Warm up</b> ' + esc(now) + '</span><span class="lab-warm-link">Edit</span></button>' + tail;
+  if (now) return '<button class="lab-warm-line" data-lab="warm-edit" data-n="' + n + '"><span><b>Warm up</b> ' + esc(shown(now, x)) + '</span><span class="lab-warm-link">Edit</span></button>' + tail;
   var here = inSheet(x), last = here || L.tag.last(x, T);
   return '<button class="lab-warm-open" data-lab="warm-edit" data-n="' + n + '">' + icon('plus') + 'Add warm up sets</button>' +
-    (last ? '<div class="lab-warm-last"><span>' + (here ? 'In the sheet: ' : 'Last time: ') + esc(last) + '</span><button class="btn auto quiet" data-lab="warm-same" data-n="' + n + '">' + (here ? 'Keep it' : 'Same again') + '</button></div>' : '') + tail;
+    (last ? '<div class="lab-warm-last"><span>' + (here ? 'In the sheet: ' : 'Last time: ') + esc(shown(last, x)) + '</span>' + (here ? '<button class="btn auto quiet" data-lab="warm-same" data-n="' + n + '">Keep it</button>' : '') + '</div>' : '') + tail;
 });
 // Leaving the exercise screen (Whole session, the finish screen, another tab) closes the editor: nothing is lost, the
 // draft holds every key, and coming back through Edit shows the logged line rather than an editor left open.
@@ -4839,7 +5057,7 @@ L.act('warm-clear', function (el) {
 });
 L.act('warm-same', function (el) {
   if (Date.now() - shut < 400) return; // the second tap of a double tap on Done lands here once the card collapses
-  var name = el.dataset.n, x = exOf(name), last = x && (inSheet(x) || L.tag.last(x, T));
+  var name = el.dataset.n, x = exOf(name), last = x && inSheet(x); // Keep it: only a warm up already in this week's cell. Last time's is typed, never copied (Adam, 30 Nov 2026)
   if (last && !L.tag.get(name, T)) { L.tag.set(name, T, last); shut = Date.now(); reEx(); } // only when nothing is logged yet: never over what was typed. Its own second tap lands on Edit
 });
 
@@ -4871,7 +5089,7 @@ L.input('warm-r', typed('r'));
 LAB.mod('swap', function (L) {
 // Swap for today: when a machine is taken, the client picks a stand-in and it goes into the exercise Comments cell
 // as "Swapped for: X" (through L.tag, so Setup, warm up and the note stay as they are). The sets still log on the
-// planned exercise's row. The swap lives in the session draft and the sheet cell; the phone also keeps the day it was
+// planned exercise's row. The banner is at the top of the exercise (ex:top). The swap lives in the session draft and the sheet cell; the phone also keeps the day it was
 // picked ('swap:day'), so a swap left on from an earlier day is asked about, never shown as "Today".
 var TAG = 'Swapped for';
 
@@ -4989,25 +5207,31 @@ function sentBefore(x) {
   return sent && !(t && new Date(t).toDateString() === new Date().toDateString());
 }
 
-L.slot('ex:tools', function (c) {
+// A stated swap is one slim card: what they are on, one line, and Change (the pick screen holds Undo swap).
+function slim(past, now, line) {
+  return '<div class="card lab-swap-on lab-swap-slim' + (past ? ' lab-swap-past' : '') + '" role="status"><div><p class="lab-swap-now">' + now + '</p><p class="meta">' + line + '</p></div>' +
+    '<button class="lab-swap-chg" data-go="lab-swap">Change</button></div>';
+}
+// At the top of the exercise, above the warm up and the sets (Adam, 30 Nov 2026): what they are doing today comes first.
+L.slot('ex:top', function (c) {
   var x = c.x; if (!x || !x.name) return '';
   var now = L.tag.get(x.name, TAG), on = pickedOn(x.name);
+  if (!now) return '';
   // A swap from an earlier day may not be true today: ask, and keep it until they answer (the sets logged that day
   // may really have been on the stand in, so it is never dropped quietly).
-  if (state(x.name) === 'earlier' && sentBefore(x)) return '<div class="card lab-swap-on lab-swap-past" role="status"><p class="lab-swap-now">Swapped for <b>' + esc(now) + '</b> ' +
-    esc(whenWord(on)) + '.</p><p class="meta">Undo it only if these sets were on ' + esc(x.name) + '.</p>' +
-    '<div class="lab-swap-btns"><button class="btn auto" data-lab="swap-undo" data-arg="1">Undo swap</button>' +
-    '<button class="btn auto" data-go="lab-swap">Pick another</button></div></div>';
+  if (state(x.name) === 'earlier' && sentBefore(x)) return slim(true, 'Swapped for <b>' + esc(now) + '</b> ' + esc(whenWord(on)) + '.', 'Undo it only if these sets were on ' + esc(x.name) + '.');
   if (state(x.name) === 'earlier') return '<div class="card lab-swap-on lab-swap-ask" role="status"><p class="lab-swap-now">You swapped this for <b>' + esc(now) + '</b> ' +
     esc(whenWord(on)) + '. Still doing that today?</p>' +
     '<p class="meta">If you are on ' + esc(x.name) + ' today, undo it so Adam sees the right one.</p>' +
     '<div class="lab-swap-btns"><button class="btn auto strong" data-lab="swap-keep" data-arg="1">Keep swap</button>' +
     '<button class="btn auto" data-lab="swap-undo" data-arg="1">Undo swap</button>' +
     '<button class="btn auto" data-go="lab-swap">Pick another</button></div></div>';
-  if (now) return '<div class="card lab-swap-on" role="status"><p class="lab-swap-now">Today: <b>' + esc(now) + '</b>, in place of ' + esc(x.name) + '</p>' +
-    '<p class="meta">Today\'s numbers are for the swap, so ignore the comparison with last week.</p>' +
-    '<div class="lab-swap-btns"><button class="btn auto" data-lab="swap-undo" data-arg="1">Undo swap</button>' +
-    '<button class="btn auto" data-go="lab-swap">Pick another</button></div></div>';
+  return slim(false, 'Today: <b>' + esc(now) + '</b>', 'In place of ' + esc(x.name) + '. Ignore last time\'s numbers.');
+}, 10); // 10: before the warm up line
+
+// Under the note box, only while no swap is on: the way in, and a word when last time was a swap.
+L.slot('ex:tools', function (c) {
+  var x = c.x; if (!x || !x.name || L.tag.get(x.name, TAG)) return '';
   // Last time they did this exercise (the week the ledger compares with) was a swap: say so, and offer it again.
   var p = prevOf(x), was = p ? L.tag.inComment(p.comment, TAG) : '', html = '';
   if (was) html = '<div class="card lab-swap-hint"><p class="lab-swap-now">' + (p.week === data.week - 1 ? 'Last week' : 'In week ' + esc(p.week)) +
@@ -5047,6 +5271,7 @@ L.screen('swap', function () {
   shownQ = ''; openedAt = Date.now();
   $('app').innerHTML = '<section class="screen lab-swap-screen">' + topBar('Swap for today', 'In place of ' + x.name, 'ex') +
     '<p class="meta">Pick what you are doing instead. Your sets still log here, and Adam sees the swap.</p>' +
+    (L.tag.get(x.name, TAG) ? '<div class="list lab-swap-undo"><button class="row lab-swap-back" data-lab="swap-undo"><span class="l">Back to ' + esc(x.name) + '<span>Undo swap</span></span></button></div>' : '') +
     '<div class="comment"><input type="text" class="lab-swap-q" data-lab-in="swap-q" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="search" placeholder="Search, or type your own" aria-label="Search exercises or type your own"></div>' +
     '<div id="labSwapRes">' + results('') + '</div></section>';
 }, { parent: 'ex' });
@@ -5063,16 +5288,17 @@ function setSwap(v) { // true when it saved on this phone (and, for an exercise 
   return ok;
 }
 
-// The banner sits under the note box, so after a pick (or once every set is logged) scroll just enough for it to clear
-// the action bar and the rest bar, never so far that its top goes off the top of the screen. offsetTop, not the box,
-// for the fixed bars: the rest bar slides in, and mid slide it would look lower than where it ends up.
+// The banner sits at the top of the exercise. After a swap action (or on opening a question, or an exercise with every
+// set in) bring it into view: up to it when it is above the screen, or down just enough to clear the action bar and the
+// rest bar, never so far that its top goes off the top of the screen. offsetTop, not the box, for the fixed bars: the
+// rest bar slides in, and mid slide it would look lower than where it ends up.
 function reveal() {
   var b = document.querySelector('.lab-swap-on'); if (!b) return;
   var ab = $('actbar'), rb = document.querySelector('#rest .restbar'), floor = innerHeight;
   if (ab && !ab.hidden) floor = Math.min(floor, ab.offsetTop);
   if (rb) floor = Math.min(floor, rb.offsetTop);
   var r = b.getBoundingClientRect(), need = Math.min(r.bottom - floor + 8, r.top - 8);
-  if (need > 0) document.body.scrollTop += need;
+  if (r.top < 8) document.body.scrollTop += r.top - 8; else if (need > 0) document.body.scrollTop += need;
 }
 
 // A tap that changes what is on screen waits a beat. A second tap within that beat lands on the same screen and is
@@ -5091,8 +5317,8 @@ L.act('swap-pick', function (el) {
   Array.prototype.forEach.call(document.querySelectorAll('.lab-swap-row[aria-current]'), function (r) { r.removeAttribute('aria-current'); });
   el.setAttribute('aria-current', 'true'); // the tapped row is marked at once, so the beat before the screen changes is not a dead one
   if (!el.querySelector('.v.on')) el.insertAdjacentHTML('beforeend', '<span class="v on">' + icon('check') + '</span>');
-  // Toast only while a set is still to log: with every set in, Complete is the next tap and the toast would sit on it.
-  later(function () { if (view.screen === 'lab-swap') { show('ex'); reveal(); if (document.querySelector('.lrow.cur')) toast('Swapped for today'); } }, 500);
+  // No toast: the banner at the top of the exercise is the answer, and it is brought into view.
+  later(function () { if (view.screen === 'lab-swap') { show('ex'); reveal(); } }, 500);
 });
 // Swap again, keep, undo: saved at once, the exercise screen redrawn in place after the beat. No toast: the redrawn card
 // is the answer, and a toast would sit on Complete, the next tap, for two seconds.
@@ -5100,16 +5326,19 @@ function again(v) {
   if (busy) return;
   if (!setSwap(v)) return toast('That did not save. Try again.');
   buzz(20);
-  later(function () { if (view.screen === 'ex') { reEx(); reveal(); } }, 350); // reEx: the in place redraw the guide's own example module uses
+  later(function () { if (view.screen === 'lab-swap') show('ex'); else if (view.screen === 'ex') reEx(); else return; reveal(); }, 350); // reEx: the in place redraw the guide's own example module uses. Undo from the pick screen goes back to the exercise
 }
 L.act('swap-again', function (el) { again(el.dataset.arg); });
 L.act('swap-keep', function () { again(sess && sess.current ? L.tag.get(sess.current, TAG) : ''); });
-L.act('swap-undo', function () { again(''); });
+L.act('swap-undo', function () {
+  if (view.screen === 'lab-swap' && Date.now() - openedAt < 350) return; // the second tap of a double tap on Change lands on the Undo row
+  again('');
+});
 
-// Opening an exercise that has a swap on (or had one last time): a short toast, because the card is lower down the
-// screen. Short, with no name: the core toast is half the screen wide. Once per exercise opened, not on every redraw,
-// and not when coming back from the swap screen. With every set already in, Complete is the next tap and the toast
-// would sit on it, so the card is scrolled up instead.
+// Opening an exercise: a swap that is on shows at the top, so it needs no toast. A question (a swap from an earlier day)
+// is brought into view, as is the banner when every set is already in (on a small phone it can start under the bar).
+// Last time was a swap: that hint is lower down, so a short toast says so (no name: the core toast is half the screen
+// wide). Once per exercise opened, not on every redraw, and not when coming back from the swap screen.
 var seen = '';
 L.on('shown', function (s) {
   var k = (s === 'ex' || s === 'lab-swap') && sess ? sess.current || '' : '', fresh = s === 'ex' && k && k !== seen;
@@ -5117,17 +5346,16 @@ L.on('shown', function (s) {
   if (!fresh || busy) return;
   var st = state(k), x = current(), p = x ? prevOf(x) : null, was = p && L.tag.inComment(p.comment, TAG);
   if (!st && !was) return;
-  if (!document.querySelector('.lrow.cur')) return reveal();
-  toast(st === 'today' ? 'Swap on. See below.' : st ? 'Swap still on. See below.' : 'Last time was a swap. See below.');
+  if (st === 'earlier' || !document.querySelector('.lrow.cur')) return reveal();
+  if (!st) toast('Last time was a swap. See below.');
 });
-// The last set logged: the rest bar comes up over the lower screen, so bring the banner above it.
-L.on('setlogged', function () { if (view.screen === 'ex' && !document.querySelector('.lrow.cur')) reveal(); });
 });
 LAB.mod('share', function (L) {
 // Share card: after a session, one tap makes a story-sized picture (1080 x 1920) to post or send.
 // Nothing is saved anywhere: the card is drawn from the session already on the phone, so it can never touch what was logged.
 // It never shows the client's name, weight, measurements or photos: only the session, its numbers and the week.
-var W = 1080, H = 1920, M = 96, HEAD = 150, FOOT = 'AMS Johnston Coaching';
+var W = 1080, H = 1920, M = 96, HEAD = 150, FOOT = 'AMS Johnston Coaching', SITE = 'adamjohnston.uk';
+var SAFE = 250; // px at the top and at the bottom of a 1080 x 1920 story that the apps cover with their own buttons
 var logo = null;
 
 function cssVar(n, d) { var v = ''; try { v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); } catch (e) {} return v || d; }
@@ -5236,15 +5464,18 @@ function paint(c, o) {
   var ember = cssVar('--ember', '43, 168, 74');
   c.fillStyle = col.bg; c.fillRect(0, 0, W, H);
   c.textBaseline = 'top';
-  // Top: the logo on the left, the week on the right. Bottom: the coaching name. The middle is centred between them.
-  if (logo) { try { c.drawImage(logo, M, M, HEAD, HEAD); } catch (e) {} }
+  // Top: the logo on the left, the week on the right. Bottom: the coaching name and the website. The middle is centred
+  // between them. Everything stays out of the top and bottom SAFE bands, which Instagram and WhatsApp cover with their
+  // own name bar and reply box on a story, so the brand and the website can always be read.
+  if (logo) { try { c.drawImage(logo, M, SAFE, HEAD, HEAD); } catch (e) {} }
   // Kicker and footer are one short line each: shrunk to fit, and if still too long only the first line is drawn,
   // so a long one from another module can never run over the logo or off the card.
   c.fillStyle = col.muted;
-  if (o.kicker) { var k = fit(c, String(o.kicker), 700, 44, 32, W - 2 * M - HEAD - 40, 1); setFont(c, 700, k.px); c.textAlign = 'right'; c.fillText(k.lines[0] || '', W - M, M + HEAD / 2 - k.px / 2); }
-  var f = fit(c, String(o.footer || FOOT), 700, 40, 28, W - 2 * M, 1);
-  setFont(c, 700, f.px); c.textAlign = 'center'; c.fillText(f.lines[0] || '', W / 2, H - M - 20 - f.px / 2);
-  var top = M + HEAD + 72, room = H - M - 40 - 72 - top, s = 1, lay = layout(c, o, s);
+  if (o.kicker) { var k = fit(c, String(o.kicker), 700, 44, 32, W - 2 * M - HEAD - 40, 1); setFont(c, 700, k.px); c.textAlign = 'right'; c.fillText(k.lines[0] || '', W - M, SAFE + HEAD / 2 - k.px / 2); }
+  var f = fit(c, String(o.footer || FOOT), 700, 40, 28, W - 2 * M, 1), siteY = H - SAFE - 12 - 36, footY = siteY - 14 - f.px;
+  setFont(c, 700, f.px); c.textAlign = 'center'; c.fillText(f.lines[0] || '', W / 2, footY);
+  setFont(c, 500, 36); c.fillStyle = col.ink; c.fillText(SITE, W / 2, siteY); // where to find Adam, under the name
+  var top = SAFE + HEAD + 56, room = footY - 56 - top, s = 1, lay = layout(c, o, s);
   while (lay.h > room && s > 0.5) { s -= 0.05; lay = layout(c, o, s); } // too much to fit: everything shrinks together
   var off = top + Math.max(0, (room - lay.h) * 0.45);
   lay.ops.forEach(function (p) {
@@ -5409,74 +5640,134 @@ var V = [
 ].map(function (a) { return { id: a[0], title: a[1], channel: a[2], topic: a[3], minutes: a[4], why: a[5] }; });
 
 function link(v) { return 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id); } // plain watch links only
+var ID = /^[A-Za-z0-9_-]{11}$/; // a YouTube id: checked before a stored id is used
+function byId(id) { return V.filter(function (v) { return v.id === id; })[0] || null; }
 function isSeen(seen, id) { return !!(seen && (Array.isArray(seen) ? seen.indexOf(id) > -1 : seen[id])); }
+// Watched before this day. A video marked today stays today's video, so a thumb never swaps it for the next one;
+// from tomorrow it is skipped. A mark with no date on it (an older tick, a plain list) counts as before.
+function seenBefore(seen, id, iso) {
+  if (!isSeen(seen, id)) return false;
+  var d = Array.isArray(seen) ? '' : seen[id];
+  return !(typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && d >= String(iso));
+}
 // Whole days since 1 Jan 1970 from the ISO parts, so the time of day and clock changes cannot move the pick.
 function dayNo(iso) {
   var p = String(iso || '').split('-'), n = Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5;
   return isFinite(n) ? Math.floor(n) : 0;
 }
-// Pure: the date picks a place in the cycle, then the first video not marked seen from there on.
-// When every video is seen, the plain cycle comes back round rather than leaving Today empty.
-function pick(iso, seen) {
+// Pure: the date picks a place in the cycle, then the first video not watched before today from there on.
+// When every video is watched, the plain cycle comes back round (past any thumbs down) rather than leaving Today empty.
+function pick(iso, seen, down) {
   if (!V.length) return null;
-  var start = ((dayNo(iso) % V.length) + V.length) % V.length;
-  for (var i = 0; i < V.length; i++) { var v = V[(start + i) % V.length]; if (!isSeen(seen, v.id)) return v; }
+  var start = ((dayNo(iso) % V.length) + V.length) % V.length, i, v;
+  for (i = 0; i < V.length; i++) { v = V[(start + i) % V.length]; if (!seenBefore(seen, v.id, iso)) return v; }
+  for (i = 0; i < V.length; i++) { v = V[(start + i) % V.length]; if (!(down && typeof down === 'object' && down[v.id])) return v; }
   return V[start];
 }
-// Stored ticks, read defensively: anything but a plain object (an old or broken value) counts as nothing seen.
-function seenMap() { var s = L.get('video:seen', {}); return s && typeof s === 'object' && !Array.isArray(s) ? s : {}; }
+// Stored marks, read defensively: anything but a plain object (an old or broken value) counts as nothing.
+function obj(k) { var s = L.get(k, {}); return s && typeof s === 'object' && !Array.isArray(s) ? s : {}; }
+function seenMap() { return obj('video:seen'); }
+function downMap() { return obj('video:down'); }
+// A favourite keeps its own title, channel and length: the list will change month to month, and a favourite must
+// still be there, and still open, after its video has left the list.
+function favMap() {
+  var s = obj('video:fav'), out = {};
+  Object.keys(s).forEach(function (id) {
+    var r = s[id];
+    if (ID.test(id) && r && typeof r === 'object' && typeof r.t === 'string' && r.t) out[id] = { t: r.t.slice(0, 160), c: typeof r.c === 'string' ? r.c.slice(0, 80) : '', m: +r.m > 0 ? +r.m : 0, at: typeof r.at === 'string' ? r.at : '' };
+  });
+  return out;
+}
+function favList(f) { // newest first; a video still on the list is shown as the list has it
+  return Object.keys(f).sort(function (a, b) { return f[a].at < f[b].at ? 1 : f[a].at > f[b].at ? -1 : 0; })
+    .map(function (id) { return byId(id) || { id: id, title: f[id].t, channel: f[id].c, minutes: f[id].m, topic: '', why: '' }; });
+}
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
-function mins(v) { return (+v.minutes > 0 ? v.minutes + '\u00a0min' : ''); } // a no-break space keeps "6 min" on one line
-function sub(v) { return v.channel + (mins(v) ? ', ' + mins(v) : ''); }
+function mins(v) { return (+v.minutes > 0 ? v.minutes + ' min' : ''); } // a no-break space keeps "6 min" on one line
+function sub(v) { return v.channel + (mins(v) ? (v.channel ? ', ' : '') + mins(v) : ''); }
 function anchor(v, cls, inner) { // the same attributes as the page's own entryLink
   return '<a class="' + cls + '" href="' + esc(link(v)) + '" target="_blank" rel="noopener" aria-label="' + esc('Watch ' + v.title + ' on YouTube, ' + sub(v)) + '">' + inner + '</a>';
 }
+// Thumb icons drawn in the module (the page's own icon set has none), in the page's line style. Paths: Lucide (ISC).
+var UP = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>';
+var DOWN = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>';
+function thumb(v, how, on) {
+  return '<button class="lab-video-thumb' + (on ? ' on' : '') + '" data-lab="video-rate" data-arg="' + how + '" data-id="' + esc(v.id) + '" aria-pressed="' + !!on + '" aria-label="' +
+    esc((how === 'up' ? 'Thumbs up: ' : 'Thumbs down: ') + v.title) + '">' + (how === 'up' ? UP : DOWN) + '</button>';
+}
 
-L.x.video = { pick: pick, list: function () { return V.slice(); }, link: link, dayNo: dayNo };
+L.x.video = { pick: pick, list: function () { return V.slice(); }, link: link, dayNo: dayNo, favs: function () { return favList(favMap()); } };
 L.feature({ id: 'video', name: 'Video of the day', where: 'Today, under your tasks. Tap All videos for the list', go: 'lab-videos' });
 
+// Today: the day's video, and under it the two thumbs, because Today is where the client lands after watching.
+var shownIso = '';
+function todayRow(iso) {
+  var d = downMap(), v = pick(iso, seenMap(), d); if (!v) return '';
+  return anchor(v, 'row lab-video-today', '<span class="l"><b class="lab-video-title">' + esc(v.title) + '</b><span>' + esc(sub(v)) + '</span></span>' +
+      '<span class="lab-video-play" aria-hidden="true">' + icon('play') + '</span>') +
+    '<div class="lab-video-rate"><span>Watched it? How was it?</span><span class="lab-video-pair">' + thumb(v, 'up', !!favMap()[v.id]) + thumb(v, 'down', !!d[v.id]) + '</span></div>';
+}
 L.slot('today:cards', function (c) {
-  var v = pick(c.today || localIso(), seenMap()); if (!v) return '';
+  shownIso = c.today || localIso();
+  var row = todayRow(shownIso); if (!row) return '';
   return '<div class="sechead"><b>Video of the day</b><button class="lab-video-all" data-go="lab-videos">All videos</button></div>' +
-    '<div class="list">' + anchor(v, 'row lab-video-today', '<span class="l"><b class="lab-video-title">' + esc(v.title) + '</b><span>' + esc(sub(v)) + '</span></span>' +
-      '<span class="lab-video-play" aria-hidden="true">' + icon('play') + '</span>') + '</div>';
+    '<div class="list" id="labVideoToday">' + row + '</div>';
 }, 80);
 
-// The list body, redrawn in place after a tick so the screen keeps its scroll position (show() would jump to the top).
+// One video on the list. In "Your favourites" it carries the one lit thumb, which takes it out again.
+function item(v, s, f, d, today, fav) {
+  var on = !fav && (isSeen(s, v.id) || !!f[v.id] || !!d[v.id]);
+  return '<div class="lab-video-item' + (on ? ' lab-video-seen' : '') + (fav ? ' lab-video-fav' : '') + '">' +
+    '<div class="lab-video-thumbs">' + thumb(v, 'up', !!f[v.id]) + (fav ? '' : thumb(v, 'down', !!d[v.id])) + '</div>' +
+    anchor(v, 'lab-video-link', '<b class="lab-video-title">' + esc(v.title) + '</b>' +
+      '<span class="lab-video-sub">' + (!fav && today && today.id === v.id ? '<em class="lab-video-now">Today</em>' : '') + esc(sub(v)) + '</span>' +
+      (v.why ? '<span class="lab-video-why">' + esc(v.why) + '</span>' : '')) + '</div>';
+}
+// The list body, redrawn in place after a thumb so the screen keeps its place (show() would jump to the top).
 function listBody() {
-  var seen = seenMap(), today = pick(localIso(), seen), topics = [], n = 0;
-  V.forEach(function (v) { if (topics.indexOf(v.topic) < 0) topics.push(v.topic); if (isSeen(seen, v.id)) n++; });
-  var html = '<p class="meta lab-video-count" id="labVideoCount">' + (n === V.length ? 'All ' + n + ' seen. Today goes round the list again.' : n ? n + ' of ' + V.length + ' seen. Tick a video once you have watched it.' : 'Tick a video once you have watched it. Today moves on to the next one.') + '</p>';
+  var s = seenMap(), f = favMap(), d = downMap(), today = pick(localIso(), s, d), topics = [], n = 0, favs = favList(f);
+  V.forEach(function (v) { if (topics.indexOf(v.topic) < 0) topics.push(v.topic); if (isSeen(s, v.id) || f[v.id] || d[v.id]) n++; });
+  var html = '<p class="meta lab-video-count" id="labVideoCount">' + (n === V.length ? 'All ' + n + ' watched. Today goes round the list again.'
+    : (n ? n + ' of ' + V.length + ' watched. ' : '') + 'Watched one? Give it a thumbs up or a thumbs down. Thumbs up keeps it in your favourites.') + '</p>';
+  if (favs.length) html += '<div class="sechead"><b>Your favourites</b><span>' + favs.length + (favs.length === 1 ? ' video' : ' videos') + '</span></div><div class="list">' +
+    favs.map(function (v) { return item(v, s, f, d, today, true); }).join('') + '</div>';
   topics.forEach(function (t) {
     var vs = V.filter(function (v) { return v.topic === t; });
-    html += '<div class="sechead"><b>' + esc(cap(t)) + '</b><span>' + vs.length + (vs.length === 1 ? ' video' : ' videos') + '</span></div><div class="list">' + vs.map(function (v) {
-      var on = isSeen(seen, v.id);
-      return '<div class="lab-video-item' + (on ? ' lab-video-seen' : '') + '">' +
-        '<button class="lab-video-tick" data-lab="video-seen" data-id="' + esc(v.id) + '" role="switch" aria-checked="' + on + '" aria-label="' + esc('Seen: ' + v.title) + '">' +
-          '<i class="tick' + (on ? '' : ' off') + '">' + icon('check') + '</i><span>Seen</span></button>' +
-        anchor(v, 'lab-video-link', '<b class="lab-video-title">' + esc(v.title) + '</b>' +
-          '<span class="lab-video-sub">' + (today && today.id === v.id ? '<em class="lab-video-now">Today</em>' : '') + esc(sub(v)) + '</span>' +
-          '<span class="lab-video-why">' + esc(v.why) + '</span>') + '</div>';
-    }).join('') + '</div>';
+    html += '<div class="sechead"><b>' + esc(cap(t)) + '</b><span>' + vs.length + (vs.length === 1 ? ' video' : ' videos') + '</span></div><div class="list">' +
+      vs.map(function (v) { return item(v, s, f, d, today, false); }).join('') + '</div>';
   });
   return html;
 }
 
 L.screen('videos', function () {
+  var any = V.length || Object.keys(favMap()).length;
   $('app').innerHTML = '<section class="screen">' + topBar('Videos', V.length + ' short videos', L.screens.videos.parent) +
-    (V.length ? '<div id="labVideoList">' + listBody() + '</div>' : '<p class="note">No videos here yet. ' + MESSAGE_ADAM + '.</p>') +
+    (any ? '<div id="labVideoList">' + listBody() + '</div>' : '<p class="note">No videos here yet. ' + MESSAGE_ADAM + '.</p>') +
     '<p class="note lab-video-foot">These are picked from channels that follow the research. Adam may change the list.</p></section>';
 }, { parent: 'today' });
 
-// A tick is reversible and stays on the phone, so no confirm: set (never add to) the map, then redraw the list only.
-L.act('video-seen', function (el) {
-  var id = el.dataset.id, s = seenMap();
-  if (!id || !V.some(function (v) { return v.id === id; })) return;
-  if (s[id]) delete s[id]; else s[id] = localIso();
-  L.set('video:seen', s);
+// A thumb is reversible and stays on the phone, so no confirm. The same thumb again takes it back. Either thumb marks
+// the video watched. Thumbs up also keeps a small record (title, channel, length) so the favourite outlives the list.
+L.act('video-rate', function (el) {
+  var id = el.dataset.id || '', how = el.dataset.arg, v = byId(id), f = favMap(), d = downMap(), s = seenMap();
+  if (!ID.test(id) || (how !== 'up' && how !== 'down') || (!v && !f[id])) return; // a favourite whose video has left the list can still be taken out
+  var was = f[id] ? 'up' : d[id] ? 'down' : '';
+  delete f[id]; delete d[id];
+  if (was === how) delete s[id];
+  else if (v) {
+    if (how === 'up') f[id] = { t: v.title, c: v.channel, m: v.minutes, at: localIso() }; else d[id] = localIso();
+    if (!s[id]) s[id] = localIso();
+  }
+  L.set('video:fav', f); L.set('video:down', d); L.set('video:seen', s);
   buzz(10); // buzz() already stays still under reduced motion
-  var box = $('labVideoList');
-  if (box) { var top = document.body.scrollTop; box.innerHTML = listBody(); document.body.scrollTop = top; }
+  if (was !== how && how === 'up' && v) toast('Saved to your favourites');
+  var t = $('labVideoToday'); if (t) t.innerHTML = todayRow(shownIso || localIso());
+  var box = $('labVideoList'); if (!box) return;
+  // Favourites sits above the topics, so a new favourite pushes the list down: keep the tapped row under the finger.
+  var inFav = !!el.closest('.lab-video-fav'), y0 = el.getBoundingClientRect().top, top = document.body.scrollTop;
+  box.innerHTML = listBody(); document.body.scrollTop = top;
+  var same = inFav ? null : [].filter.call(box.querySelectorAll('.lab-video-item:not(.lab-video-fav) [data-lab=video-rate]'), function (b) { return b.dataset.id === id && b.dataset.arg === how; })[0];
+  if (same) document.body.scrollTop += same.getBoundingClientRect().top - y0;
 });
 });
 LAB.mod('pattern', function (L) {
@@ -5695,8 +5986,19 @@ function draw(still) {
   $('app').innerHTML = html + '</section>';
 }
 
+// Progress before anything is clear: one quiet row that opens the screen. A countdown while the archive is under
+// MIN_DAYS, then a line with no number. Nothing at all when every pattern is off (nothing can ever appear).
+function waitRow(hist) {
+  var h = clean(hist), total = logged(h);
+  if (!all(h).some(function (o) { return o.state !== 'off'; })) return '';
+  var need = MIN_DAYS - total, line = need > 0 ? days(need, 'more day') + ' of logs to go' : 'No clear pattern yet';
+  var bar = need > 0 ? '<span class="lab-pattern-bar" aria-hidden="true"><i style="width:' + Math.round(total / MIN_DAYS * 100) + '%"></i></span>' : '';
+  return '<div class="lab-pattern-wrap"><div class="sechead"><b>Your patterns</b></div>' +
+    '<div class="card lab-pattern-link lab-pattern-wait"><button class="linkrow" data-go="lab-patterns"><b class="lab-pattern-quiet">' + esc(line) + '</b>' + icon('chev') + '</button>' + bar + '</div></div>';
+}
+
 L.x.pattern = { find: find, all: all, best: best, merge: merge, sync: sync, sample: sample, key: KEY };
-L.feature({ id: 'pattern', name: 'Your patterns', where: 'Progress, under the chart, once a pattern is clear', go: 'lab-patterns' });
+L.feature({ id: 'pattern', name: 'Your patterns', where: 'Progress, under the chart', go: 'lab-patterns' });
 L.on('data', function () { sync(); });
 L.screen('patterns', function () { example = false; draw(false); }, { parent: 'progress' });
 L.act('pattern-example', function () { // redrawn in place: no slide-in, scroll kept; focus goes back to the new switch
@@ -5705,7 +6007,8 @@ L.act('pattern-example', function () { // redrawn in place: no slide-in, scroll 
 });
 L.slot('progress:cards', function () {
   if (!data || !data.checkIn) return '';
-  var top = best(sync(), 2); if (!top.length) return ''; // quiet until something is clear
+  var hist = sync(), top = best(hist, 2);
+  if (!top.length) return waitRow(hist); // nothing clear yet: one quiet row, so the client knows this exists
   return '<div class="lab-pattern-wrap"><div class="sechead"><b>Your patterns</b></div>' +
     '<div class="lab-pattern-list">' + top.map(function (o) { return card(o, false); }).join('') + '</div>' +
     '<p class="meta lab-pattern-foot">' + FOOT + '</p>' +
@@ -5713,7 +6016,7 @@ L.slot('progress:cards', function () {
 });
 });
 LAB.mod('tour', function (L) {
-// Trial module "tour": a first-run tour of the five tabs, a "what's new" sheet, and the screen that lists every trial feature.
+// Trial module "tour": a first-run tour of the five tabs, a "what's new" sheet, and the screen that lists what is new.
 // Nothing here is sent to the sheet: the only things kept are three phone-only flags (L.get / L.set).
 
 // The tour, one step per dock tab, written from what each tab really shows.
@@ -5734,8 +6037,11 @@ var STEPS = [
     plain: 'A look back at how your weeks have gone. Tap Done to go back to Today.' }
 ];
 // What's new. To announce a feature later, add an entry with a newer id (an ISO date) and its items { name, line, go }:
-// the newest id is the one shown. This first entry has no items of its own, so it lists the trial features on this phone.
-var NEWS = [{ id: '2026-11-25', title: 'New to try', items: null }];
+// the newest id is the one shown. This first entry has no items of its own, so it lists the features on this phone.
+// until: the last day the what's new row and sheet show, the same end date for every client (Adam, 30 Nov 2026: 30 days
+// after the release). SET IT AT EACH RELEASE. After it only the tour and a quiet "Replay the app tour" link remain,
+// and every feature is found in its own place. No until: it never ends.
+var NEWS = [{ id: '2026-11-25', title: 'New in your app', until: '2026-12-30', items: null }];
 
 var tip = null, at = 0, sheet = null, timer = 0, until = 0, stepAt = 0;
 
@@ -5743,6 +6049,8 @@ function others() { return L.features.filter(function (f) { return f && f.id !==
 function canGo(go) { return typeof go === 'string' && !!go && typeof RENDER[go.split(':')[0]] === 'function'; } // show() throws on a screen that is not registered
 function latest() { return NEWS.reduce(function (a, b) { return b.id > a.id ? b : a; }); }
 function itemsOf(n) { return n.items || others().map(function (f) { return { name: f.name, line: f.where, go: f.go }; }); }
+function items() { return itemsOf(latest()); } // the sheet, the Today row and the list screen all show the same things
+function fresh() { var u = latest().until; return !u || !(Date.now() > new Date(u + 'T23:59:59').getTime()); } // still inside the what's new window
 function seen() { var s = L.get('tour:news', []); return Array.isArray(s) ? s : []; }
 // the core shows the habits card only when the check in has a habits field (it is dropped when the sheet has no Habits tab)
 function hasHabits() { var c = data.checkIn; return !!(c && asList(c.fields).some(function (f) { return f && f.kind === 'habits'; })); }
@@ -5762,7 +6070,7 @@ function check() {
   if (tip || blocked()) return;
   if (!L.get('tour:seen', false)) { if (view.screen === 'today') start(); return; } // only from Today: never pull the client off a tab they just chose
   var n = latest();
-  if (seen().indexOf(n.id) < 0 && itemsOf(n).length) news();
+  if (fresh() && seen().indexOf(n.id) < 0 && itemsOf(n).length) news();
 }
 function later() { clearTimeout(timer); timer = setTimeout(check, 700); }
 
@@ -5801,7 +6109,7 @@ function news() {
   if (!items.length) return toast('Nothing new to show right now.');
   sheet = document.createElement('div'); sheet.className = 'confirm lab-tour-news'; // the page's bottom sheet look
   sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', 'What\'s new');
-  sheet.innerHTML = '<div class="box"><b>' + esc(n.title) + '</b><p>' + (items.length === 1 ? 'Try it' : 'Try them') + ' for a few days and tell Adam what you think.</p><div class="lab-tour-items">' + items.map(function (x) {
+  sheet.innerHTML = '<div class="box"><b>' + esc(n.title) + '</b><p>Here is what is new and where to find it.</p><div class="lab-tour-items">' + items.map(function (x) {
     return '<div class="lab-tour-item"><span><strong>' + esc(x.name) + '</strong>' + (x.line ? '<small>' + esc(x.line) + '</small>' : '') + '</span>' +
       (canGo(x.go) ? '<button class="btn auto" data-lab="tour-open" data-arg="' + esc(x.go) + '" aria-label="Open ' + esc(x.name) + '">Open</button>' : '') + '</div>';
   }).join('') + '</div><button class="btn strong" data-lab="tour-gotit">Got it</button></div>';
@@ -5816,8 +6124,8 @@ function closeSheet() { // any way out counts as seen, so it never comes back on
   sheet.remove(); sheet = null; hush();
 }
 
-L.feature({ id: 'tour', name: 'Trial features', where: 'Today, at the bottom', go: 'lab-new' });
-L.x.tour = { start: start, news: news, steps: STEPS };
+L.feature({ id: 'tour', name: 'What\'s new', where: 'Today, at the bottom', go: 'lab-new' });
+L.x.tour = { start: start, news: news, steps: STEPS, fresh: fresh };
 
 // Next is redrawn in the same place, so the second tap of a double tap would skip a step (or hit Done): ignore it.
 // Only Next waits; hush() here would deaden the whole page after every step.
@@ -5840,20 +6148,24 @@ L.on('shown', function (name) {
 });
 document.addEventListener('click', function (e) { if (tip && e.target.closest && e.target.closest('#dock button')) end(); }); // a dock tap, even on the same tab, ends the tour
 
-L.slot('today:cards', function () {
-  var n = others().length;
-  return '<div class="list lab-tour-row seq-i" style="--i:14"><button class="row" data-go="lab-new"><span class="l">Trial features' + (n ? ' (' + n + ')' : '') +
-    '<span>' + (n ? 'New parts of the app to try' : 'Replay the app tour') + '</span></span>' + icon('chev') + '</button></div>';
-}, 90);
+// Today's last row: what's new while the window is open and there is something to list, else a quiet link to replay the tour.
+function row() {
+  var n = items().length;
+  if (!n || !fresh()) return '<button class="lab-tour-link seq-i" style="--i:14" data-lab="tour-replay">Replay the app tour</button>';
+  return '<div class="list lab-tour-row seq-i" style="--i:14"><button class="row" data-go="lab-new"><span class="l">What\'s new (' + n + ')' +
+    '<span>New in your app and where to find it</span></span>' + icon('chev') + '</button></div>';
+}
+L.slot('today:cards', row, 90);
+L.slot('today:plain', row, 90); // the Today of a client with no daily check in, which has no cards
 
 L.screen('new', function () {
-  var fs = others();
-  var html = '<section class="screen">' + topBar('Trial features', fs.length ? fs.length + ' to try' : 'Nothing to try right now', L.screens['new'].parent) +
-    '<p class="meta lab-tour-lead">New parts of the app, switched on for you to try first.</p>';
+  var fs = items();
+  var html = '<section class="screen">' + topBar('What\'s new', fs.length ? fs.length + ' new' : 'All caught up', L.screens['new'].parent) +
+    '<p class="meta lab-tour-lead">New parts of your app and where to find them.</p>';
   html += fs.length ? '<div class="list lab-tour-list">' + fs.map(function (f) {
-    return '<div class="row"><span class="l">' + esc(f.name) + (f.where ? '<span>' + esc(f.where) + '</span>' : '') + '</span>' +
+    return '<div class="row"><span class="l">' + esc(f.name) + (f.line ? '<span>' + esc(f.line) + '</span>' : '') + '</span>' +
       (canGo(f.go) ? '<button class="btn auto" data-go="' + esc(f.go) + '" aria-label="Open ' + esc(f.name) + '">Open</button>' : '') + '</div>';
-  }).join('') + '</div>' : '<p class="note">No trial features are switched on right now.</p>';
+  }).join('') + '</div>' : '<p class="note">Nothing new right now.</p>';
   html += '<div class="sechead"><b>The tour</b></div><div class="lab-tour-acts"><button class="btn" data-lab="tour-replay">Replay the tour</button>' +
     '<button class="btn quiet" data-lab="tour-again">Show what\'s new again</button></div>';
   $('app').innerHTML = html + '</section>';
