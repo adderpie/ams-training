@@ -1182,7 +1182,7 @@ var MESSAGE_ADAM = '<a href="mailto:adam@adamjohnston.uk">Message Adam</a>';
 /* ---------- backend: Apps Script in production, JSON API on the hosted page, mock when opened as a plain file ---------- */
 function gs(fn) { return function (p) { return new Promise(function (ok, no) { google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](KEY, p); }); }; }
 var FNS = { getData: 'getData', save: 'saveExercise', saveCheckIn: 'saveCheckIn', getPlan: 'getPlan', saveTask: 'saveTask', saveMeasurement: 'saveMeasurement', markTraining: 'markTraining',
-  uploadPhoto: 'uploadPhoto', getWeeklyForm: 'getWeeklyForm', saveWeeklyCheckIn: 'saveWeeklyCheckIn' };
+  uploadPhoto: 'uploadPhoto', getWeeklyForm: 'getWeeklyForm', saveWeeklyCheckIn: 'saveWeeklyCheckIn', saveCheckInMany: 'saveCheckInMany' };
 var api = {};
 function timed(fn) { // a call that never settles would pin the queue: give up after 90 s and let the retry timer try again
   return function (p, keep) { return Promise.race([fn(p, keep), new Promise(function (_, no) { setTimeout(function () { no(new Error('No reply from the sheet yet. Check your signal.')); }, 90000); })]); };
@@ -1251,13 +1251,21 @@ function qKey(q) {
 function ciPending() { return queue.some(function (q) { return q.type === 'ci'; }); }
 function enqueue(p) {
   queue = queue.filter(function (q) { return qKey(q) !== qKey(p); });
-  queue.push(p); store('cw:q', queue); flush();
+  queue.push(p); store('cw:q', queue);
+  if (!many()) { flush(); return; }
+  if (!gather) { gather = true; Promise.resolve().then(function () { gather = false; flush(); }); } // every number queued in this turn (a tick's four) leaves in one trip
 }
+// One trip for every waiting check-in number: only when the backend says it has the call (getData's saveMany). Without it
+// every save goes the old way, one number a trip, exactly as before.
+var gather = false, manyOut = { trips: 0, items: 0 }; // one-trip saves on their way: flying counts items, the sheet counts trips
+function many() { return !!(data && data.saveMany === true); }
+function batch() { return queue.filter(function (q) { return q.type === 'ci' && idle(q); }).slice(0, 20); } // queue order, at most 20 a trip
 var flying = []; // sent and not answered yet. In memory only: a page that is killed forgets it, and the queue sends those again next time
 function idle(q) { var k = qKey(q); return !flying.some(function (f) { return qKey(f) === k; }); } // by key: a newer value never overtakes the older one still on its way
 function flush() { // one at a time, and never while an early one is still out: it would queue behind it at the sheet and could be refused
   if (flying.length || !queue.length) return renderSync();
-  syncState.busy = true; renderSync(); send(queue[0]);
+  syncState.busy = true; renderSync();
+  if (queue[0].type === 'ci' && many()) sendMany(batch()); else send(queue[0]);
 }
 // away: sent as the app is hidden, alongside the one in turn. The sheet takes one save at a time and gives up on one that
 // waits over 15 s, so a failed one is expected: it says nothing and takes its normal turn again.
@@ -1282,12 +1290,40 @@ function send(p, away) {
     if (p.type === 'ci') setSaveState('failed');
   }).then(function () { if (got && got.ok !== false) LAB.fire('saved', p, got); fin(); }, function (e) { syncState.error = (e && e.message) || 'Something went wrong showing that save'; fin(); }); // a render error must never pin the queue
 }
+// The waiting check-in numbers in one trip, always kept alive so a closed app still lands them. away: as send(). A backend
+// without the call, or a reply not as agreed, drops the page to the old way and the same numbers go again at once.
+function sendMany(items, away) {
+  var got = null, saved = [];
+  items.forEach(function (q) { flying.push(q); }); manyOut.trips++; manyOut.items += items.length;
+  function fin() {
+    items.forEach(function (q) { flying.splice(flying.indexOf(q), 1); }); manyOut.trips--; manyOut.items -= items.length;
+    if (!away) syncState.busy = false; if (queue.length && !syncState.error) flush(); else renderSync();
+  }
+  function old() { data.saveMany = false; store('cw:data', data); syncState.error = ''; } // the next getData decides again
+  api.saveCheckInMany({ items: items }, true).then(function (res) {
+    var rs = res && res.ok === true && Array.isArray(res.results) && res.results.length === items.length ? res.results : null;
+    if (rs) saved = items.filter(function (q, i) { return !!rs[i] && rs[i].ok === true; });
+    if (!rs || (saved.length && !res.checkIn)) { saved = []; return old(); }
+    got = res;
+    items.forEach(function (q) { var i = queue.indexOf(q); if (i > -1) queue.splice(i, 1); }); // by identity, as send() does
+    store('cw:q', queue); syncState.error = '';
+    items.forEach(function (q, i) { if (saved.indexOf(q) < 0) checkInSaved(q, rs[i] || {}); }); // refusals first: a refusal stops the Saved moment
+    if (saved.length) checkInSaved(saved[saved.length - 1], { ok: true, checkIn: res.checkIn }); // then the sheet's picture, once
+  }, function (err) {
+    var m = err && err.message;
+    if (m === 'Unknown request.') return old();
+    if (away) return;
+    syncState.error = m || 'No connection';
+    setSaveState('failed');
+  }).then(function () { if (got) saved.forEach(function (q) { LAB.fire('saved', q, { ok: true, checkIn: got.checkIn }); }); fin(); }, function (e) { syncState.error = (e && e.message) || 'Something went wrong showing that save'; fin(); }); // a render error must never pin the queue
+}
 // The app hidden or closed with check-in numbers still waiting (each is its own save, about 8 s): the next two go now and
 // outlive the page. Check-in saves only: a repeat of one is harmless, so a killed page just sends them again next time.
 // ponytail: two, in queue order, as only two fit in the sheet's 15 s wait (measured 1 Dec 2026: a third is refused, and which
 // one loses is luck, so protein could miss). One save for a whole day needs a backend redeploy.
 document.addEventListener('visibilitychange', function () {
   if (!document.hidden || !SCRIPT || typeof google !== 'undefined' && google.script || navigator.onLine === false) return;
+  if (many()) { var b = batch(); if (b.length && flying.length - manyOut.items + manyOut.trips < 2) sendMany(b, true); return; } // one trip: never more than two at the sheet
   queue.filter(function (q) { return q.type === 'ci' && idle(q); }).slice(0, Math.max(0, 3 - flying.length)).forEach(function (q) { send(q, true); }); // never more than three at the sheet: the one in turn and two more
 });
 setInterval(function () { if (queue.length) { syncState.error = ''; flush(); } }, 30000);
