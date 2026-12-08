@@ -4203,6 +4203,15 @@ function qtyText(f, q) {
   if (q === 0.5) return 'half ' + (/^[aeiou]/i.test(u) ? 'an ' : 'a ') + u;
   return fmtNum(q) + ' ' + (q === 1 ? u : clean(f.p));
 }
+// the name logged: the idea's name, or after a changed quantity the amounts too (AJ, 8 Dec), "Bar and chicken (1 bar, 1 pack)".
+// One part logs that food's name, so "Two bars" at 3 never reads "Two bars (3 bars)". Cut to the food log's 60 characters, amounts kept
+function logName(idea, q) {
+  var n = clean(idea.n), amt;
+  if (idea.parts.every(function (p, j) { return r3(+p[1]) === r3(+q[j]); })) return n;
+  amt = ' (' + idea.parts.map(function (p, j) { return qtyText(food(p), q[j]); }).join(', ') + ')';
+  if (idea.parts.length === 1) n = clean(food(idea.parts[0]).n);
+  return (n.length + amt.length > 60 ? n.slice(0, 59 - amt.length).trim() + '…' : n) + amt;
+}
 
 // ---------- drawing ----------
 function where() { return L.get('protein:where', 'out') === 'home' ? 'home' : 'out'; } // first visit: Out
@@ -4303,7 +4312,7 @@ L.act('protein-add', function (el) {
   done = L.get('protein:added', null); keys = done && done.date === t && Array.isArray(done.keys) ? done.keys : [];
   function go() {
     var ok;
-    try { ok = fd.addExtra(t, { name: name, calories: tot.calories, protein: tot.protein, carbs: tot.carbs, fats: tot.fats }); } catch (e) { ok = false; }
+    try { ok = fd.addExtra(t, { name: logName(idea, q), calories: tot.calories, protein: tot.protein, carbs: tot.carbs, fats: tot.fats }); } catch (e) { ok = false; }
     if (ok === false) { toast('That did not add. Your food log is as it was.'); return; } // the food log refused it (a number over its limit) or broke
     L.set('protein:added', { date: t, keys: keys.indexOf(key) < 0 ? keys.concat([key]) : keys }); // so a second tap today asks first
     ui.open = -1; paint(); buzz(20);
@@ -4316,7 +4325,7 @@ L.act('protein-add', function (el) {
 L.x.protein = {
   use: function (d) { PDATA = d; ui = { open: -1, q: {} }; }, // tests only: steps load their own fixture
   data: function () { return PDATA; },
-  clean: clean, total: total, band: band, list: list, remaining: remaining, qtyText: qtyText
+  clean: clean, total: total, band: band, list: list, remaining: remaining, qtyText: qtyText, logName: logName
 };
 });
 LAB.mod('week', function (L) {
