@@ -3206,7 +3206,9 @@ LAB.mod('food', function (L) {
 // and forgets a Save button leaves the sheet empty). Kept on the phone per day under 'food:<iso>':
 //   { ticks: { '<index>:<meal name>': { name, calories, protein, carbs, fats } }, extras: [{ id, name, calories, protein, carbs, fats }],
 //     sent: { calories: 2150, protein: 180, ... } | null,   (sent = the totals this screen last put in the Log, for the "typed by hand" check)
-//     hold: true }   (hold = saving by itself is off for this day: he chose Keep mine, or the sheet refused a save. Save by hand lifts it)
+//     hold: true,    (hold = saving by itself is off for this day: he chose Keep mine, or the sheet refused a save. Save by hand lifts it)
+//     own: { calories: [2150, 2655], ... } }   (own = every number this screen has queued for that box, newest last, at most 20:
+//                                               the list a cleared box carries, so the sheet empties a cell only if it holds one of them)
 // A tick keeps a copy of the meal's numbers, so a day already eaten does not move when Adam edits the plan later.
 var K = ['calories', 'protein', 'carbs', 'fats'], LABEL = { calories: 'calories', protein: 'protein', carbs: 'carbs', fats: 'fats' };
 var ui = { on: false, next: null, date: '', from: 'today', adding: false, draft: {}, since: 0, sig: '', was: '', why: '' }, timer = null;
@@ -3230,7 +3232,13 @@ function state(date) { // always a fresh copy from storage, with every part pres
   // junk from an older version is dropped; an extra without an id gets one from its place, the same on every read, so Remove finds it
   var x = (Array.isArray(s.extras) ? s.extras : []).filter(function (e) { return e && typeof e === 'object' && raw(e.name); })
     .map(function (e, i) { e.name = raw(e.name); if (!e.id) e.id = 'old' + i; return e; });
-  return { ticks: t, extras: x, sent: s.sent && typeof s.sent === 'object' ? s.sent : null, hold: s.hold === true };
+  var sent = s.sent && typeof s.sent === 'object' ? s.sent : null, own = {};
+  K.forEach(function (k) { // a day stored before the lists were kept starts from what it last sent
+    var l = s.own && typeof s.own === 'object' && Array.isArray(s.own[k]) ? s.own[k].filter(function (v) { return typeof v === 'number' && isFinite(v); }) : [];
+    if (!l.length && sent && typeof sent[k] === 'number' && isFinite(sent[k])) l = [sent[k]];
+    if (l.length) own[k] = l.slice(-20);
+  });
+  return { ticks: t, extras: x, sent: sent, hold: s.hold === true, own: own };
 }
 function keep(date, s) { L.set('food:' + date, s); }
 function items(s) { return Object.keys(s.ticks).map(function (k) { return s.ticks[k] || {}; }).concat(s.extras); }
@@ -3292,6 +3300,20 @@ function toSend(date) {
   fields().forEach(function (k) { var v = t[k] == null ? 0 : Math.round(t[k]); if (v > 0 && (!day || Object.prototype.hasOwnProperty.call(day.values, k))) o[k] = v; });
   return o;
 }
+// A box with nothing left behind it (the last meal unticked, the last extra removed, the only item with that number removed)
+// is emptied on the sheet, but only when the backend can do it (getData's clearNum) and only a box this screen filled itself.
+// Without the flag the box is left as it is, exactly as before. A box the phone shows holding anything else (a number typed
+// on the Log, landed or still waiting to go, or words) is left out: an empty item would replace a waiting save of it in the
+// queue and blank it on the phone, so the next tick would not ask. It stays in sent, so the line says the log keeps it.
+function toClear(date) {
+  var day = ciDay(date), v = toSend(date), s = state(date);
+  if (!(data && data.clearNum === true) || !day || !s.sent) return [];
+  return fields().filter(function (k) {
+    var r = raw(day.values[k]);
+    return !(k in v) && (k in s.sent) && Object.prototype.hasOwnProperty.call(day.values, k) && (r === '' || (s.own[k] || []).indexOf(cellNum(r)) > -1);
+  });
+}
+function mine(s, k, v) { var l = (s.own[k] || []).filter(function (x) { return x !== v; }); l.push(v); s.own[k] = l.slice(-20); } // newest last, at most 20
 function pending(date) { return queue.some(function (q) { return q.type === 'ci' && q.date === date && K.indexOf(q.field) > -1; }); }
 function saveState(date) { // worked out from the Log itself each time: core rolls a refused value back, so a stored "saved" could lie
   if (!fields().length) return 'phone';
@@ -3312,14 +3334,14 @@ function clashes(date) { // anything in the log that this screen did not put the
 // tells nobody when it is closed). On hold nothing is sent until he taps Save himself.
 function auto(date) {
   var s = state(date);
-  if (s.hold || !ciDay(date) || !Object.keys(toSend(date)).length) return;
+  if (s.hold || !ciDay(date) || (!Object.keys(toSend(date)).length && !toClear(date).length)) return;
   if (!clashes(date).length) return save(date, false, true);
   s.hold = true; keep(date, s);
   save(date);
 }
 function save(date, sure, quiet) {
-  var day = ciDay(date), v = toSend(date), ks = Object.keys(v), s = state(date), bad = '';
-  if (!day || !ks.length) return;
+  var day = ciDay(date), v = toSend(date), ks = Object.keys(v), s = state(date), bad = '', gone = toClear(date);
+  if (!day || (!ks.length && !gone.length)) return;
   ks.forEach(function (k) { var r = parseNumberField(String(v[k]), fieldById(k)); if (r.error) bad = bad || r.error; });
   if (bad) return toast(bad); // all or nothing, as the Log does
   var clash = clashes(date); // ask before replacing it
@@ -3338,13 +3360,19 @@ function save(date, sure, quiet) {
     // ponytail: if the earlier save lands and only the later one is refused, the phone shows blank until the next load
     var wait = queue.filter(function (q) { return q.type === 'ci' && q.date === date && q.field === k; })[0];
     enqueue({ type: 'ci', date: date, field: k, value: v[k], replace: true, prev: wait ? wait.prev : have });
-    day.values[k] = String(v[k]); put[k] = 1;
+    day.values[k] = String(v[k]); put[k] = 1; mine(s, k, v[k]);
+  });
+  gone.forEach(function (k) { // a box the phone shows as this screen's own (or empty) is always queued: the sheet decides, and the queue keeps it behind anything on its way
+    var have = day.values[k] == null ? '' : String(day.values[k]), wait = queue.filter(function (q) { return q.type === 'ci' && q.date === date && q.field === k; })[0];
+    enqueue({ type: 'ci', date: date, field: k, value: '', clear: (s.own[k] || []).slice(), replace: true, prev: wait ? wait.prev : have });
+    day.values[k] = '';
   });
   store('cw:data', data);
   // merged, not replaced: a field not sent this time keeps what this screen wrote before. A cell that already held the
   // same number was typed by hand, so it is never claimed as this screen's own, and a later change here asks first
   var was = s.sent || {}; s.sent = {};
-  K.forEach(function (k) { if (put[k]) s.sent[k] = v[k]; else if (k in was) s.sent[k] = was[k]; });
+  K.forEach(function (k) { if (put[k]) s.sent[k] = v[k]; else if (k in was && gone.indexOf(k) < 0) s.sent[k] = was[k]; });
+  if (gone.length && !Object.keys(s.sent).length) s.sent = null; // nothing of this screen's left in the log: the line reads as an empty day
   s.hold = false; keep(date, s); if (!quiet) buzz(20); ui.why = '';
   paint();
   if (view.screen === 'lab-food' && ui.date !== date) toast('Saved for ' + shortDate(date) + '. This now shows today.'); // saved past midnight for the day the screen showed, which has now moved on
