@@ -829,6 +829,25 @@ button.row:active { background: var(--surface-2); transform: none; }
 .lab-eatout-nw, .lab-eatout-p { font-style: normal; white-space: nowrap; }
 .lab-eatout-search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; } /* the browser blue cross is off brand; delete clears it */
 .lab-eatout-more + .row { border-top: 1px solid var(--line); } /* core draws dividers with .row + .row; the open detail sits between two rows */
+/* trial: protein */
+.lab-protein-left { margin: var(--s-2) 0 0; font-size: var(--fs-16); color: var(--ink-muted); line-height: var(--lh-body); }
+.lab-protein-left b { color: var(--accent); font-weight: var(--w-bold); white-space: nowrap; }
+.lab-protein-chips button { min-height: var(--tap); padding: var(--s-2) var(--s-4); }
+.lab-protein-item + .lab-protein-item { border-top: 1px solid var(--line); } /* core draws dividers with .row + .row; each row here sits in its own box */
+.lab-protein-row .l { overflow-wrap: anywhere; }
+.lab-protein-nw { font-style: normal; white-space: nowrap; }
+.lab-protein-item { scroll-margin-bottom: calc(var(--s-7) * 2 + var(--s-4)); } /* clear of the dock when an opened row is scrolled into view */
+.lab-protein-more { display: grid; gap: var(--s-3); padding: 0 var(--s-4) var(--s-4); }
+.lab-protein-part { display: grid; gap: var(--s-1); padding-top: var(--s-3); border-top: 1px solid var(--line); }
+.lab-protein-fname { margin: 0; font-size: var(--fs-16); overflow-wrap: anywhere; }
+.lab-protein-fname span { color: var(--ink-muted); font-size: var(--fs-14); white-space: nowrap; }
+.lab-protein-step { display: grid; grid-template-columns: var(--tap) 1fr var(--tap); align-items: center; gap: var(--s-2); }
+.lab-protein-step button { width: var(--tap); height: var(--tap); border-radius: var(--r-pill); background: var(--surface-2); font-size: var(--fs-24); font-weight: var(--w-bold); line-height: var(--lh-tight); }
+.lab-protein-step button:disabled { color: var(--ink-faint); cursor: default; transform: none; }
+.lab-protein-qty { text-align: center; font-weight: var(--w-bold); font-size: var(--fs-16); }
+.lab-protein-tot { margin: 0; padding-top: var(--s-3); border-top: 1px solid var(--line); font-size: var(--fs-14); color: var(--ink-muted); }
+.lab-protein-tot b { color: var(--accent); }
+.lab-protein-foot { margin: var(--s-5) 0 0; font-size: var(--fs-12); color: var(--ink-muted); line-height: var(--lh-body); }
 /* trial: week */
 .lab-week-row { display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: var(--tap); margin-top: var(--s-3); padding: var(--s-3) var(--s-4); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--elev-1); color: var(--ink); text-align: left; }
 .lab-week-row:active { background: var(--surface-2); }
@@ -3852,6 +3871,453 @@ L.act('eatout-add', function (el) {
 });
 
 L.x.eatout = { fit: fit, chains: function () { return CHAIN.slice(); }, count: ITEMS.length, budget: budget };
+});
+LAB.mod('protein', function (L) {
+// GENERATED, edit lab-build/protein, never this file (node lab-build/protein/build.js writes it).
+if (!lab()) return; // trial: the owner's phone only until Adam releases it
+var PDATA = {
+ checked: "December 2026",
+ foods: [
+  {"n":"Avonmore Protein Milk","s":"","u":"bottle","p":"bottles","per":1,"st":1,"mx":2,"sz":"500 ml","i":"Figures for the plain milk.","k":245,"pr":25.5,"c":24.5,"f":5},
+  {"n":"UFIT Protein Shake","s":"","u":"bottle","p":"bottles","per":1,"st":1,"mx":2,"sz":"330 ml","i":"Figures for Chocolate.","k":158,"pr":25,"c":11.6,"f":1},
+  {"n":"UFIT 30g Protein Shake","s":"","u":"bottle","p":"bottles","per":1,"st":1,"mx":2,"sz":"330 ml","i":"Figures for Chocolate.","k":186,"pr":30.3,"c":13.2,"f":1},
+  {"n":"Mars Hi Protein Low Sugar Bar","s":"","u":"bar","p":"bars","per":1,"st":1,"mx":3,"sz":"57 g","i":"","k":201,"pr":18,"c":22,"f":7.7},
+  {"n":"Grenade Protein Shake","s":"","u":"bottle","p":"bottles","per":1,"st":1,"mx":2,"sz":"330 ml","i":"Figures for Fudge Brownie.","k":182,"pr":26,"c":9.3,"f":4.4},
+  {"n":"Arla Protein Shake","s":"","u":"bottle","p":"bottles","per":1,"st":1,"mx":2,"sz":"482 ml","i":"Figures for Chocolate.","k":225,"pr":26.3,"c":23,"f":2.9},
+  {"n":"GetPRO Protein Drink","s":"","u":"bottle","p":"bottles","per":1,"st":1,"mx":2,"sz":"300 g","i":"Figures for Strawberry.","k":180,"pr":24.9,"c":16.2,"f":1.5},
+  {"n":"Arla Protein Yogurt","s":"","u":"pot","p":"pots","per":1,"st":1,"mx":2,"sz":"200 g","i":"Figures for Strawberry.","k":124,"pr":20,"c":11.4,"f":1},
+  {"n":"Lindahls Kvarg","s":"","u":"pot","p":"pots","per":1,"st":1,"mx":2,"sz":"150 g","i":"Figures for Vanilla.","k":84,"pr":15,"c":6.2,"f":0.3},
+  {"n":"GetPRO Protein Pudding","s":"","u":"pot","p":"pots","per":1,"st":1,"mx":2,"sz":"180 g","i":"Figures for Chocolate Hazelnut.","k":137,"pr":18,"c":11.2,"f":1.6},
+  {"n":"FAGE Total 0% Greek yoghurt","s":"","u":"pot","p":"pots","per":1,"st":1,"mx":2,"sz":"150 g","i":"Figures for the plain pot.","k":81,"pr":15.5,"c":4.5,"f":0},
+  {"n":"Arla Skyr","s":"","u":"pot","p":"pots","per":1,"st":0.5,"mx":1,"sz":"450 g","i":"Figures for Natural.","k":274.5,"pr":45,"c":18,"f":0.9},
+  {"n":"Tesco High Protein Yogurt","s":"Tesco","u":"pot","p":"pots","per":1,"st":1,"mx":2,"sz":"200 g","i":"Figures for Strawberry.","k":153,"pr":20.8,"c":15.2,"f":0.8},
+  {"n":"ASDA Fat Free Protein Yogurt","s":"Asda","u":"pot","p":"pots","per":1,"st":1,"mx":2,"sz":"200 g","i":"Figures for Strawberry.","k":166,"pr":25,"c":15,"f":0.6},
+  {"n":"Sainsbury's High Protein Yoghurt","s":"Sainsbury's","u":"pot","p":"pots","per":1,"st":1,"mx":2,"sz":"160 g","i":"Figures for Strawberry.","k":128,"pr":17.5,"c":12.7,"f":0.8},
+  {"n":"Tesco Fat Free Cottage Cheese","s":"Tesco","u":"pot","p":"pots","per":1,"st":0.5,"mx":1,"sz":"300 g","i":"","k":189,"pr":30.3,"c":15,"f":0.6},
+  {"n":"ASDA Fat Free Cottage Cheese","s":"Asda","u":"pot","p":"pots","per":1,"st":0.5,"mx":1,"sz":"300 g","i":"","k":174,"pr":28.2,"c":13.8,"f":1.5},
+  {"n":"Grenade Protein Bar","s":"","u":"bar","p":"bars","per":1,"st":1,"mx":2,"sz":"60 g","i":"Figures for Chocolate Chip Salted Caramel.","k":222,"pr":21,"c":20,"f":9.3},
+  {"n":"Barebells Protein Bar","s":"","u":"bar","p":"bars","per":1,"st":1,"mx":2,"sz":"55 g","i":"Figures for Salty Peanut.","k":204,"pr":20,"c":16,"f":8.2},
+  {"n":"PhD Smart Bar","s":"","u":"bar","p":"bars","per":1,"st":1,"mx":2,"sz":"64 g","i":"Figures for Chocolate Brownie.","k":250,"pr":21,"c":23,"f":9.2},
+  {"n":"FULFIL Protein Bar","s":"","u":"bar","p":"bars","per":1,"st":1,"mx":2,"sz":"55 g","i":"Figures for Chocolate Peanut and Caramel.","k":203,"pr":19.4,"c":15.9,"f":8.8},
+  {"n":"Jack Link's Beef Jerky","s":"","u":"bag","p":"bags","per":1,"st":1,"mx":2,"sz":"60 g","i":"Figures for Original.","k":150,"pr":21,"c":12,"f":2.1},
+  {"n":"Fridge Raiders Chicken Bites","s":"","u":"bag","p":"bags","per":1,"st":1,"mx":3,"sz":"70 g","i":"Figures for Slow Roasted.","k":146.3,"pr":14.7,"c":3.9,"f":7.7},
+  {"n":"John West Tuna Fridge Pot","s":"","u":"pot","p":"pots","per":1,"st":1,"mx":2,"sz":"110 g","i":"Figures for tuna steak in spring water.","k":132,"pr":30.8,"c":0,"f":1},
+  {"n":"Cruga Original Beef Biltong","s":"","u":"bag","p":"bags","per":1,"st":1,"mx":2,"sz":"60 g","i":"","k":144,"pr":31,"c":2.1,"f":2.6},
+  {"n":"Sainsbury's Chargrilled Chicken Chunks","s":"Sainsbury's","u":"pack","p":"packs","per":1,"st":1,"mx":2,"sz":"80 g","i":"","k":96.8,"pr":21.9,"c":0.4,"f":0.9},
+  {"n":"Tesco Lemon and Herb Chicken Chunks","s":"Tesco","u":"pack","p":"packs","per":1,"st":1,"mx":2,"sz":"80 g","i":"","k":96,"pr":18.6,"c":2.4,"f":1.3},
+  {"n":"ASDA Sweet Chilli Chicken Chunks","s":"Asda","u":"bag","p":"bags","per":1,"st":1,"mx":2,"sz":"70 g","i":"","k":103,"pr":19,"c":3.3,"f":1.4},
+  {"n":"Tesco Cooked and Peeled King Prawns","s":"Tesco","u":"pack","p":"packs","per":1,"st":1,"mx":2,"sz":"150 g","i":"","k":120,"pr":27.6,"c":0.6,"f":0.8},
+  {"n":"ASDA Cooked and Peeled King Prawns","s":"Asda","u":"pack","p":"packs","per":1,"st":1,"mx":2,"sz":"150 g","i":"","k":114,"pr":27,"c":0.8,"f":0.8},
+  {"n":"Sainsbury's Large King Prawns","s":"Sainsbury's","u":"pack","p":"packs","per":1,"st":1,"mx":2,"sz":"150 g","i":"","k":93,"pr":21.9,"c":0.8,"f":0.8},
+  {"n":"Tesco Deli Roast Turkey Breast","s":"Tesco","u":"pack","p":"packs","per":1,"st":1,"mx":2,"sz":"120 g","i":"A pack of 4 slices.","k":127.2,"pr":28.3,"c":0.8,"f":1},
+  {"n":"ASDA Butter Roast Turkey","s":"Asda","u":"pack","p":"packs","per":1,"st":1,"mx":2,"sz":"100 g","i":"A pack of 4 slices.","k":102,"pr":23,"c":1.1,"f":0.6},
+  {"n":"Sainsbury's Roast Turkey Breast Slices","s":"Sainsbury's","u":"pack","p":"packs","per":1,"st":1,"mx":2,"sz":"120 g","i":"A pack of 6 slices.","k":118.8,"pr":27.6,"c":0.6,"f":0.7},
+  {"n":"Tesco Egg Protein Pot","s":"Tesco","u":"pot","p":"pots","per":1,"st":1,"mx":3,"sz":"90 g","i":"","k":120.6,"pr":11.3,"c":1.4,"f":7.7},
+  {"n":"Sainsbury's Free Range Egg Pot","s":"Sainsbury's","u":"pot","p":"pots","per":1,"st":1,"mx":3,"sz":"90 g","i":"","k":126.9,"pr":12,"c":1.3,"f":8.2},
+  {"n":"ASDA Chicken Triple Sandwich","s":"Asda","u":"sandwich","p":"sandwiches","per":1,"st":1,"mx":2,"sz":"","i":"In the ASDA meal deal.","k":531,"pr":33,"c":67,"f":13},
+  {"n":"Sainsbury's High Protein Chicken Salad","s":"Sainsbury's","u":"sandwich","p":"sandwiches","per":1,"st":1,"mx":2,"sz":"","i":"In the Sainsbury's meal deal.","k":398,"pr":30.1,"c":44.7,"f":9.6},
+  {"n":"Tesco Chicken Triple Sandwich","s":"Tesco","u":"sandwich","p":"sandwiches","per":1,"st":1,"mx":2,"sz":"","i":"In the Tesco meal deal.","k":522,"pr":32.9,"c":65.3,"f":13.3},
+  {"n":"ASDA Hard Boiled Eggs","s":"Asda","u":"pack","p":"packs","per":1,"st":1,"mx":3,"sz":"90 g","i":"","k":123.3,"pr":11.7,"c":2.4,"f":7.3},
+  {"n":"Barebells Protein Milkshake","s":"","u":"bottle","p":"bottles","per":1,"st":1,"mx":2,"sz":"330 ml","i":"Figures for Chocolate.","k":188,"pr":24,"c":12,"f":4.3},
+  {"n":"Applied Nutrition High Protein Shake","s":"","u":"bottle","p":"bottles","per":1,"st":1,"mx":2,"sz":"330 ml","i":"Figures for Vanilla Ice Cream.","k":126,"pr":20,"c":11,"f":0.3},
+  {"n":"Optimum Nutrition High Protein Shake","s":"","u":"bottle","p":"bottles","per":1,"st":1,"mx":2,"sz":"330 ml","i":"Figures for Chocolate.","k":185,"pr":25,"c":18,"f":1},
+  {"n":"Huel Ready-to-drink","s":"","u":"bottle","p":"bottles","per":1,"st":1,"mx":2,"sz":"500 ml","i":"Figures for Chocolate.","k":400,"pr":20,"c":32.4,"f":19},
+  {"n":"For Goodness Shakes 35g Protein Shake","s":"","u":"bottle","p":"bottles","per":1,"st":1,"mx":2,"sz":"330 ml","i":"Figures for Chocolate.","k":217.8,"pr":35.3,"c":16.5,"f":1},
+  {"n":"For Goodness Shakes 50g Protein Shake","s":"","u":"bottle","p":"bottles","per":1,"st":1,"mx":2,"sz":"471 ml","i":"Figures for Chocolate.","k":310.9,"pr":50.4,"c":23.6,"f":1.4},
+  {"n":"FUEL10K Breakfast Drink","s":"","u":"bottle","p":"bottles","per":1,"st":1,"mx":3,"sz":"330 ml","i":"Figures for Chocolate.","k":175,"pr":15.2,"c":19.1,"f":3.3},
+  {"n":"Tesco British Semi Skimmed Milk","s":"Tesco","u":"pint","p":"pints","per":1,"st":0.5,"mx":2,"sz":"568 ml","i":"","k":284,"pr":20.4,"c":27.3,"f":10.2},
+  {"n":"ASDA British Semi Skimmed Milk","s":"Asda","u":"pint","p":"pints","per":1,"st":0.5,"mx":2,"sz":"568 ml","i":"","k":284,"pr":20.4,"c":27.3,"f":10.2},
+  {"n":"Sainsbury's British Semi Skimmed Milk","s":"Sainsbury's","u":"pint","p":"pints","per":1,"st":0.5,"mx":2,"sz":"568 ml","i":"","k":284,"pr":20.4,"c":27.3,"f":10.2},
+  {"n":"Graham's Protein 22 Pouch","s":"","u":"pouch","p":"pouches","per":1,"st":1,"mx":2,"sz":"200 g","i":"Figures for Chocolate Caramel.","k":164,"pr":22,"c":16.2,"f":1},
+  {"n":"Ehrmann High Protein Pudding","s":"","u":"pot","p":"pots","per":1,"st":1,"mx":2,"sz":"200 g","i":"Figures for Chocolate.","k":152,"pr":20,"c":11,"f":3},
+  {"n":"siggi's Skyr","s":"","u":"pot","p":"pots","per":1,"st":1,"mx":2,"sz":"140 g","i":"Figures for Blueberry 2% fat. Sold as a twin pack.","k":119,"pr":11.6,"c":11.8,"f":2.8},
+  {"n":"Tesco Fat Free Quark","s":"Tesco","u":"tub","p":"tubs","per":1,"st":0.5,"mx":1,"sz":"250 g","i":"","k":162.5,"pr":29,"c":9.5,"f":0.8},
+  {"n":"ASDA Fat Free Quark","s":"Asda","u":"tub","p":"tubs","per":1,"st":0.5,"mx":1,"sz":"250 g","i":"","k":162.5,"pr":30,"c":10,"f":1.3},
+  {"n":"Warrior Crunch Protein Bar","s":"","u":"bar","p":"bars","per":1,"st":1,"mx":2,"sz":"64 g","i":"Figures for White Chocolate Crisp.","k":241,"pr":20,"c":25,"f":11},
+  {"n":"Optimum Nutrition Crunch Protein Bar","s":"","u":"bar","p":"bars","per":1,"st":1,"mx":2,"sz":"65 g","i":"Figures for Chocolate Brownie.","k":213,"pr":20,"c":16,"f":6.7},
+  {"n":"Misfits Protein Bar","s":"","u":"bar","p":"bars","per":1,"st":1,"mx":2,"sz":"50 g","i":"Figures for Cookie Butter.","k":175,"pr":15,"c":18,"f":6.5},
+  {"n":"Snickers Protein Bar","s":"","u":"bar","p":"bars","per":1,"st":1,"mx":2,"sz":"47 g","i":"","k":192,"pr":10.8,"c":19.6,"f":7.8},
+  {"n":"TREK Power Protein Bar","s":"","u":"bar","p":"bars","per":1,"st":1,"mx":2,"sz":"55 g","i":"Figures for Millionaire Shortbread.","k":225,"pr":15.4,"c":15,"f":9.9},
+  {"n":"Tesco roast chicken drumsticks","s":"Tesco","u":"portion","p":"portions","per":1,"st":1,"mx":3,"sz":"a third of the 430 g pack","i":"Ready to eat, hot or cold.","k":163,"pr":26.7,"c":0.1,"f":6.2},
+  {"n":"Graham's Fat Free Cottage Cheese","s":"Sainsbury's","u":"pot","p":"pots","per":1,"st":0.5,"mx":1,"sz":"300 g","i":"","k":186,"pr":36,"c":10.2,"f":1.5},
+  {"n":"Graham's Naturally Fat Free Quark","s":"Sainsbury's","u":"tub","p":"tubs","per":1,"st":0.5,"mx":1,"sz":"250 g","i":"","k":162.5,"pr":30.5,"c":9.3,"f":1.3},
+  {"n":"John West Light Lunch","s":"","u":"pot","p":"pots","per":1,"st":1,"mx":2,"sz":"220 g","i":"Figures for Mediterranean. Other flavours are close.","k":216,"pr":17,"c":24,"f":5.1},
+  {"n":"Eatlean Protein Cheese Bar","s":"","u":"bar","p":"bars","per":1,"st":1,"mx":2,"sz":"60 g","i":"","k":142,"pr":20,"c":1.6,"f":6},
+  {"n":"Tesco Tikka Roast Chicken Breast Slices","s":"Tesco","u":"pack","p":"packs","per":1,"st":0.5,"mx":1,"sz":"160 g","i":"Ready to eat.","k":196.8,"pr":38.1,"c":2.6,"f":3.7},
+  {"n":"ASDA Tikka Chicken Breast Skewers","s":"Asda","u":"pack","p":"packs","per":1,"st":0.5,"mx":1,"sz":"10 skewers, 120 g","i":"Ready to eat, hot or cold.","k":160.8,"pr":30,"c":4.2,"f":2.4},
+  {"n":"Sainsbury's Tikka Chicken Mini Fillets","s":"Sainsbury's","u":"pack","p":"packs","per":1,"st":0.5,"mx":1,"sz":"170 g","i":"Ready to eat.","k":219.3,"pr":44.9,"c":5.8,"f":1.9},
+  {"n":"Sainsbury's roast chicken drumsticks","s":"Sainsbury's","u":"portion","p":"portions","per":1,"st":1,"mx":3,"sz":"a third of the 430 g pack","i":"Figures for the meat without the bone.","k":145,"pr":23.1,"c":1.4,"f":5.2},
+  {"n":"Tesco Smoked Salmon","s":"Tesco","u":"pack","p":"packs","per":1,"st":1,"mx":2,"sz":"100 g","i":"","k":185,"pr":22.3,"c":1.5,"f":9.9},
+  {"n":"ASDA Flavoursome Oak Smoked Salmon","s":"Asda","u":"pack","p":"packs","per":1,"st":1,"mx":2,"sz":"100 g","i":"","k":191,"pr":24,"c":0.5,"f":10},
+  {"n":"Sainsbury's Scottish Mild Smoked Salmon","s":"Sainsbury's","u":"pack","p":"packs","per":1,"st":1,"mx":2,"sz":"100 g","i":"","k":185,"pr":23.6,"c":0.7,"f":9.7},
+  {"n":"Tesco Smoked Mackerel","s":"Tesco","u":"fillet","p":"fillets","per":1,"st":1,"mx":3,"sz":"about 80 g","i":"Figures for one typical fillet.","k":241,"pr":18.2,"c":0.5,"f":18.5},
+  {"n":"ASDA Peppered Smoked Mackerel Fillets","s":"Asda","u":"pack","p":"packs","per":1,"st":0.5,"mx":1,"sz":"215 g","i":"Figures for Kiln Roasted Black Pepper.","k":561.2,"pr":40.9,"c":4.9,"f":40.9},
+  {"n":"Sainsbury's Smoked Mackerel Fillets","s":"Sainsbury's","u":"pack","p":"packs","per":1,"st":0.5,"mx":1,"sz":"140 g","i":"","k":418.6,"pr":28.8,"c":14.4,"f":27.2},
+  {"n":"Tesco British Roast Beef Slices","s":"Tesco","u":"pack","p":"packs","per":1,"st":1,"mx":2,"sz":"90 g","i":"","k":109.8,"pr":22.2,"c":0.2,"f":2.3},
+  {"n":"ASDA Exceptional Roast Topside of Beef","s":"Asda","u":"pack","p":"packs","per":1,"st":1,"mx":2,"sz":"90 g","i":"","k":126.9,"pr":27.9,"c":0.9,"f":1.3},
+  {"n":"Sainsbury's Roast Beef Slices","s":"Sainsbury's","u":"pack","p":"packs","per":1,"st":1,"mx":2,"sz":"3 slices, 85 g","i":"","k":106.3,"pr":20.4,"c":0.4,"f":2.6},
+  {"n":"Tesco Chicken and Bacon Caesar Salad","s":"Tesco","u":"pack","p":"packs","per":1,"st":1,"mx":2,"sz":"265 g","i":"In the Tesco meal deal.","k":371,"pr":24.5,"c":39.5,"f":12.4},
+  {"n":"Tesco Honey and Mustard Chicken Pasta","s":"Tesco","u":"pot","p":"pots","per":1,"st":1,"mx":2,"sz":"300 g","i":"In the Tesco meal deal.","k":504,"pr":23.7,"c":65.4,"f":15.3},
+  {"n":"Exceptional Chicken Caesar Shake-A-Salad","s":"Asda","u":"pack","p":"packs","per":1,"st":1,"mx":2,"sz":"170 g","i":"","k":338.3,"pr":22.1,"c":9.9,"f":22.1},
+  {"n":"ASDA Chicken and Bacon Caesar Pasta","s":"Asda","u":"pot","p":"pots","per":1,"st":1,"mx":2,"sz":"290 g","i":"","k":524.9,"pr":23.5,"c":43.5,"f":28.4},
+  {"n":"Medium egg","s":"","u":"egg","p":"eggs","per":1,"st":1,"mx":6,"sz":"52 g","i":"","k":68,"pr":6.6,"c":0.1,"f":4.7},
+  {"n":"Wholemeal bread","s":"","u":"slice","p":"slices","per":1,"st":1,"mx":4,"sz":"","i":"","k":86,"pr":4.1,"c":14.5,"f":0.6},
+  {"n":"Bacon medallion","s":"","u":"medallion","p":"medallions","per":1,"st":1,"mx":6,"sz":"30 g","i":"Reduced fat and salt medallions.","k":36,"pr":5.9,"c":0.2,"f":1.2},
+  {"n":"Cooked ham","s":"","u":"slice","p":"slices","per":1,"st":1,"mx":6,"sz":"20 g","i":"","k":22,"pr":4.2,"c":0.3,"f":0.4},
+  {"n":"Mature Cheddar","s":"","u":"g","p":"g","per":100,"st":25,"mx":100,"sz":"","i":"","k":416,"pr":25.4,"c":0.1,"f":34.9},
+  {"n":"Smoked salmon","s":"","u":"pack","p":"packs","per":1,"st":0.5,"mx":2,"sz":"100 g","i":"","k":197,"pr":26,"c":1.7,"f":9.5},
+  {"n":"Fage Total 0% yoghurt","s":"","u":"g","p":"g","per":100,"st":50,"mx":450,"sz":"","i":"Pots are 150 g, 450 g or 950 g.","k":54,"pr":10.3,"c":3,"f":0},
+  {"n":"Frozen summer fruits","s":"","u":"g","p":"g","per":100,"st":50,"mx":200,"sz":"","i":"","k":46,"pr":1,"c":7.7,"f":0.6},
+  {"n":"Porridge oats","s":"","u":"g","p":"g","per":100,"st":25,"mx":150,"sz":"","i":"Weighed dry.","k":370,"pr":11.7,"c":59.6,"f":7.5},
+  {"n":"Semi skimmed milk","s":"","u":"ml","p":"ml","per":100,"st":50,"mx":500,"sz":"","i":"","k":50,"pr":3.6,"c":4.8,"f":1.8},
+  {"n":"MyProtein Impact Whey","s":"","u":"scoop","p":"scoops","per":1,"st":1,"mx":2,"sz":"30 g","i":"Other whey powders will be close.","k":114,"pr":22,"c":2.7,"f":1.8},
+  {"n":"Fat free cottage cheese","s":"","u":"g","p":"g","per":100,"st":50,"mx":300,"sz":"","i":"A pot is 300 g.","k":63,"pr":10.1,"c":5,"f":0.2},
+  {"n":"Lightly salted rice cake","s":"","u":"rice cake","p":"rice cakes","per":1,"st":1,"mx":6,"sz":"7.2 g","i":"","k":27,"pr":0.7,"c":5.5,"f":0.2},
+  {"n":"John West tuna in spring water","s":"","u":"tin","p":"tins","per":1,"st":0.5,"mx":2,"sz":"125 g","i":"Figures for the drained tin, 102 g.","k":108.1,"pr":25.5,"c":0.1,"f":0.7},
+  {"n":"Light mayonnaise","s":"","u":"tablespoon","p":"tablespoons","per":1,"st":1,"mx":3,"sz":"","i":"","k":40,"pr":0.1,"c":1.5,"f":3.8},
+  {"n":"Microwave basmati rice","s":"","u":"g","p":"g","per":100,"st":25,"mx":500,"sz":"","i":"Weighed cooked. One pouch is 250 g.","k":134,"pr":3.3,"c":27.4,"f":1},
+  {"n":"Baking potato","s":"","u":"potato","p":"potatoes","per":1,"st":1,"mx":2,"sz":"","i":"Figures for one typical potato, cooked.","k":188,"pr":4.4,"c":39.6,"f":0.4},
+  {"n":"Plain tortilla wrap","s":"","u":"wrap","p":"wraps","per":1,"st":1,"mx":3,"sz":"61 g","i":"","k":179,"pr":4.8,"c":31.3,"f":3.3},
+  {"n":"Cooked chicken breast slices","s":"","u":"g","p":"g","per":100,"st":25,"mx":300,"sz":"","i":"A pack is 180 g.","k":132,"pr":26.7,"c":0.1,"f":2.7},
+  {"n":"Mixed leaf salad","s":"","u":"g","p":"g","per":100,"st":25,"mx":150,"sz":"","i":"A bag is 120 g.","k":16,"pr":1.3,"c":1.9,"f":0.1},
+  {"n":"Plain bagel","s":"","u":"bagel","p":"bagels","per":1,"st":1,"mx":2,"sz":"85 g","i":"","k":226,"pr":8.2,"c":41.9,"f":2.1},
+  {"n":"Baked beans","s":"","u":"tin","p":"tins","per":1,"st":0.5,"mx":1,"sz":"420 g","i":"","k":357,"pr":18.5,"c":58.4,"f":1.7},
+  {"n":"Roast turkey breast","s":"","u":"slice","p":"slices","per":1,"st":1,"mx":4,"sz":"30 g","i":"","k":32,"pr":7.1,"c":0.2,"f":0.3},
+  {"n":"Mackerel in tomato sauce","s":"","u":"tin","p":"tins","per":1,"st":0.5,"mx":1,"sz":"125 g","i":"Eaten with its sauce.","k":263.8,"pr":20.8,"c":2.5,"f":19},
+  {"n":"English muffin","s":"","u":"muffin","p":"muffins","per":1,"st":1,"mx":2,"sz":"72 g","i":"","k":173,"pr":6,"c":33.9,"f":0.9},
+  {"n":"Two Chicks liquid egg white","s":"","u":"ml","p":"ml","per":100,"st":50,"mx":500,"sz":"","i":"A carton is 500 ml.","k":48,"pr":10.9,"c":0,"f":0},
+  {"n":"Reduced fat soft cheese","s":"","u":"g","p":"g","per":100,"st":25,"mx":100,"sz":"","i":"","k":157,"pr":9.7,"c":4.9,"f":11},
+  {"n":"Thin cut beef steak","s":"","u":"steak","p":"steaks","per":1,"st":1,"mx":2,"sz":"99 g","i":"Figures for the raw steak.","k":148,"pr":21,"c":0,"f":7.1},
+  {"n":"Fat free quark","s":"","u":"g","p":"g","per":100,"st":50,"mx":250,"sz":"","i":"A tub is 250 g.","k":65,"pr":11.6,"c":3.8,"f":0.3},
+  {"n":"Honey and almond granola","s":"","u":"g","p":"g","per":100,"st":25,"mx":100,"sz":"","i":"","k":427,"pr":11.4,"c":64.3,"f":12.3},
+  {"n":"Banana","s":"","u":"banana","p":"bananas","per":1,"st":1,"mx":2,"sz":"150 g","i":"","k":135,"pr":1.8,"c":30.5,"f":0.2},
+  {"n":"Cooked king prawns","s":"","u":"pack","p":"packs","per":1,"st":0.5,"mx":2,"sz":"150 g","i":"","k":120,"pr":27.6,"c":0.6,"f":0.8},
+  {"n":"Vegetable stir fry","s":"","u":"pack","p":"packs","per":1,"st":0.5,"mx":1,"sz":"320 g","i":"Figures for the pack as cooked.","k":174.9,"pr":2.9,"c":15.4,"f":9.7},
+  {"n":"Steamed salmon fillet","s":"","u":"fillet","p":"fillets","per":1,"st":1,"mx":2,"sz":"90 g","i":"Already cooked.","k":192,"pr":20.8,"c":0.1,"f":12.1},
+  {"n":"High protein jerk chicken and rice","s":"Tesco","u":"pack","p":"packs","per":1,"st":1,"mx":1,"sz":"400 g","i":"Figures for the whole pack, heated.","k":450,"pr":32.8,"c":54.3,"f":7.9},
+  {"n":"Protein fiery jerk chicken","s":"Asda","u":"pack","p":"packs","per":1,"st":1,"mx":1,"sz":"380 g","i":"Figures for the whole pack, heated.","k":342,"pr":30,"c":45,"f":2.5},
+  {"n":"High protein bolognese","s":"Sainsbury's","u":"pack","p":"packs","per":1,"st":1,"mx":1,"sz":"400 g","i":"Figures for the whole pack, heated.","k":379,"pr":31.1,"c":36.7,"f":10.6},
+  {"n":"Firm tofu","s":"","u":"g","p":"g","per":100,"st":50,"mx":300,"sz":"","i":"Weighed drained.","k":106,"pr":11.3,"c":1.7,"f":5.8},
+  {"n":"Chicken sausage","s":"","u":"sausage","p":"sausages","per":1,"st":1,"mx":6,"sz":"","i":"Figures for one grilled sausage.","k":88.7,"pr":10.1,"c":3.3,"f":3.6}
+ ],
+ ideas: [
+  {"w":"out","n":"Avonmore Protein Milk","h":"","parts":[[0,1]]},
+  {"w":"out","n":"UFIT Protein Shake","h":"","parts":[[1,1]]},
+  {"w":"out","n":"UFIT 30g Protein Shake","h":"","parts":[[2,1]]},
+  {"w":"out","n":"Two Mars Hi Protein bars","h":"","parts":[[3,2]]},
+  {"w":"out","n":"Grenade Protein Shake","h":"","parts":[[4,1]]},
+  {"w":"out","n":"Arla Protein Shake","h":"","parts":[[5,1]]},
+  {"w":"out","n":"GetPRO Protein Drink","h":"","parts":[[6,1]]},
+  {"w":"out","n":"Arla Protein Yogurt","h":"","parts":[[7,1]]},
+  {"w":"out","n":"Two Lindahls Kvarg pots","h":"","parts":[[8,2]]},
+  {"w":"out","n":"Two GetPRO Protein Puddings","h":"","parts":[[9,2]]},
+  {"w":"out","n":"Two FAGE Total 0% pots","h":"","parts":[[10,2]]},
+  {"w":"out","n":"Arla Skyr","h":"","parts":[[11,1]]},
+  {"w":"out","n":"Tesco High Protein Yogurt","h":"","parts":[[12,1]]},
+  {"w":"out","n":"ASDA Fat Free Protein Yogurt","h":"","parts":[[13,1]]},
+  {"w":"out","n":"Two Sainsbury's High Protein Yoghurts","h":"","parts":[[14,2]]},
+  {"w":"out","n":"Tesco Fat Free Cottage Cheese","h":"","parts":[[15,1]]},
+  {"w":"out","n":"ASDA Fat Free Cottage Cheese","h":"","parts":[[16,1]]},
+  {"w":"out","n":"Grenade Protein Bar","h":"","parts":[[17,1]]},
+  {"w":"out","n":"Barebells Protein Bar","h":"","parts":[[18,1]]},
+  {"w":"out","n":"PhD Smart Bar","h":"","parts":[[19,1]]},
+  {"w":"out","n":"Half a pot of Arla Skyr and a FULFIL bar","h":"","parts":[[11,0.5],[20,1]]},
+  {"w":"out","n":"Jack Link's Beef Jerky","h":"","parts":[[21,1]]},
+  {"w":"out","n":"Two bags of Fridge Raiders","h":"","parts":[[22,2]]},
+  {"w":"out","n":"John West Tuna Fridge Pot","h":"","parts":[[23,1]]},
+  {"w":"out","n":"Cruga Original Beef Biltong","h":"","parts":[[24,1]]},
+  {"w":"out","n":"Sainsbury's Chargrilled Chicken Chunks","h":"","parts":[[25,1]]},
+  {"w":"out","n":"Tesco chicken chunks and a Tesco protein yogurt","h":"","parts":[[26,1],[12,1]]},
+  {"w":"out","n":"ASDA chicken chunks and an ASDA protein yogurt","h":"","parts":[[27,1],[13,1]]},
+  {"w":"out","n":"Sainsbury's chicken chunks and a protein yoghurt","h":"","parts":[[25,1],[14,1]]},
+  {"w":"out","n":"A pack of Tesco cooked king prawns","h":"","parts":[[28,1]]},
+  {"w":"out","n":"A pack of ASDA cooked king prawns","h":"","parts":[[29,1]]},
+  {"w":"out","n":"A pack of Sainsbury's large king prawns","h":"","parts":[[30,1]]},
+  {"w":"out","n":"A pack of Tesco roast turkey slices","h":"","parts":[[31,1]]},
+  {"w":"out","n":"A pack of ASDA roast turkey slices","h":"","parts":[[32,1]]},
+  {"w":"out","n":"A pack of Sainsbury's roast turkey slices","h":"","parts":[[33,1]]},
+  {"w":"out","n":"Two Tesco egg pots","h":"","parts":[[34,2]]},
+  {"w":"out","n":"Two Sainsbury's egg pots","h":"","parts":[[35,2]]},
+  {"w":"out","n":"Avonmore Protein Milk and a Grenade bar","h":"","parts":[[0,1],[17,1]]},
+  {"w":"out","n":"Jack Link's jerky and a Grenade shake","h":"","parts":[[21,1],[4,1]]},
+  {"w":"out","n":"ASDA meal deal: Chicken Triple sandwich","h":"","parts":[[36,1]]},
+  {"w":"out","n":"Sainsbury's meal deal: High Protein Chicken Salad sandwich","h":"","parts":[[37,1]]},
+  {"w":"out","n":"Tesco meal deal: Chicken Triple sandwich","h":"","parts":[[38,1]]},
+  {"w":"out","n":"Two packs of ASDA hard boiled eggs","h":"","parts":[[39,2]]},
+  {"w":"out","n":"Barebells Protein Milkshake","h":"","parts":[[40,1]]},
+  {"w":"out","n":"Applied Nutrition High Protein Shake","h":"","parts":[[41,1]]},
+  {"w":"out","n":"Optimum Nutrition High Protein Shake","h":"","parts":[[42,1]]},
+  {"w":"out","n":"Huel Ready-to-drink","h":"","parts":[[43,1]]},
+  {"w":"out","n":"For Goodness Shakes 35g Protein Shake","h":"","parts":[[44,1]]},
+  {"w":"out","n":"For Goodness Shakes 50g Protein Shake","h":"","parts":[[45,1]]},
+  {"w":"out","n":"Two FUEL10K Breakfast Drinks","h":"","parts":[[46,2]]},
+  {"w":"out","n":"A pint of Tesco semi skimmed milk","h":"","parts":[[47,1]]},
+  {"w":"out","n":"A pint of ASDA semi skimmed milk","h":"","parts":[[48,1]]},
+  {"w":"out","n":"A pint of Sainsbury's semi skimmed milk","h":"","parts":[[49,1]]},
+  {"w":"out","n":"Graham's Protein 22 pouch","h":"","parts":[[50,1]]},
+  {"w":"out","n":"Ehrmann High Protein Pudding","h":"","parts":[[51,1]]},
+  {"w":"out","n":"Two siggi's skyr pots","h":"","parts":[[52,2]]},
+  {"w":"out","n":"A tub of Tesco fat free quark","h":"","parts":[[53,1]]},
+  {"w":"out","n":"A tub of ASDA fat free quark","h":"","parts":[[54,1]]},
+  {"w":"out","n":"Warrior Crunch Protein Bar","h":"","parts":[[55,1]]},
+  {"w":"out","n":"Optimum Nutrition Crunch Protein Bar","h":"","parts":[[56,1]]},
+  {"w":"out","n":"Misfits bar and a pint of Tesco milk","h":"","parts":[[57,1],[47,1]]},
+  {"w":"out","n":"Snickers Protein bar and a pint of ASDA milk","h":"","parts":[[58,1],[48,1]]},
+  {"w":"out","n":"TREK Power bar and a pint of Sainsbury's milk","h":"","parts":[[59,1],[49,1]]},
+  {"w":"out","n":"A third of a pack of Tesco roast chicken drumsticks","h":"","parts":[[60,1]]},
+  {"w":"out","n":"John West tuna pot and an Arla Protein yogurt","h":"","parts":[[23,1],[7,1]]},
+  {"w":"out","n":"A pot of Graham's fat free cottage cheese","h":"","parts":[[61,1]]},
+  {"w":"out","n":"A tub of Graham's fat free quark","h":"","parts":[[62,1]]},
+  {"w":"out","n":"Two John West Light Lunch pots","h":"","parts":[[63,2]]},
+  {"w":"out","n":"Eatlean Protein Cheese Bar","h":"","parts":[[64,1]]},
+  {"w":"out","n":"A pack of Tesco tikka chicken slices","h":"","parts":[[65,1]]},
+  {"w":"out","n":"A pack of ASDA tikka chicken skewers","h":"","parts":[[66,1]]},
+  {"w":"out","n":"A pack of Sainsbury's tikka chicken mini fillets","h":"","parts":[[67,1]]},
+  {"w":"out","n":"A third of a pack of Sainsbury's roast chicken drumsticks","h":"","parts":[[68,1]]},
+  {"w":"out","n":"A pack of Tesco smoked salmon","h":"","parts":[[69,1]]},
+  {"w":"out","n":"A pack of ASDA smoked salmon","h":"","parts":[[70,1]]},
+  {"w":"out","n":"A pack of Sainsbury's smoked salmon","h":"","parts":[[71,1]]},
+  {"w":"out","n":"Two Tesco smoked mackerel fillets","h":"","parts":[[72,2]]},
+  {"w":"out","n":"Half a pack of ASDA peppered smoked mackerel","h":"","parts":[[73,0.5]]},
+  {"w":"out","n":"A pack of Sainsbury's smoked mackerel fillets","h":"","parts":[[74,1]]},
+  {"w":"out","n":"A pack of Tesco roast beef slices","h":"","parts":[[75,1]]},
+  {"w":"out","n":"A pack of ASDA roast topside of beef","h":"","parts":[[76,1]]},
+  {"w":"out","n":"A pack of Sainsbury's roast beef slices","h":"","parts":[[77,1]]},
+  {"w":"out","n":"Tesco chicken and bacon Caesar salad","h":"","parts":[[78,1]]},
+  {"w":"out","n":"Tesco honey and mustard chicken pasta","h":"","parts":[[79,1]]},
+  {"w":"out","n":"Tesco smoked salmon and a Tesco egg pot","h":"","parts":[[69,1],[34,1]]},
+  {"w":"out","n":"ASDA smoked salmon and ASDA hard boiled eggs","h":"","parts":[[70,1],[39,1]]},
+  {"w":"out","n":"Sainsbury's smoked salmon and an egg pot","h":"","parts":[[71,1],[35,1]]},
+  {"w":"out","n":"Tesco tikka chicken slices and a siggi's skyr","h":"","parts":[[65,1],[52,1]]},
+  {"w":"out","n":"ASDA tikka chicken skewers and a siggi's skyr","h":"","parts":[[66,1],[52,1]]},
+  {"w":"out","n":"Sainsbury's tikka chicken fillets and a siggi's skyr","h":"","parts":[[67,1],[52,1]]},
+  {"w":"out","n":"ASDA Exceptional Chicken Caesar Shake-A-Salad","h":"","parts":[[80,1]]},
+  {"w":"out","n":"ASDA chicken and bacon Caesar pasta salad","h":"","parts":[[81,1]]},
+  {"w":"out","n":"Tesco meal deal: Chicken Triple, egg pot and UFIT shake","h":"","parts":[[38,1],[34,1],[2,1]]},
+  {"w":"out","n":"Sainsbury's meal deal: sandwich, egg pot and UFIT shake","h":"","parts":[[37,1],[35,1],[2,1]]},
+  {"w":"out","n":"ASDA meal deal: Chicken Triple and Arla Protein yogurt","h":"","parts":[[36,1],[7,1]]},
+  {"w":"home","n":"Boiled eggs on toast with bacon medallions","h":"Boil the eggs for 8 minutes while the medallions grill until cooked through. Toast the bread and serve together.","parts":[[82,2],[83,2],[84,2]]},
+  {"w":"home","n":"Scrambled eggs on toast","h":"Whisk the eggs and microwave for 2 minutes, stirring every 30 seconds. Spoon onto the toast.","parts":[[82,3],[83,2]]},
+  {"w":"home","n":"Ham and cheese omelette","h":"Cook the whisked eggs in a non stick pan for 3 minutes. Add the torn ham and grated cheese, fold and serve.","parts":[[82,3],[85,2],[86,25]]},
+  {"w":"home","n":"Smoked salmon with scrambled eggs","h":"Whisk the eggs and microwave for 2 minutes, stirring every 30 seconds. Top with the smoked salmon.","parts":[[82,3],[87,0.5]]},
+  {"w":"home","n":"Greek yoghurt with berries","h":"Spoon the yoghurt into a bowl and top with the berries. Microwave the frozen berries for 1 minute first if you like them soft.","parts":[[88,200],[89,100]]},
+  {"w":"home","n":"Protein oats","h":"Microwave the oats in the milk for 3 minutes, stirring halfway. Let it cool for a minute, then stir in the whey.","parts":[[90,50],[91,250],[92,1]]},
+  {"w":"home","n":"Cottage cheese on toast","h":"Toast the bread and spread the cottage cheese on top. Finish with black pepper.","parts":[[93,150],[83,2]]},
+  {"w":"home","n":"Cottage cheese on rice cakes","h":"Spread the cottage cheese over the rice cakes and eat straight away so they stay crisp.","parts":[[93,200],[94,4]]},
+  {"w":"home","n":"Tuna mayo on toast","h":"Drain the tuna and mix it with the mayonnaise. Pile it onto the toast.","parts":[[95,1],[96,1],[83,2]]},
+  {"w":"home","n":"Tuna with microwave rice","h":"Microwave the rice as the pouch says, then stir in the drained tuna.","parts":[[95,1],[97,125]]},
+  {"w":"home","n":"Tuna jacket potato","h":"Prick the potato and microwave for 7 minutes, turning halfway. Split it and fill with the drained tuna mixed with the mayonnaise.","parts":[[98,1],[95,1],[96,1]]},
+  {"w":"home","n":"Cooked chicken wrap with salad","h":"Lay the chicken and salad along the wrap, roll it up tightly and cut it in half.","parts":[[99,1],[100,100],[101,25]]},
+  {"w":"home","n":"Chicken with microwave rice","h":"Microwave the rice as the pouch says and serve with the chicken slices, warm or cold.","parts":[[100,125],[97,125]]},
+  {"w":"home","n":"Whey shake","h":"Shake the scoop with 250 ml of cold water until smooth.","parts":[[92,1]]},
+  {"w":"home","n":"Bacon medallion bagel","h":"Grill the medallions until cooked through while the bagel toasts, then fill and serve.","parts":[[102,1],[84,3]]},
+  {"w":"home","n":"Beans on toast with eggs","h":"Poach the eggs for 4 minutes while the beans heat in the microwave until piping hot. Serve on the toast.","parts":[[103,0.5],[83,2],[82,2]]},
+  {"w":"home","n":"Turkey and cheese wrap","h":"Lay the turkey and grated cheese on the wrap and roll it up. Eat cold or warm it in a dry pan for 2 minutes.","parts":[[99,1],[104,3],[86,25]]},
+  {"w":"home","n":"Mackerel on toast","h":"Tip the mackerel and its sauce onto the toast and break it up with a fork.","parts":[[105,1],[83,2]]},
+  {"w":"home","n":"Egg and bacon medallion muffin","h":"Grill the medallions until cooked through, poach the egg for 4 minutes and toast the muffin. Stack them together.","parts":[[106,1],[82,1],[84,2]]},
+  {"w":"home","n":"Egg white omelette","h":"Pour the egg white into a hot non stick pan and cook for 3 to 4 minutes until set. Fold and serve.","parts":[[107,250]]},
+  {"w":"home","n":"Smoked salmon and cream cheese bagel","h":"Toast the bagel, spread it with the soft cheese and top with the smoked salmon.","parts":[[102,1],[87,0.5],[108,25]]},
+  {"w":"home","n":"Tuna melt","h":"Mix the drained tuna with the mayonnaise and spread it on the toast. Top with the grated cheese and grill for 3 minutes.","parts":[[95,1],[96,1],[83,2],[86,25]]},
+  {"w":"home","n":"Cheese and ham toastie","h":"Fill the bread with the ham and grated cheese. Cook in a dry pan for 3 minutes a side, pressing it down.","parts":[[83,2],[85,3],[86,25]]},
+  {"w":"home","n":"Minute steak sandwich","h":"Cook the steak in a very hot dry pan for 1 to 2 minutes a side. Rest it for a minute, slice and fill the bread with it and the salad.","parts":[[109,1],[83,2],[101,25]]},
+  {"w":"home","n":"Chicken quesadilla","h":"Scatter the chicken and grated cheese over one wrap and top with the other. Cook in a dry pan for 2 minutes a side, then cut into wedges.","parts":[[99,2],[100,75],[86,25]]},
+  {"w":"home","n":"Overnight oats with yoghurt and whey","h":"Stir the oats, yoghurt, whey and milk together in a jar. Cover and leave in the fridge overnight.","parts":[[90,50],[88,100],[92,1],[91,100]]},
+  {"w":"home","n":"Quark with granola","h":"Spoon the quark into a bowl and scatter the granola on top just before eating so it stays crunchy.","parts":[[110,200],[111,25]]},
+  {"w":"home","n":"Yoghurt and whey pudding","h":"Stir the whey into the yoghurt until thick and smooth. Add a splash of water if it is too stiff.","parts":[[88,150],[92,1]]},
+  {"w":"home","n":"Whey smoothie with milk and banana","h":"Blend the whey, milk and banana for 30 seconds until smooth.","parts":[[92,1],[91,300],[112,1]]},
+  {"w":"home","n":"Chicken salad from a bag","h":"Tip the salad into a bowl and top with the chicken slices. Add a squeeze of lemon if you like.","parts":[[101,100],[100,125]]},
+  {"w":"home","n":"Prawn stir fry with microwave rice","h":"Stir fry the vegetables as the pack says, about 4 minutes, then add the prawns for 2 minutes. Serve on the microwaved rice.","parts":[[113,1],[114,0.5],[97,125]]},
+  {"w":"home","n":"Salmon fillet with microwave rice","h":"Microwave the rice as the pouch says. Flake the ready cooked salmon over it, warm or cold.","parts":[[115,1],[97,125]]},
+  {"w":"home","n":"Jacket potato with cottage cheese","h":"Prick the potato and microwave for 7 minutes, turning halfway. Split it open and fill with the cottage cheese.","parts":[[98,1],[93,200]]},
+  {"w":"home","n":"Jacket potato with beans and cheese","h":"Prick the potato and microwave for 7 minutes, turning halfway. Heat the beans, then fill the potato and top with the grated cheese.","parts":[[98,1],[103,0.5],[86,50]]},
+  {"w":"home","n":"High protein jerk chicken and rice","h":"Pierce the film and microwave on full power for 4 minutes. Leave to stand for 1 minute before eating.","parts":[[116,1]]},
+  {"w":"home","n":"Protein fiery jerk chicken","h":"Pierce the film and microwave for 5 minutes, stirring halfway. Leave to stand for 1 minute, stir and eat.","parts":[[117,1]]},
+  {"w":"home","n":"High protein bolognese","h":"Pierce the film and microwave for 4 minutes, stirring halfway. Leave to stand for 1 minute, stir and eat.","parts":[[118,1]]},
+  {"w":"home","n":"Tofu scramble on toast","h":"Crumble the drained tofu into a hot non stick pan with a pinch of turmeric and pepper. Cook for 5 minutes and serve on the toast.","parts":[[119,200],[83,2]]},
+  {"w":"home","n":"Chicken sausages with eggs","h":"Air fry the sausages for 12 to 14 minutes, turning once, and boil the eggs for 8 minutes while they cook.","parts":[[120,2],[82,2]]}
+ ]
+};
+// Protein ideas (trial, the owner's phone only until Adam releases it): pick Home or Out and an amount, and see real foods and
+// simple combinations that give at least that much protein, with the quantities to change and a way to add one to today's food.
+// PDATA above is written by lab-build/protein/build.js from official label figures. A ~ inside a word only splits it for the
+// public build's client name check: clean() removes it before anything is shown, logged or compared.
+// Everything below reads PDATA when it is called, never at load, so use() (tests) swaps the whole list.
+function clean(s) { return String(s == null ? '' : s).replace(/~/g, ''); }
+var AMTS = [20, 30, 40, 50];
+var ui = { open: -1, q: {} }; // the open row and any changed quantities (per idea index) live only while the screen is open
+
+function r3(v) { return Math.round(v * 1000) / 1000; } // 0.5 and 25 g steps without floating point dust (0.1 + 0.2)
+function food(p) { return PDATA.foods[p[0]]; }
+function step(f) { return +f.st > 0 ? +f.st : 1; }
+function good(idea) { // an idea with a part naming a food that is not in the list would break the screen: it is left out
+  return !!idea && Array.isArray(idea.parts) && idea.parts.length > 0 && idea.parts.every(function (p) { return p && !!PDATA.foods[p[0]]; });
+}
+function qs(i) { return ui.q[i] ? ui.q[i].slice() : PDATA.ideas[i].parts.map(function (p) { return +p[1]; }); }
+function none(q) { return q.every(function (v) { return !(v > 0); }); }
+
+// total: each number x qty / per, summed first and rounded once at the end, the same sum build.js checks is 20 g or more with
+function total(idea, qtys) {
+  var s = { calories: 0, protein: 0, carbs: 0, fats: 0 };
+  ((idea && idea.parts) || []).forEach(function (p, j) {
+    var f = p && PDATA.foods[p[0]], q = qtys && qtys[j] != null ? +qtys[j] : p && +p[1], per = f && +f.per || 1;
+    if (!f || !isFinite(q)) return;
+    s.calories += (+f.k || 0) * q / per; s.protein += (+f.pr || 0) * q / per; s.carbs += (+f.c || 0) * q / per; s.fats += (+f.f || 0) * q / per;
+  });
+  Object.keys(s).forEach(function (k) { s[k] = Math.round(s[k]); });
+  return s;
+}
+function band(p) { p = Math.round(+p); return p >= 20 ? Math.min(Math.floor(p / 10) * 10, 50) : null; } // 50 is 50 g and over (AJ, 8 Dec); NaN fails the test: null
+// ranked: membership and order come from the default quantities only, so a changed stepper never moves or hides a row.
+// Each entry keeps the idea's index for the screen; list() hands back the ideas themselves (PLAN.md 4.5)
+function list(where, amount) { return ranked(where, amount).map(function (x) { return x.idea; }); }
+function ranked(where, amount) {
+  var out = [];
+  PDATA.ideas.forEach(function (idea, i) {
+    if (!good(idea) || idea.w !== where) return;
+    var t = total(idea);
+    if (band(t.protein) === +amount) out.push({ i: i, idea: idea, total: t });
+  });
+  return out.sort(function (a, b) {
+    var x = clean(a.idea.n), y = clean(b.idea.n);
+    return a.total.protein - b.total.protein || a.total.calories - b.total.calories || (x < y ? -1 : x > y ? 1 : 0);
+  });
+}
+// remaining: the Log first (Adam, 30 Nov 2026: the Log is the one source), then the food log's own count, then the plan.
+// target is null when it comes from the food log: its left() gives only what is left.
+function remaining() {
+  var t = localIso(), f = null, n = 0, fd = L.x.food, l = null, p = 0;
+  try {
+    ((data && data.checkIn && data.checkIn.fields) || []).forEach(function (x) { if (x && x.id === 'protein') f = x; });
+    var r = f ? targetOf(f, t) : null; n = r ? num(r.n) : 0;
+  } catch (e) { n = 0; }
+  if (n > 0) { var d = ciDay(t); n = Math.round(n); return { left: n - Math.round(num(d && d.values && d.values.protein)), target: n, from: 'log' }; }
+  if (fd && typeof fd.left === 'function') { try { l = fd.left(t); } catch (e) { l = null; } }
+  if (l && typeof l.protein === 'number' && isFinite(l.protein)) return { left: Math.round(l.protein), target: null, from: 'food' };
+  try { p = num(planTargets().protein); } catch (e) { p = 0; }
+  if (p > 0) return { left: Math.round(p), target: Math.round(p), from: 'plan' };
+  return { left: null, target: null, from: 'none' };
+}
+function qtyText(f, q) {
+  var u = clean(f.u); q = r3(+q);
+  if (u === 'g' || u === 'ml') return fmtNum(q) + ' ' + u;
+  if (q === 0.5) return 'half ' + (/^[aeiou]/i.test(u) ? 'an ' : 'a ') + u;
+  return fmtNum(q) + ' ' + (q === 1 ? u : clean(f.p));
+}
+
+// ---------- drawing ----------
+function where() { return L.get('protein:where', 'out') === 'home' ? 'home' : 'out'; } // first visit: Out
+function amt() { var a = +L.get('protein:amt', 0); return AMTS.indexOf(a) > -1 ? a : 0; }
+function nw(s) { return '<i class="lab-protein-nw">' + esc(s) + '</i>'; } // keeps "1.5 packs" and "345 kcal" whole at 320 px
+function remLine() {
+  var r = remaining();
+  if (r.left == null) return '';
+  return '<p class="lab-protein-left">' + (r.left > 0 ? 'Remaining today: <b>' + esc(fmtNum(r.left)) + ' g protein</b>' :
+    'You have reached today\'s protein. The ideas are still here if you want one.') + '</p>';
+}
+function sub(idea, q, t) { // the quantities, the shop when a part has one, the kcal
+  var parts = idea.parts.map(function (p, j) { return qtyText(food(p), q[j]); });
+  idea.parts.forEach(function (p) { var s = clean(food(p).s); if (s && parts.indexOf(s) < 0) parts.push(s); });
+  return parts.concat([fmtNum(t.calories) + ' kcal']).map(nw).join(', ');
+}
+function itemHtml(i) {
+  var idea = PDATA.ideas[i], q = qs(i), t = total(idea, q), open = ui.open === i, one = idea.parts.length === 1, fd = L.x.food;
+  var h = '<button class="row lab-protein-row" data-lab="protein-open" data-arg="' + i + '" aria-expanded="' + open + '"><span class="l">' + esc(clean(idea.n)) +
+    '<span>' + sub(idea, q, t) + '</span></span><span class="v">' + esc(fmtNum(t.protein)) + '<small>g</small></span></button>';
+  if (!open) return h;
+  return h + '<div class="lab-protein-more" id="lab-protein-more">' + (idea.h ? '<p class="meta lab-protein-how">' + esc(clean(idea.h)) + '</p>' : '') +
+    idea.parts.map(function (p, j) {
+      var f = food(p), st = step(f), name = clean(f.n);
+      return '<div class="lab-protein-part"><p class="lab-protein-fname"><b>' + esc(name) + '</b>' + (f.sz ? ' <span>' + esc(clean(f.sz)) + '</span>' : '') + '</p>' +
+        (f.i ? '<p class="meta">' + esc(clean(f.i)) + '</p>' : '') +
+        '<div class="lab-protein-step"><button data-lab="protein-step" data-arg="' + i + ':' + j + ':-1" aria-label="Less ' + esc(name) + '"' + (r3(q[j] - st) < (one ? st : 0) ? ' disabled' : '') + '>&minus;</button>' +
+        '<span class="lab-protein-qty">' + esc(qtyText(f, q[j])) + '</span>' +
+        '<button data-lab="protein-step" data-arg="' + i + ':' + j + ':1" aria-label="More ' + esc(name) + '"' + (r3(q[j] + st) > +f.mx ? ' disabled' : '') + '>+</button></div></div>';
+    }).join('') +
+    '<p class="lab-protein-tot"><b>' + esc(fmtNum(t.protein)) + ' g protein</b>, ' + esc(fmtNum(t.calories)) + ' kcal, ' + esc(fmtNum(t.carbs)) + ' g carbs, ' + esc(fmtNum(t.fats)) + ' g fat</p>' +
+    (fd && typeof fd.addExtra === 'function' ? '<button class="btn strong" data-lab="protein-add" data-arg="' + i + '"' + (none(q) ? ' disabled' : '') + '>Add to today\'s food</button>' : '') + '</div>';
+}
+function results() {
+  var a = amt(), l;
+  if (!a) return '<p class="note">Pick an amount to see ideas.</p>';
+  l = ranked(where(), a);
+  if (!l.length) return '<p class="note">Nothing here for that amount yet. Try another.</p>';
+  return '<div class="sechead"><b>' + (a >= 50 ? a + ' g and over' : a + ' to ' + (a + 9) + ' g') + '</b><span id="lab-protein-n">' + l.length + (l.length === 1 ? ' idea' : ' ideas') + '</span></div>' +
+    '<div class="list" id="lab-protein-list">' + l.map(function (x) { return '<div class="lab-protein-item" id="lab-protein-i' + x.i + '">' + itemHtml(x.i) + '</div>'; }).join('') + '</div>';
+}
+function chip(kind, v, label, on) { return '<button class="' + (on ? 'sel' : '') + '" data-lab="protein-' + kind + '" data-arg="' + v + '" aria-pressed="' + on + '">' + label + '</button>'; }
+function paint() { // Remaining, the chips' state and the list; the chips stay the same buttons so a keyboard keeps its place
+  var r = $('lab-protein-res'), m = $('lab-protein-rem'), w = where(), a = amt(), bs, i, on;
+  if (!r) return;
+  if (m) m.innerHTML = remLine();
+  bs = document.querySelectorAll('#app .lab-protein-chips button');
+  for (i = 0; i < bs.length; i++) {
+    on = bs[i].getAttribute('data-lab') === 'protein-where' ? bs[i].getAttribute('data-arg') === w : +bs[i].getAttribute('data-arg') === a;
+    bs[i].className = on ? 'sel' : ''; bs[i].setAttribute('aria-pressed', on);
+  }
+  r.innerHTML = results();
+}
+function refocus(el, fn) { // a redraw replaces the tapped button: give focus back to its twin (or the other stepper button at a limit)
+  var had = document.activeElement === el, sel = '#app [data-lab="' + el.getAttribute('data-lab') + '"][data-arg="' + el.getAttribute('data-arg') + '"]', b;
+  fn();
+  if (!had || !(b = document.querySelector(sel))) return;
+  if (b.disabled) b = b.parentNode.querySelector('button:not([disabled])');
+  if (b) try { b.focus({ preventScroll: true }); } catch (e) {}
+}
+
+L.feature({ id: 'protein', name: 'Protein ideas', where: 'Plan, then Protein ideas', go: 'lab-protein' });
+L.slot('plan:rows', function () { return entry('lab-protein', 'meal', 'Protein ideas', 'Quick ways to get 20 to 50 g, at home or out'); }, 40);
+L.screen('protein', function () {
+  var n = PDATA.ideas.length, w = where(), a = amt();
+  ui = { open: -1, q: {} }; // quantities are not kept when the screen is left
+  $('app').innerHTML = '<section class="screen lab-protein-screen">' + topBar('Protein ideas', n + (n === 1 ? ' idea' : ' ideas'), 'plan') +
+    (n ? '<div id="lab-protein-rem">' + remLine() + '</div>' +
+      '<h2 class="sec">Where are you?</h2><div class="chips lab-protein-chips">' + chip('where', 'home', 'Home', w === 'home') + chip('where', 'out', 'Out', w === 'out') + '</div>' +
+      '<h2 class="sec">How much do you want to hit?</h2><div class="chips lab-protein-chips">' + AMTS.map(function (v) { return chip('amt', v, v + ' g', v === a); }).join('') + '</div>' +
+      '<div id="lab-protein-res">' + results() + '</div>' : '<p class="note">No ideas here yet.</p>') +
+    (PDATA.checked ? '<p class="lab-protein-foot">Figures come from each product\'s own label, last checked ' + esc(clean(PDATA.checked)) + '. Recipes change, so treat them as a guide.</p>' : '') +
+    '</section>';
+  document.body.scrollTop = 0;
+}, { parent: 'plan' });
+
+L.act('protein-where', function (el) { L.set('protein:where', el.dataset.arg === 'home' ? 'home' : 'out'); ui.open = -1; paint(); });
+L.act('protein-amt', function (el) { var a = +el.dataset.arg; if (AMTS.indexOf(a) < 0) return; L.set('protein:amt', a); ui.open = -1; paint(); });
+L.act('protein-open', function (el) {
+  var i = +el.dataset.arg; ui.open = ui.open === i ? -1 : i;
+  refocus(el, paint);
+  // the row and its detail together: one taller than the screen lands with its name at the top, a short one clear of the dock
+  var m = ui.open === i && $('lab-protein-i' + i); if (m && m.scrollIntoView) try { m.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' }); } catch (e) {}
+});
+L.act('protein-step', function (el) {
+  var a = String(el.dataset.arg).split(':'), i = +a[0], j = +a[1], idea = PDATA.ideas[i], q, f, st, v;
+  if (!good(idea) || !idea.parts[j]) return;
+  q = qs(i); f = food(idea.parts[j]); st = step(f); v = r3(q[j] + (+a[2] < 0 ? -st : st));
+  if (v < (idea.parts.length === 1 ? st : 0) || v > +f.mx) return; // the button is disabled there already
+  q[j] = v; ui.q[i] = q;
+  refocus(el, function () { var w = $('lab-protein-i' + i); if (w) w.innerHTML = itemHtml(i); }); // only this row: the list stays put
+});
+L.act('protein-add', function (el) {
+  var i = +el.dataset.arg, idea = PDATA.ideas[i], fd = L.x.food, t = localIso(), q, tot, name, key, done, keys;
+  if (!good(idea) || !fd || typeof fd.addExtra !== 'function') return;
+  q = qs(i); if (none(q)) return;
+  tot = total(idea, q); name = clean(idea.n); key = idea.w + '|' + name; // the key survives a rebuilt list; an index would not
+  done = L.get('protein:added', null); keys = done && done.date === t && Array.isArray(done.keys) ? done.keys : [];
+  function go() {
+    var ok;
+    try { ok = fd.addExtra(t, { name: name, calories: tot.calories, protein: tot.protein, carbs: tot.carbs, fats: tot.fats }); } catch (e) { ok = false; }
+    if (ok === false) { toast('That did not add. Your food log is as it was.'); return; } // the food log refused it (a number over its limit) or broke
+    L.set('protein:added', { date: t, keys: keys.indexOf(key) < 0 ? keys.concat([key]) : keys }); // so a second tap today asks first
+    ui.open = -1; paint(); buzz(20);
+    toast('Added to today\'s food');
+  }
+  if (keys.indexOf(key) > -1) confirmSheet({ title: 'Add it again?', text: 'You added ' + name + ' from here earlier today.', ok: 'Add again', cancel: 'Not now', onOk: go });
+  else go();
+});
+
+L.x.protein = {
+  use: function (d) { PDATA = d; ui = { open: -1, q: {} }; }, // tests only: steps load their own fixture
+  data: function () { return PDATA; },
+  clean: clean, total: total, band: band, list: list, remaining: remaining, qtyText: qtyText
+};
 });
 LAB.mod('week', function (L) {
 // Trial "week": plan which day (and time) each session of the week happens, with a backup day. Deciding when in advance
