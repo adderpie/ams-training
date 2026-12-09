@@ -2565,7 +2565,11 @@ var BODY = [['Calves', /calf|calves|tibia/i], ['Hamstrings and glutes', /ham|leg
   ['Quads', /squat|leg press|leg ext|hack|lunge|pendulum|quad|step.?up|sissy/i], ['Back', /\brow|pull.?down|pulldown|pull.?up|pullover|\blat\b|chin|deadlift/i],
   ['Shoulders', /shoulder|lateral|raise|delt|overhead|reverse fl|rear|face pull|upright/i], ['Triceps', /tricep|pushdown|skull|kickback/i],
   ['Biceps', /curl|bicep/i], ['Chest', /press|fly|flye|dip|push.?up|pec|crossover/i]];
-function bodyPart(name) { for (var i = 0; i < BODY.length; i++) if (BODY[i][1].test(name)) return BODY[i][0]; return null; }
+function bodyPart(name) { var t = tagAreas(); if (t) return t(name); for (var i = 0; i < BODY.length; i++) if (BODY[i][1].test(name)) return BODY[i][0]; return null; }
+// Trial (owner only, lab()): the body area comes from Adam's exercise tags (the swap groups), never a guess from the name;
+// an exercise with no tags draws no line. The order puts the big areas first, so a repeated colour only falls on a small one.
+var AREAS = ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Quads', 'Hamstrings', 'Glutes', 'Calves', 'Traps', 'Adductors', 'Shins', 'Abs'];
+function tagAreas() { return lab() && LAB.x.swap && LAB.x.swap.area || null; }
 function measureSeries() {
   var m = data.measurements; if (!m || !m.fields) return [];
   var weeks = m.weeks || [m.lastWeek, m.thisWeek].filter(Boolean); // older payloads carry two weeks only
@@ -2574,20 +2578,30 @@ function measureSeries() {
     return { key: f.id, label: f.label, unit: 'cm', color: 'var(--chart-' + (i % 8 + 1) + ')', pts: pts }; // a field with no entries still gets a chip, waiting
   });
 }
+// The first week of the current run of training: after the last break of two weeks or more with nothing logged anywhere
+// in the plan. A sheet row keeps its old weeks when the coach puts a new exercise in it (a new block or a new gym), so
+// older weeks would draw another exercise's numbers under this name (Adam's weeks 1 to 7 were his old gym).
+function strengthFrom() {
+  var on = {}; (data.days || []).forEach(function (d) { (d.exercises || []).forEach(function (x) { Object.keys(x.history || {}).forEach(function (w) { if (hasNums(x.history[w])) on[+w] = 1; }); }); });
+  var ws = Object.keys(on).map(Number).sort(function (a, b) { return a - b; }), from = ws[0] || 1;
+  for (var i = 1; i < ws.length; i++) if (ws[i] - ws[i - 1] > 2) from = ws[i];
+  return { from: from, cut: ws.length > 0 && from > ws[0] };
+}
 function strengthSeries() {
-  var best = {};
+  var best = {}, sf = tagAreas() ? strengthFrom() : { from: 0 };
   (data.days || []).forEach(function (day) { (day.exercises || []).forEach(function (x) {
     var part = bodyPart(x.name); if (!part) return;
     var pts = []; Object.keys(x.history).map(Number).sort(function (a, b) { return a - b; }).forEach(function (w) {
-      var e = x.history[w], top = 0; if (!hasNums(e)) return;
+      var e = x.history[w], top = 0; if (w < sf.from || !hasNums(e)) return;
       e.kg.forEach(function (k, i) { var kg = loadOf(k).u === 'kg' ? loadOf(k).n : NaN, r = parseFloat(e.reps[i]); if (kg > top && (r > 0 || !/\d/.test(String(e.reps[i])))) top = kg; });
       if (top > 0) pts.push({ x: w, v: top });
     });
     if (!best[part] || pts.length > best[part].pts.length) best[part] = { key: x.id || x.name, label: x.name, part: part, unit: 'kg', pts: pts }; // the exercise with the most logged weeks stands for the body part
   }); });
-  return BODY.map(function (b) { return best[b[0]]; }).filter(Boolean).map(function (s, i) { s.color = 'var(--chart-' + (i % 8 + 1) + ')'; return s; });
+  var order = tagAreas() ? AREAS.concat(Object.keys(best).filter(function (k) { return AREAS.indexOf(k) < 0; })) : BODY.map(function (b) { return b[0]; });
+  return order.map(function (k) { return best[k]; }).filter(Boolean).map(function (s, i) { s.color = 'var(--chart-' + (i % 8 + 1) + ')'; return s; });
 }
-function chartModes(rs) { var m = []; if (weightField()) m.push(['weight', 'Weight']); if (data.measurements && data.measurements.fields && data.measurements.fields.length) m.push(['measure', 'Measurements']); if (STRENGTH_CHART && strengthSeries().length) m.push(['strength', 'Strength']); return m; } // a mode shows as soon as the sheet has the tab, data or not
+function chartModes(rs) { var m = []; if (weightField()) m.push(['weight', 'Weight']); if (data.measurements && data.measurements.fields && data.measurements.fields.length) m.push(['measure', 'Measurements']); if ((STRENGTH_CHART || tagAreas()) && strengthSeries().length) m.push(['strength', 'Strength']); return m; } // a mode shows as soon as the sheet has the tab, data or not
 function linesSvg(series, on) {
   var W = 343, H = 150, bottom = 128, pct = on.length > 1, xs = [];
   series.forEach(function (s) { s.pts.forEach(function (p) { xs.push(p.x); }); });
@@ -2629,10 +2643,10 @@ function chartBlock(rs) {
   else html += '<p class="note">' + (withData.length ? 'Tap a name below to draw its line, or All for every line.' : PCHART.mode === 'measure' ? 'No measurements logged yet. Log this week\'s from the Check in tab and the lines start here.' : 'No sets logged yet. Lines appear as your sessions are logged.') + '</p>';
   html += '<div class="legend"><button class="lchip all" data-pall="1" aria-pressed="' + allOn + '"' + (withData.length ? '' : ' disabled') + '>' + (allOn ? 'None' : 'All') + '</button>' + series.map(function (s) {
     var last = s.pts[s.pts.length - 1];
-    return '<button class="lchip" data-pline="' + esc(s.key) + '" aria-pressed="' + !!(last && onSet[s.key]) + '" style="--c:' + s.color + '"' + (last ? '' : ' disabled') + '><i aria-hidden="true"></i>' + esc(s.part ? s.part : s.label) + (s.part ? ' <small>' + esc(s.label) + '</small>' : '') + (last ? ' <b>' + fmt(last.v) + '</b>' + (s.part ? '' : ' ' + s.unit) : ' <small>none yet</small>') + '</button>';
+    return '<button class="lchip" data-pline="' + esc(s.key) + '" aria-pressed="' + !!(last && onSet[s.key]) + '" style="--c:' + s.color + '"' + (last ? '' : ' disabled') + '><i aria-hidden="true"></i>' + esc(s.part ? s.part : s.label) + (s.part ? ' <small>' + esc(s.label) + '</small>' : '') + (last ? ' <b>' + fmt(last.v) + '</b>' + (s.part ? '' : ' ' + s.unit) : ' <small>' + (s.part ? 'no kg sets yet' : 'none yet') + '</small>') + '</button>'; // a pin stack or bodyweight is logged, but has no kg to draw
   }).join('') + '</div>';
   if (on.length === 1) { var s = on[0], d = Math.round((s.pts[s.pts.length - 1].v - s.pts[0].v) * 10) / 10; html += '<p class="cap">' + esc(s.label) + ', ' + fmt(s.pts[s.pts.length - 1].v) + ' ' + s.unit + ' in week ' + s.pts[s.pts.length - 1].x + (s.pts.length > 1 ? ', ' + (d === 0 ? 'the same as' : (d > 0 ? 'up ' : 'down ') + Math.abs(d) + ' ' + s.unit + ' since') + ' week ' + s.pts[0].x : '') + '.</p>'; }
-  else if (on.length > 1) html += '<p class="cap">Change since each line\'s first week, on one scale. Tap a name to hide its line.' + (PCHART.mode === 'strength' ? ' Strength is the heaviest set each week of one exercise per body part, named on its chip.' : '') + '</p>';
+  else if (on.length > 1) html += '<p class="cap">Change since each line\'s first week, on one scale. Tap a name to hide its line.' + (PCHART.mode === 'strength' ? ' Strength is the heaviest set each week of one exercise per body part, named on its chip.' + (tagAreas() && strengthFrom().cut ? ' From week ' + strengthFrom().from + ', after your last break of two weeks or more.' : '') : '') + '</p>';
   return html;
 }
 function pchartSet(fn) { // mode or line change: redraw the chart block only, with the quick draw, never the whole screen
@@ -5802,7 +5816,10 @@ function search(text, x) {
   else if (nt.length >= 2 && nt !== me) out.unshift({ name: typed.charAt(0).toUpperCase() + typed.slice(1), src: 'own' });
   return out;
 }
-L.x.swap = { search: search, list: list, guess: guess };
+// The body area an exercise's swap group belongs to ("Back: rows" is Back), or null when the name has no tags: Progress
+// draws its strength lines by this (owner trial), so no exercise is filed under a guessed area.
+function area(name) { var t = tags(name); return t ? TAGS.g[t.g].split(':')[0].replace(/\s*\(.*\)$/, '') : null; }
+L.x.swap = { search: search, list: list, guess: guess, area: area };
 L.feature({ id: 'swap', name: 'Swap for today', where: 'Workout, open an exercise, then Machine taken? Swap for today' });
 
 function current() { // the exercise on screen, or null when no session is open (read defensively: data may have changed)
