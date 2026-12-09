@@ -407,6 +407,10 @@ button.row:active { background: var(--surface-2); transform: none; }
 .chart .area.c { fill: var(--c); animation-name: fadein-soft; }
 @keyframes fadein-soft { to { opacity: .18; } }
 .chart .zero { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 4; }
+.pchart .skey { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); margin: var(--s-2) 0 0; font-size: var(--fs-14); color: var(--ink-muted); } /* the key to the strength marks: a star, an open ring */
+.pchart .skey span { display: inline-flex; align-items: center; gap: 6px; }
+.pchart .skey svg { width: 14px; height: 14px; flex: none; fill: var(--ink); }
+.pchart .skey .kring { fill: none; stroke: var(--ink); stroke-width: 2; }
 .pchart .cap { margin: var(--s-2) 0 0; font-size: var(--fs-14); color: var(--ink-muted); } /* the global 0ms delay would restart every 0.01ms animation from its first frame: a one-frame blink per tap */
 
 /* ---------- week strip ---------- */
@@ -2695,16 +2699,16 @@ function chartBlock(rs) {
   var fmt = function (v) { return String(Math.round(v * 10) / 10); };
   var str = PCHART.mode === 'strength', stars = on.some(function (s) { return s.pts.some(function (p) { return p.star; }); });
   var swaps = on.some(function (s) { return s.pts.some(function (p) { return p.sw; }); });
-  var STAR = (stars ? ' A star marks a week the weight went up.' : '') + (swaps ? ' An open ring marks a week you swapped the exercise, so it does not count.' : '');
-  if (on.length) html += linesSvg(series, on, str);
+  var KEY = str && on.length && (stars || swaps) ? '<p class="skey">' + (stars ? '<span><svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="' + starPts(8, 8, 7) + '"/></svg>Weight went up</span>' : '') + (swaps ? '<span><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="kring" cx="8" cy="8" r="5"/></svg>Swapped, not counted</span>' : '') + '</p>' : ''; // the key to the marks on the line (Adam, 9 Dec 2026)
+  if (on.length) html += linesSvg(series, on, str) + KEY;
   else html += '<p class="note">' + (withData.length ? 'Tap a name below to draw its line, or All for every line.' : PCHART.mode === 'measure' ? 'No measurements logged yet. Log this week\'s from the Check in tab and the lines start here.' : 'No sets logged yet. Lines appear as your sessions are logged.') + '</p>';
   html += '<div class="legend' + (str ? ' str' : '') + '"><button class="lchip all" data-pall="1" aria-pressed="' + allOn + '"' + (withData.length ? '' : ' disabled') + '>' + (allOn ? 'None' : 'All') + '</button>' + series.map(function (s) {
     var last = s.shown || s.pts[s.pts.length - 1]; // strength: the latest week that was not a swap
     return '<button class="lchip" data-pline="' + esc(s.key) + '" aria-pressed="' + !!(last && onSet[s.key]) + '" style="--c:' + s.color + '"' + (last ? '' : ' disabled') + '><i aria-hidden="true"></i>' + esc(s.part ? s.part : s.label) + (s.part ? ' <small>' + esc(s.label) + '</small>' : '') + (last ? ' <b>' + (s.part ? esc(last.t) + ' × ' + last.r : fmt(last.v)) + '</b>' + (s.part ? '' : ' ' + s.unit) : ' <small>' + (s.part ? 'no sets with reps yet' : 'none yet') + '</small>') + '</button>'; // strength: the real top set, never the score
   }).join('') + '</div>';
-  if (on.length === 1 && str) { var s = on[0], a = s.pts.filter(function (p) { return !p.sw; })[0] || s.pts[0], z = s.shown, pc = Math.round((z.v / a.v - 1) * 1000) / 10; html += '<p class="cap">' + esc(s.label) + ', top set ' + esc(z.t) + ' × ' + z.r + ' in week ' + z.x + (z !== a ? ', ' + (pc === 0 ? 'the same as' : (pc > 0 ? 'up ' : 'down ') + Math.abs(pc) + '% since') + ' week ' + a.x : '') + '. More reps or more weight lifts the line.' + STAR + '</p>'; }
+  if (on.length === 1 && str) { var s = on[0], a = s.pts.filter(function (p) { return !p.sw; })[0] || s.pts[0], z = s.shown, pc = Math.round((z.v / a.v - 1) * 1000) / 10; html += '<p class="cap">' + esc(s.label) + ', top set ' + esc(z.t) + ' × ' + z.r + ' in week ' + z.x + (z !== a ? ', ' + (pc === 0 ? 'the same as' : (pc > 0 ? 'up ' : 'down ') + Math.abs(pc) + '% since') + ' week ' + a.x : '') + '. More reps or more weight lifts the line.</p>'; }
   else if (on.length === 1) { var s = on[0], d = Math.round((s.pts[s.pts.length - 1].v - s.pts[0].v) * 10) / 10; html += '<p class="cap">' + esc(s.label) + ', ' + fmt(s.pts[s.pts.length - 1].v) + ' ' + s.unit + ' in week ' + s.pts[s.pts.length - 1].x + (s.pts.length > 1 ? ', ' + (d === 0 ? 'the same as' : (d > 0 ? 'up ' : 'down ') + Math.abs(d) + ' ' + s.unit + ' since') + ' week ' + s.pts[0].x : '') + '.</p>'; }
-  else if (on.length > 1) html += '<p class="cap">Change since each line\'s first week, on one scale. Tap a name to hide its line.' + (str ? ' Strength follows the top set each week of one exercise per body area, named on its chip: more reps or more weight lifts the line.' + STAR + (strengthFrom().cut ? ' From week ' + strengthFrom().from + ', after your last break of two weeks or more.' : '') : '') + '</p>';
+  else if (on.length > 1) html += '<p class="cap">Change since each line\'s first week, on one scale. Tap a name to hide its line.' + (str ? ' Strength follows the top set each week of one exercise per body area, named on its chip: more reps or more weight lifts the line.' + (strengthFrom().cut ? ' From week ' + strengthFrom().from + ', after your last break of two weeks or more.' : '') : '') + '</p>';
   return html;
 }
 function pchartSet(fn) { // mode or line change: redraw the chart block only, with the quick draw, never the whole screen
