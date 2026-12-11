@@ -334,7 +334,7 @@ button.row:active { background: var(--surface-2); transform: none; }
 .lines .well { font-weight: var(--w-bold); }
 .lines .focus b { color: var(--accent); font-weight: var(--w-bold); }
 .lines .streak { font-size: var(--fs-14); color: var(--ink-muted); letter-spacing: 0; margin-top: var(--s-3); }
-.lines .habjump { margin-top: var(--s-3); } /* habits left today, a tap scrolls down to them: on a short phone they sit below the fold (Adam, 9 Dec 2026) */
+.lines .habjump { margin-top: var(--s-3); padding-bottom: var(--s-2); } /* habits left today, a tap scrolls down to them: on a short phone they sit below the fold (Adam, 9 Dec 2026). The padding keeps its green ring inside the hero, which clips its overflow (the bottom edge was cut, 11 Dec) */
 .habjump button { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--tap); padding: 0 var(--s-4); border: 0; border-radius: var(--r-pill); background: var(--surface); box-shadow: 0 0 0 1px var(--accent); color: var(--ink); font: inherit; font-size: var(--fs-16); font-weight: var(--w-bold); cursor: pointer; }
 .habjump button b { color: var(--accent); }
 .habjump .i { width: 18px; height: 18px; transform: rotate(90deg); stroke: var(--accent); }
@@ -1817,11 +1817,12 @@ function habitsCard(t) {
     return '<button class="hab" data-habit="' + i + '" data-today="1" role="switch" aria-checked="' + !!ticks[i] + '"><i class="tick' + (ticks[i] ? '' : ' off') + '">' + icon('check') + '</i><span>' + esc(n) + '</span></button>';
   }).join('') + '</div><p class="meta" style="margin-top:var(--s-2)">Tick as you go.</p>';
 }
-// Trial, owner only (Adam, 9 Dec 2026): a client forgot her habits because they sit below the fold on her phone.
+// Every client since 11 Dec 2026 (owner trial from 9 Dec): a client forgot her habits because they sit below the fold on her phone.
 // While any habit is unticked today, the hero says so; a tap scrolls to Log today with the habits under it.
 function habLeft() { var hb = data.checkIn && data.checkIn.habits, tk = hb && hb.names.length && hb.days[localIso()]; return tk && fieldsOfKind('habits').length ? { done: tk.filter(Boolean).length, of: tk.length } : null; }
+function habLeftLabel(n) { return n + (n === 1 ? ' habit' : ' habits') + ' left today, scroll down to them'; }
 function habJumpText(h) { return 'Habits: <b>' + h.done + ' of ' + h.of + '</b> ticked' + icon('chev').replace('<svg', '<svg aria-hidden="true"'); }
-function habJump() { var h = lab() && habLeft(); return h && h.done < h.of ? '<p class="habjump" style="--i:3"><button id="habJump" data-jump="logJump" aria-label="' + (h.of - h.done) + ' habits left today, scroll down to them">' + habJumpText(h) + '</button></p>' : ''; }
+function habJump() { var h = released() && habLeft(); return h && h.done < h.of ? '<p class="habjump" style="--i:3"><button id="habJump" data-jump="logJump" aria-label="' + habLeftLabel(h.of - h.done) + '">' + habJumpText(h) + '</button></p>' : ''; }
 var tickedNow = {};
 function tasksCard() {
   var t = data.tasks; if (!t || !(data.features || {}).tasks) return '';
@@ -2005,7 +2006,7 @@ function switchSave(key, dateOverride) {
     if (hb) { var tkEl = hb.querySelector('.tick'); tkEl.classList.toggle('off', !tk[+hm[1]]); tkEl.classList.remove('pop'); void tkEl.offsetWidth; if (tk[+hm[1]]) { tkEl.classList.add('pop'); buzz(10); } hb.setAttribute('aria-checked', !!tk[+hm[1]]); if (refocus) hb.focus({ preventScroll: true }); }
     var done = tk.filter(Boolean).length, pill = $('habPill'); if (pill) { pill.textContent = done + ' of ' + tk.length; pill.className = done ? 'on' : ''; }
     var cell = $('habCell'); if (cell) { cell.className = 'n' + (done ? '' : ' empty'); cell.innerHTML = done + '<small>of ' + tk.length + ' ticked</small>'; }
-    var hj = $('habJump'); if (hj) { if (done < tk.length) { hj.innerHTML = habJumpText({ done: done, of: tk.length }); hj.setAttribute('aria-label', (tk.length - done) + ' habits left today, scroll down to them'); } else hj.parentNode.remove(); } // all ticked: the reminder goes
+    var hj = $('habJump'); if (hj) { if (done < tk.length) { hj.innerHTML = habJumpText({ done: done, of: tk.length }); hj.setAttribute('aria-label', habLeftLabel(tk.length - done)); } else hj.parentNode.remove(); } // all ticked: the reminder goes
   } else {
     var sw = document.querySelector('[data-sw="' + key + '"]'); if (sw) { var isOn = day.values[key] === 'TRUE'; sw.classList.toggle('on', isOn); sw.setAttribute('aria-checked', isOn); }
   }
@@ -4027,7 +4028,7 @@ L.x.eatout = { fit: fit, chains: function () { return CHAIN.slice(); }, count: I
 });
 LAB.mod('protein', function (L) {
 // GENERATED, edit lab-build/protein, never this file (node lab-build/protein/build.js writes it).
-if (!lab()) return; // trial: the owner's phone only until Adam releases it
+// Released to every client on Adam's word, 11 Dec 2026 (was lab() only since 8 Dec).
 var PDATA = {
  checked: "December 2026",
  foods: [
@@ -5825,7 +5826,7 @@ function norm(s) { // lower case words only, with the two gym short forms spelle
 }
 function plain(n) { return String(n).replace(/\s\(\d+\)$/, ''); } // a repeated exercise in one day carries " (2)": not part of the name
 
-// Trial (Adam only, lab()): the swap groups from his exercise tags. TAGS.h maps a short hash of norm(name) to
+// Released to every client 11 Dec 2026 (Adam's trial from 7 Dec): the swap groups from his exercise tags. TAGS.h maps a short hash of norm(name) to
 // [group, movement, region...] (indexes into g, m, r), so the page carries no list of the names in anyone's sheet.
 // swap-tags:start (generated by exercise-db/swap-tags.js from the exercise tags draft: do not edit by hand)
 var TAGS = { g: ["Back: pulldowns and pull ups","Shoulders: rear delts","Shoulders: side delts","Calves","Triceps: pushdowns and extensions","Glutes: thrusts, kickbacks and split squats","Biceps: curls","Shoulders: presses (front delts)","Shins","Hamstrings: hinges (RDLs)","Chest: flat presses","Chest: flyes","Back: rows","Chest: incline presses","Abs: leg and knee raises","Triceps: dips and close grip presses","Abs: crunches and sit ups","Quads: squats and leg presses","Quads: lunges and split squats","Back: pullovers and straight arm pulls","Back: deadlifts (lower back)","Abs: planks, rollouts and twists","Quads: leg extensions and sissy squats","Adductors (inner thigh)","Glutes: abduction (side glutes)","Hamstrings: leg curls","Chest: dips and decline presses","Traps: shrugs"],
@@ -5871,11 +5872,11 @@ function search(text, x) {
   function add(n, src) { var k = norm(n); if (!k || seen[k]) return; seen[k] = 1; out.push({ name: n, src: src }); }
   var plan = planNames();
   if (!words.length) {
-    var t = x && lab() ? tags(x.name) : null;
-    if (t) { // trial: the swap group, not a guess ('group')
+    var t = x && released() ? tags(x.name) : null;
+    if (t) { // the swap group, not a guess ('group')
       sameGroup(plan, t).forEach(function (n) { add(n, 'plan'); });
       sameGroup(list().map(function (o) { return o.name; }), t).forEach(function (n) { add(n, 'group'); });
-      return out;
+      if (out.length) return out; // a group with no stand in yet (Shins): the guessed area below, as before
     }
     var g = x ? guess(x.name) : '';
     plan.forEach(function (n) { if (!g || guess(n) === g) add(n, 'plan'); });
