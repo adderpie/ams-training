@@ -874,6 +874,31 @@ button.row:active { background: var(--surface-2); transform: none; }
 .lab-protein-tot { margin: 0; padding-top: var(--s-3); border-top: 1px solid var(--line); font-size: var(--fs-14); color: var(--ink-muted); }
 .lab-protein-tot b { color: var(--accent); }
 .lab-protein-foot { margin: var(--s-5) 0 0; font-size: var(--fs-12); color: var(--ink-muted); line-height: var(--lh-body); }
+/* trial: scan */
+.lab-scan-fab { position: fixed; z-index: 6; right: max(var(--gutter), calc(50% - 260px + var(--gutter))); bottom: calc(84px + env(safe-area-inset-bottom) + var(--s-3)); width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-strong); color: var(--on-accent-strong); box-shadow: var(--glow-soft), var(--elev-2); }
+.lab-scan-fab:active { box-shadow: var(--glow); }
+.lab-scan-fab .i { width: 26px; height: 26px; }
+.lab-scan-btn { margin-top: var(--s-3); }
+.lab-scan-btn .i { width: 20px; height: 20px; }
+.lab-scan-hint { margin: var(--s-3) 0 var(--s-2); font-size: var(--fs-14); color: var(--ink-muted); }
+.lab-scan-recent button { display: flex; gap: var(--s-1); align-items: center; }
+.lab-scan-sheet .box { max-height: 92vh; overflow-y: auto; }
+.lab-scan-cam { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: var(--r-card); overflow: hidden; background: var(--surface-2); }
+.lab-scan-cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lab-scan-aim { position: absolute; left: 12%; right: 12%; top: 30%; bottom: 30%; border: 2px solid var(--accent); border-radius: var(--r-card); box-shadow: var(--glow-soft); }
+.lab-scan-sheet .lab-scan-f .box { margin: 0; padding: 0; width: 100%; max-width: none; max-height: none; overflow: visible; display: block; border-radius: 0; background: none; box-shadow: none; animation: none; } /* the sheet's own .confirm .box rule also matches a field's box */
+.lab-scan-sheet .lab-scan-f input { background: var(--surface-2); }
+.lab-scan-name input { font-size: var(--fs-16); font-weight: var(--w-regular); padding-right: var(--s-4); }
+.lab-scan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+.lab-scan-top { display: flex; gap: var(--s-3); align-items: center; }
+.lab-scan-img { width: 56px; height: 56px; object-fit: contain; border-radius: var(--r-card); background: var(--offwhite); flex: none; }
+.lab-scan-tx { display: grid; gap: 2px; min-width: 0; }
+.lab-scan-tx span { color: var(--ink-muted); font-size: var(--fs-14); }
+.lab-scan-picks button.sel { background: var(--accent); color: var(--on-accent); }
+.lab-scan-sheet p.lab-scan-sum { font-weight: var(--w-bold); color: var(--ink); }
+.lab-scan-chk { font-size: var(--fs-14); }
+.lab-scan-sheet p.lab-scan-msg { color: var(--warn); font-weight: var(--w-bold); }
+@media (max-width: 340px) { .lab-scan-grid { gap: var(--s-2); } }
 /* trial: week */
 .lab-week-row { display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: var(--tap); margin-top: var(--s-3); padding: var(--s-3) var(--s-4); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--elev-1); color: var(--ink); text-align: left; }
 .lab-week-row:active { background: var(--surface-2); }
@@ -3623,6 +3648,7 @@ function extrasBlock(date) {
   if (fv.length) h += '<p class="lab-food-hint">Favourites, one tap adds them</p><div class="chips lab-food-favs">' + fv.map(function (f, i) {
     return '<button data-lab="food-chip" data-arg="' + i + '">' + icon('plus') + esc(f.name) + (n(f.calories) != null ? ', ' + fmt(n(f.calories)) + ' kcal' : '') + '</button>';
   }).join('') + '</div>';
+  h += L.html('food:extras', { date: date }); // the barcode scan trial (scan.js) puts its button and recent scans here
   if (!ui.adding) return h + '<button class="btn quiet lab-food-addbtn" data-lab="food-adding" data-arg="1">' + icon('plus') + 'Add something else</button>';
   var d = ui.draft, box = function (k, label, unit) {
     return '<label class="field"><span>' + label + '</span><div class="box"><input data-lab-in="food-draft" data-k="' + k + '" inputmode="numeric" autocomplete="off" value="' + esc(d[k] || '') + '" aria-label="' + esc(label + ' in ' + unit) + '"><span class="unit">' + unit + '</span></div></label>';
@@ -4481,6 +4507,274 @@ L.x.protein = {
   data: function () { return PDATA; },
   clean: clean, total: total, band: band, list: list, remaining: remaining, qtyText: qtyText, logName: logName
 };
+});
+LAB.mod('scan', function (L) {
+// Barcode scan, a trial for the owner only (lab(), Adam 17 Dec 2026, design/16-barcode-scanning.md). A bubble on Today and a
+// Scan button in Food log open a sheet: the camera reads the barcode (the phone's own BarcodeDetector), the food comes from
+// this phone's own list, else Open Food Facts, else the client types it off the packet. Pick a portion, Add: it goes in
+// through the food log's addExtra, so it saves to the Log like any other extra. Kept on the phone:
+//   'scan:foods'  { '<13 digit code>': { name, brand, img, k, p, c, f, sg, su, src: 'off'|'own', at } }  (per 100 g; sg = one serving in g or ml)
+//   'scan:recent' [{ code, g, n }]  the last 8 added, newest first (g = grams, n = servings or null)
+// Stage 2 (the shared AMS Foods sheet) is not built yet: nothing here leaves the phone except the Open Food Facts lookup.
+var OFF = 'https://uk.openfoodfacts.org/api/v2/product/', FIELDS = '?fields=code,product_name,brands,serving_size,serving_quantity,serving_quantity_unit,nutriments,image_front_small_url';
+var IMG = /^https:\/\/images\.openfoodfacts\.org\/[^"'<>\s]+$/, FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
+var st = null, cam = { stream: null, timer: 0, busy: false, gen: 0 };
+var BAR = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14M6 5v14M9 5v14M13 5v14M15 5v14M18 5v14M21 5v14" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>';
+
+// ---------- pure parts (tested in scan.steps.json) ----------
+function num(v) { // a number from OFF (sometimes a string) or a typed box, else null; never negative
+  if (v == null || String(v).trim() === '') return null;
+  var x = parseFloat(String(v).replace(',', '.')); return isFinite(x) && x >= 0 ? x : null;
+}
+function clean(s, max) { return String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 80); }
+function code13(s) { // the one key a code is kept under: digits only, a 12 digit UPC-A becomes its 13 digit EAN form
+  var d = String(s == null ? '' : s).replace(/\D/g, ''); return d.length === 12 ? '0' + d : d;
+}
+function okCode(s) { // 8, 12, 13 or 14 digits with the right check digit: a misread barcode must never log someone else's food
+  var d = String(s == null ? '' : s).replace(/\D/g, ''), sum = 0, i;
+  if (!/^(\d{8}|\d{12,14})$/.test(d)) return false;
+  for (i = d.length - 2; i >= 0; i--) sum += +d[i] * ((d.length - 2 - i) % 2 === 0 ? 3 : 1);
+  return (10 - sum % 10) % 10 === +d[d.length - 1];
+}
+function parseOff(j) { // an Open Food Facts answer as this module's food, or null when the product is not there
+  var p = j && j.status === 1 && j.product, n, k, kj, m, sq, su;
+  if (!p || typeof p !== 'object') return null;
+  n = p.nutriments && typeof p.nutriments === 'object' ? p.nutriments : {};
+  k = num(n['energy-kcal_100g']); kj = num(n['energy-kj_100g']); if (kj == null) kj = num(n.energy_100g); // energy_100g is kJ in OFF
+  if (k == null && kj != null) k = kj / 4.184;
+  m = /(\d+(?:[.,]\d+)?)\s*(g|ml)\b/i.exec(String(p.serving_size || ''));
+  sq = num(p.serving_quantity); su = String(p.serving_quantity_unit || (m && m[2]) || 'g').toLowerCase() === 'ml' ? 'ml' : 'g';
+  if (!(sq > 0) && m) sq = num(m[1]);
+  return {
+    name: clean(p.product_name, 80), brand: clean(String(p.brands || '').split(',')[0], 80),
+    img: IMG.test(String(p.image_front_small_url || '')) ? p.image_front_small_url : '',
+    k: k, p: num(n.proteins_100g), c: num(n.carbohydrates_100g), f: num(n.fat_100g),
+    sg: sq > 0 && sq <= 2000 ? sq : null, su: su, src: 'off'
+  };
+}
+function whole(food) { return !!(food && food.name && food.k != null && food.p != null); } // enough to add: a name, calories and protein
+function sane(k, p, c, f) { // calories close to 4 x protein + 4 x carbs + 9 x fats; true when it cannot judge (fibre and alcohol add a little)
+  if ([k, p, c, f].some(function (v) { return v == null; })) return true;
+  var e = 4 * p + 4 * c + 9 * f; return Math.abs(k - e) <= Math.max(30, 0.25 * Math.max(k, e));
+}
+function per(food, g) { // the four numbers for g grams (or ml), rounded as the Log keeps them; a missing number stays missing
+  var o = {}; ['k', 'p', 'c', 'f'].forEach(function (x) { o[x] = food[x] == null ? null : Math.round(food[x] * g / 100); }); return o;
+}
+function r1(v) { return Math.round(v * 10) / 10; }
+function portionText(food, g, n) { return n ? (n === 1 ? '1 serving' : r1(n) + ' servings') + ' (' + r1(g) + ' ' + food.su + ')' : r1(g) + ' ' + (food.su || 'g'); }
+function logName(food, g, n) { // what the Log and the food list show, inside the food log's 60 characters
+  var tail = ', ' + portionText(food, g, n), base = food.name || 'Scanned food';
+  var room = Math.max(10, 60 - tail.length), b = base.slice(0, room);
+  if (base.length > room && b.lastIndexOf(' ') > 10) b = b.slice(0, b.lastIndexOf(' ')); // a whole word, never half of one
+  return b.trim() + tail;
+}
+function lineOf(o) {
+  return [o.k == null ? '' : fmtNum(o.k) + ' kcal', o.p == null ? '' : o.p + ' g protein', o.c == null ? '' : o.c + ' g carbs', o.f == null ? '' : o.f + ' g fats'].filter(Boolean).join(', ');
+}
+
+// ---------- the phone's own list ----------
+function foods() { var f = L.get('scan:foods', {}); return f && typeof f === 'object' && !Array.isArray(f) ? f : {}; }
+function remember(code, food) {
+  var all = foods(), keys;
+  food.at = Date.now(); all[code] = food;
+  keys = Object.keys(all);
+  if (keys.length > 300) keys.sort(function (a, b) { return (all[a].at || 0) - (all[b].at || 0); }).slice(0, keys.length - 300).forEach(function (x) { delete all[x]; }); // ponytail: 300 foods, oldest go first; the shared sheet replaces this in stage 2
+  L.set('scan:foods', all);
+}
+function recent() { var r = L.get('scan:recent', []); return Array.isArray(r) ? r.filter(function (x) { return x && foods()[x.code] && x.g > 0; }) : []; }
+function used(code, g, n) { L.set('scan:recent', [{ code: code, g: g, n: n || null }].concat(recent().filter(function (x) { return x.code !== code; })).slice(0, 8)); }
+function nutrition() { return !!(data && data.checkIn && data.checkIn.fields && fieldById('calories')); } // no calories box in the Check In: nothing to scan into
+function on() { return lab() && nutrition() && !!(L.x.food && typeof L.x.food.addExtra === 'function'); }
+
+// ---------- adding ----------
+function add(date, code, food, g, n) {
+  var o = per(food, g), ok;
+  try { ok = L.x.food.addExtra(date || localIso(), { name: logName(food, g, n), calories: o.k, protein: o.p, carbs: o.c == null ? '' : o.c, fats: o.f == null ? '' : o.f }); } catch (e) { ok = false; }
+  if (ok === false) { toast('That did not add. Your food log is as it was.'); return false; }
+  used(code, g, n); buzz(20); toast('Added to your food');
+  if (RENDER[view.screen]) RENDER[view.screen](); // the screen under the sheet shows it at once
+  return true;
+}
+
+// ---------- the sheet ----------
+function stopCam() {
+  cam.gen++; clearTimeout(cam.timer); cam.busy = false;
+  if (cam.stream) { try { cam.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} cam.stream = null; }
+}
+function closeSheet() { stopCam(); st = null; var el = document.querySelector('.lab-scan-sheet'); if (el) el.remove(); }
+function box() { var b = document.querySelector('.lab-scan-sheet .box'); return b; }
+function open(date) {
+  closeSheet();
+  var el = document.createElement('div');
+  el.className = 'confirm lab-scan-sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Scan a barcode');
+  el.innerHTML = '<div class="box"></div>';
+  el.addEventListener('click', function (e) { if (e.target === el) closeSheet(); });
+  el.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+  document.body.appendChild(el);
+  st = { date: date || '', mode: 'cam', msg: '', code: '', food: null, g: 0, n: null, typed: '', draft: {} };
+  paintSheet(); startCam();
+}
+function head(t) { return '<b>' + esc(t) + '</b>'; }
+function paintSheet() {
+  var b = box(); if (!b || !st) return;
+  var h = '', m = st.msg ? '<p class="lab-scan-msg" role="alert">' + esc(st.msg) + '</p>' : '';
+  if (st.mode === 'cam') h = head('Scan a barcode') + '<div class="lab-scan-cam"><video id="labScanVid" playsinline muted autoplay></video><i class="lab-scan-aim"></i></div>' +
+    '<p>Hold the barcode inside the box.</p><button class="btn quiet" data-lab="scan-mode" data-arg="type">Type the number instead</button><button class="btn quiet" data-lab="scan-close" data-arg="1">Close</button>';
+  else if (st.mode === 'type') h = head('Type the barcode') + m + '<label class="field lab-scan-f"><span>The numbers under the bars</span><div class="box"><input id="labScanCode" data-lab-in="scan-code" inputmode="numeric" autocomplete="off" maxlength="20" value="' + esc(st.typed) + '" aria-label="Barcode number"></div></label>' +
+    '<button class="btn strong" data-lab="scan-look" data-arg="1">Look it up</button><button class="btn quiet" data-lab="scan-close" data-arg="1">Close</button>';
+  else if (st.mode === 'look') h = head('Looking it up') + '<p class="loading">Finding this food…</p>';
+  else if (st.mode === 'new') h = newForm(m);
+  else if (st.mode === 'found') h = foundCard(m);
+  b.innerHTML = h;
+}
+function newForm(m) {
+  var d = st.draft, fld = function (k, label, unit) {
+    return '<label class="field lab-scan-f"><span>' + label + '</span><div class="box"><input data-lab-in="scan-new" data-k="' + k + '" inputmode="decimal" autocomplete="off" value="' + esc(d[k] == null ? '' : d[k]) + '" aria-label="' + esc(label + ' in ' + unit) + '"><span class="unit">' + unit + '</span></div></label>';
+  };
+  return head(st.food ? 'Finish this food' : 'Not found, add it once') + '<p>' + (st.food ? 'The food database is missing some numbers for this one.' : 'Type it off the packet. Your phone remembers it for next time.') + ' Use the per 100 g column.</p>' + m +
+    '<label class="field lab-scan-f lab-scan-name"><span>What is it</span><div class="box"><input data-lab-in="scan-new" data-k="name" maxlength="60" autocomplete="off" value="' + esc(d.name || '') + '" placeholder="Protein bar" aria-label="Food name"></div></label>' +
+    '<div class="lab-scan-grid">' + fld('k', 'Calories', 'kcal') + fld('p', 'Protein', 'g') + fld('c', 'Carbs', 'g') + fld('f', 'Fats', 'g') + '</div>' +
+    fld('sg', 'One serving, if the packet says', 'g') +
+    '<button class="btn strong" data-lab="scan-save" data-arg="1">Next</button><button class="btn quiet" data-lab="scan-close" data-arg="1">Close</button>';
+}
+function foundCard(m) {
+  var f = st.food, o = per(f, st.g), picks = '';
+  if (f.sg) picks = [0.5, 1, 2].map(function (n) { return '<button class="' + (st.n === n ? 'sel' : '') + '" data-lab="scan-n" data-arg="' + n + '" aria-pressed="' + (st.n === n) + '">' + (n === 0.5 ? 'Half' : n) + (n === 1 ? ' serving' : n === 2 ? ' servings' : '') + '</button>'; }).join('');
+  return '<div class="lab-scan-top">' + (f.img ? '<img class="lab-scan-img" src="' + esc(f.img) + '" alt="" referrerpolicy="no-referrer">' : '') +
+    '<span class="lab-scan-tx"><b>' + esc(f.name) + '</b>' + (f.brand ? '<span>' + esc(f.brand) + '</span>' : '') + '</span></div>' + m +
+    (picks ? '<div class="chips lab-scan-picks">' + picks + '</div>' : '') +
+    '<label class="field lab-scan-f"><span>' + (f.sg ? 'Or the amount' : 'How much') + '</span><div class="box"><input id="labScanG" data-lab-in="scan-g" inputmode="decimal" autocomplete="off" value="' + r1(st.g) + '" aria-label="Amount in ' + f.su + '"><span class="unit">' + f.su + '</span></div></label>' +
+    '<p class="lab-scan-sum" id="labScanSum">' + esc(lineOf(o)) + '</p>' +
+    (f.src === 'off' ? '<p class="lab-scan-chk">From a public food database, not yet checked. Check against the packet.</p>' : '') +
+    (!sane(f.k, f.p, f.c, f.f) ? '<p class="lab-scan-chk">These numbers do not add up. Check them against the packet.</p>' : '') +
+    '<button class="btn strong" data-lab="scan-add" data-arg="1">Add</button><button class="btn quiet" data-lab="scan-close" data-arg="1">Cancel</button>';
+}
+function showFood(code, food) {
+  var last = recent().filter(function (x) { return x.code === code; })[0];
+  st.code = code; st.food = food; st.mode = 'found'; st.msg = '';
+  if (last) { st.g = last.g; st.n = last.n; } else if (food.sg) { st.g = food.sg; st.n = 1; } else { st.g = 100; st.n = null; }
+  paintSheet();
+}
+function lookUp(raw) {
+  var code = code13(raw), mine, gen;
+  if (!okCode(code)) { st.mode = 'type'; st.typed = String(raw || ''); st.msg = 'That number does not look right. Check it against the barcode.'; return paintSheet(); }
+  mine = foods()[code];
+  if (whole(mine)) return showFood(code, mine);
+  st.code = code; st.mode = 'look'; paintSheet(); gen = ++cam.gen;
+  var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
+  var gone = function () { return !st || cam.gen !== gen; }; // closed or moved on while it was looking
+  window.fetch(OFF + code + '.json' + FIELDS, ctl ? { signal: ctl.signal } : {}).then(function (r) {
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error('status ' + r.status);
+    return r.json();
+  }).then(function (j) {
+    clearTimeout(tm); if (gone()) return;
+    var f = j && parseOff(j);
+    if (whole(f)) { remember(code, f); return showFood(code, f); }
+    st.food = f || null; st.mode = 'new'; st.msg = '';
+    st.draft = f ? { name: f.name, k: f.k == null ? '' : r1(f.k), p: f.p == null ? '' : r1(f.p), c: f.c == null ? '' : r1(f.c), f: f.f == null ? '' : r1(f.f), sg: f.sg || '' } : {};
+    paintSheet();
+  }, function () {
+    clearTimeout(tm); if (gone()) return;
+    st.mode = 'type'; st.typed = code; st.msg = 'Could not reach the food database. Check your signal and try again.'; paintSheet();
+  });
+}
+function startCam() {
+  var md = navigator.mediaDevices, BD = window.BarcodeDetector, gen = ++cam.gen;
+  var fallback = function (msg) { if (!st || cam.gen !== gen) return; stopCam(); st.mode = 'type'; st.msg = msg; paintSheet(); };
+  if (!BD || !md || !md.getUserMedia) return fallback('This phone cannot read barcodes in the app yet. Type the number under the bars.');
+  md.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function (s) {
+    if (!st || cam.gen !== gen || st.mode !== 'cam') { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+    cam.stream = s;
+    var v = $('labScanVid'); if (v) { try { v.srcObject = s; var pl = v.play(); if (pl && pl.catch) pl.catch(function () {}); } catch (e) {} }
+    var make = BD.getSupportedFormats ? BD.getSupportedFormats() : Promise.resolve(FORMATS);
+    return Promise.resolve(make).then(function (sup) {
+      var fm = FORMATS.filter(function (x) { return !sup || !sup.length || sup.indexOf(x) > -1; }), det = new BD({ formats: fm.length ? fm : FORMATS });
+      (function tick() {
+        if (!st || cam.gen !== gen) return;
+        cam.timer = setTimeout(function () {
+          var vid = $('labScanVid'); if (!st || cam.gen !== gen || cam.busy || !vid) return tick();
+          cam.busy = true;
+          det.detect(vid).then(function (found) {
+            cam.busy = false; if (!st || cam.gen !== gen) return;
+            var hit = (found || []).map(function (x) { return code13(x && x.rawValue); }).filter(okCode)[0];
+            if (hit) { stopCam(); buzz(15); lookUp(hit); } else tick();
+          }, function () { cam.busy = false; tick(); });
+        }, 250);
+      })();
+    });
+  }).then(null, function () { fallback('The camera is not available. Type the number under the bars instead.'); });
+}
+
+// ---------- taps and boxes ----------
+L.act('scan-open', function (el) { if (!on()) return; open(el.dataset.arg || ''); });
+L.act('scan-close', function () { closeSheet(); });
+L.act('scan-mode', function () { if (!st) return; stopCam(); st.mode = 'type'; st.msg = ''; paintSheet(); var i = $('labScanCode'); if (i) i.focus(); });
+L.input('scan-code', function (el) { if (st) st.typed = el.value; });
+L.act('scan-look', function () { if (!st) return; var i = $('labScanCode'); if (i) st.typed = i.value; lookUp(st.typed); });
+L.input('scan-new', function (el) { if (st) st.draft[el.dataset.k] = el.value; });
+L.act('scan-save', function () {
+  if (!st) return;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-lab-in="scan-new"]'), function (i) { st.draft[i.dataset.k] = i.value; });
+  var d = st.draft, f = { name: clean(d.name, 60), brand: st.food ? st.food.brand : '', img: st.food ? st.food.img : '', k: num(d.k), p: num(d.p), c: num(d.c), f: num(d.f), sg: num(d.sg) || null, su: st.food ? st.food.su : 'g', src: 'own' }, err = '';
+  if (!f.name) err = 'Give it a name first.';
+  else if (f.k == null || f.p == null) err = 'Add the calories and protein per 100 g.';
+  else if (f.k > 900 || [f.p, f.c, f.f].some(function (v) { return v != null && v > 100; })) err = 'Those look too big for 100 g. Use the per 100 g column.';
+  else if (f.sg != null && f.sg > 2000) err = 'That serving looks too big.';
+  if (err) { st.msg = err; return paintSheet(); }
+  remember(st.code, f); showFood(st.code, f);
+});
+L.act('scan-n', function (el) {
+  if (!st || !st.food || !st.food.sg) return;
+  st.n = +el.dataset.arg; st.g = st.food.sg * st.n; paintSheet();
+});
+L.input('scan-g', function (el) { // the sum line only: a redraw would close the keyboard
+  if (!st || !st.food) return;
+  var g = num(el.value); st.n = null;
+  Array.prototype.forEach.call(document.querySelectorAll('.lab-scan-picks button'), function (b) { b.className = ''; b.setAttribute('aria-pressed', 'false'); });
+  st.g = g || 0; var s = $('labScanSum'); if (s) s.textContent = g > 0 ? lineOf(per(st.food, g)) : 'Type how much you had.';
+});
+L.act('scan-add', function () {
+  if (!st || !st.food) return;
+  var i = $('labScanG'), g = i ? num(i.value) : st.g;
+  if (!(g > 0) || g > 3000) { st.msg = 'Type how much you had, like 50.'; return paintSheet(); }
+  if (g !== st.g) st.n = null;
+  var s = st; if (add(s.date, s.code, s.food, g, s.n)) closeSheet();
+});
+L.act('scan-chip', function (el) { // a recent food: one tap adds it again with the amount used last time
+  if (!on()) return;
+  var r = recent()[+el.dataset.arg], f = r && foods()[r.code]; if (!f) return;
+  add(el.dataset.date || localIso(), r.code, f, r.g, r.n);
+});
+
+L.on('shown', function () { closeSheet(); }); // another screen: the sheet and the camera go
+document.addEventListener('visibilitychange', function () { if (document.hidden && cam.stream) { stopCam(); if (st && st.mode === 'cam') { st.mode = 'type'; st.msg = 'The camera stopped when the app was left. Type the number, or close and scan again.'; paintSheet(); } } });
+
+// ---------- where it shows ----------
+// The bubble lives on the body, not in Today's markup: .screen keeps a transform after its slide in, and a fixed child of a
+// transformed parent scrolls away with the page. Every Today render (the slots) and every screen change put it right.
+function fab() {
+  var el = document.querySelector('body > .lab-scan-fab'), want = view.screen === 'today' && on();
+  if (want && !el) {
+    el = document.createElement('button'); el.className = 'lab-scan-fab'; el.setAttribute('data-lab', 'scan-open'); el.setAttribute('data-arg', ''); // no date: Add uses the day it is added
+    el.setAttribute('aria-label', 'Scan a barcode'); el.innerHTML = BAR; document.body.appendChild(el);
+  } else if (!want && el) el.remove();
+}
+function fabSoon() { setTimeout(fab, 0); return ''; } // after the render has set the screen
+L.slot('today:cards', fabSoon);
+L.slot('today:plain', fabSoon);
+L.on('shown', fab);
+L.slot('food:extras', function (ctx) {
+  if (!on()) return '';
+  var d = esc(ctx.date || localIso()), r = recent(), all = foods();
+  return (r.length ? '<p class="lab-scan-hint">Recent scans, one tap adds them</p><div class="chips lab-scan-recent">' + r.map(function (x, i) {
+    var f = all[x.code], k = per(f, x.g).k;
+    return '<button data-lab="scan-chip" data-arg="' + i + '" data-date="' + d + '">' + icon('plus') + esc(f.name) + (k != null ? ', ' + fmtNum(k) + ' kcal' : '') + '</button>';
+  }).join('') + '</div>' : '') +
+    '<button class="btn quiet lab-scan-btn" data-lab="scan-open" data-arg="' + d + '">' + BAR + 'Scan a barcode</button>';
+});
+
+L.x.scan = { num: num, code13: code13, okCode: okCode, parseOff: parseOff, whole: whole, sane: sane, per: per, logName: logName, portionText: portionText, foods: foods, recent: recent, open: open, close: closeSheet };
 });
 LAB.mod('week', function (L) {
 // Trial "week": plan which day (and time) each session of the week happens, with a backup day. Deciding when in advance
