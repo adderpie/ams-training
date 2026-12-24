@@ -742,6 +742,102 @@ button.row:active { background: var(--surface-2); transform: none; }
 /* ---------- trial features: written by test/lab-assemble.js from lab-build/modules, never by hand ---------- */
 @media (max-width: 359px) { /* 320 px phones: stop words and numbers splitting mid-token */ .ov .item { flex-wrap: wrap; } .ov .item .info { flex-basis: calc(100% - 40px); } .day { gap: var(--s-2); padding: var(--s-3); } .day .go { padding: 0 var(--s-3); } .targets div { padding-left: var(--s-1); padding-right: var(--s-1); } .targets div b { font-size: var(--fs-16); } }
 /* lab:css:start */
+/* trial: look */
+/* The "Green grid" look, owner only. Every rule hangs off .lab-look-on, the class look.js puts on the html element.
+   :where() keeps a rule as weak as the page's own, so states (focus, selected, hit, saved, failed) still win over it.
+   Corners, lettering, --emerald and the strength lines (--str-1 to --str-11) are left exactly as they are. */
+.lab-look-on[data-theme="dark"] {
+  --canvas: #020503;
+  --surface: #060E09;
+  --surface-2: #0E1F15;
+  --line: #1D5A36;                  /* panel outlines and hairlines: decoration, 2.5:1 */
+  --look-edge: #2C8A52;             /* the edge of anything you tap or type in, 4.5:1 */
+  --ink: #F4FFF7;
+  --ink-muted: #A0C4AD;             /* a touch lighter than the sample: it also sits on the glows and grid lines */
+  --ink-faint: #5C8A70;
+  --accent: #48F07C;
+  --accent-strong: #48F07C;
+  --on-accent: #02140A;
+  --on-accent-strong: #02140A;
+  --focus: #48F07C;
+  --ember: 72, 240, 124;
+  --glow: 0 0 26px rgba(72, 240, 124, 0.65);
+  --glow-soft: 0 0 34px rgba(72, 240, 124, 0.32);
+  --look-lift: inset 0 1px 0 rgba(160, 255, 190, 0.11), inset 0 44px 44px -44px rgba(72, 240, 124, 0.16), 0 14px 30px rgba(0, 0, 0, 0.62);
+  --elev-1: 0 0 0 1px var(--line), var(--look-lift);
+  --elev-2: 0 -1px 0 var(--look-edge), 0 -8px 20px rgba(0, 0, 0, 0.5);  /* soft and short, so the text just above the dock stays readable */
+  --look-lit: 0 0 0 1px var(--accent), 0 0 18px rgba(72, 240, 124, 0.28), var(--look-lift);
+  --look-ctl: 0 0 0 1px var(--look-edge), inset 0 1px 0 rgba(160, 255, 190, 0.08);
+  --look-trail: inset 3px 0 0 var(--accent), inset 14px 0 22px -12px rgba(72, 240, 124, 0.55);
+  --look-btn: linear-gradient(180deg, #8CFFB2 0%, #48F07C 52%, #2ED463 100%);
+  --look-btn-glow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 0 30px rgba(72, 240, 124, 0.5), 0 10px 30px rgba(0, 0, 0, 0.5);
+  --look-tint: rgba(72, 240, 124, 0.12);
+  --look-track: #1B4F30;            /* the empty part of a ring */
+  --look-dock: #040906;
+  --look-scrim: rgba(1, 3, 2, 0.8);
+  --look-scrim-full: rgba(1, 3, 2, 0.95);
+  --look-floor: rgba(72, 240, 124, 0.24);
+  --look-grid: rgba(72, 240, 124, 0.1);
+}
+
+/* the grid floor: runs to a horizon just above the dock. The sample put it at the very bottom, where the dock covered it */
+.lab-look-on body::before {
+  content: ""; position: fixed; z-index: -1; left: -60%; right: -60%; bottom: calc(84px + env(safe-area-inset-bottom)); height: 52vh; pointer-events: none;
+  background-image: linear-gradient(to right, var(--look-floor) 1px, transparent 1px), linear-gradient(to bottom, var(--look-floor) 1px, transparent 1px);
+  background-size: 46px 46px;
+  transform: perspective(620px) rotateX(58deg); transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(to top, black 0%, rgba(0, 0, 0, 0.5) 45%, transparent 88%); mask-image: linear-gradient(to top, black 0%, rgba(0, 0, 0, 0.5) 45%, transparent 88%);
+}
+/* a faint flat grid behind the top of every screen */
+.lab-look-on body::after {
+  content: ""; position: fixed; z-index: -1; left: 0; right: 0; top: 0; height: 62vh; pointer-events: none;
+  background-image: linear-gradient(to right, var(--look-grid) 1px, transparent 1px), linear-gradient(to bottom, var(--look-grid) 1px, transparent 1px);
+  background-size: 30px 30px;
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, black 0%, transparent 78%); mask-image: radial-gradient(120% 90% at 50% 0%, black 0%, transparent 78%);
+}
+.lab-look-on #app.today-bg { background: radial-gradient(70% 36% at 50% -4%, rgba(var(--ember), 0.16), transparent 72%); }
+
+/* panels the page draws without an outline, or with a flat one */
+.lab-look-on :where(.card, .list:not(.tlist, .tasks), .trow, .note, .ledger, .day, .session, .item, .recs, .moved, .targets div, .lab-food-line, .lab-food-bar, .lab-wins-week summary) { box-shadow: var(--elev-1); }
+.lab-look-on :where(.habits) .hab, .lab-look-on :where(.list).tasks .hab, .lab-look-on :where(.shop li) button { box-shadow: var(--elev-1); }
+.lab-look-on .habits { background: none; box-shadow: none; } /* each habit has its own outline: a second one round them all reads as a mistake in this look */
+.lab-look-on .trow.hit, .lab-look-on .day.next, .lab-look-on .shop li.got button, .lab-look-on .hab.hab.hab:has(.tick:not(.off)) { box-shadow: var(--look-lit); }
+
+/* buttons: the main one is solid light, the quiet ones are outlines */
+.lab-look-on :where(.btn:not([data-state="saved"], [data-state="failed"])).strong, .lab-look-on .day .go.start, .lab-look-on .pick { background: var(--look-btn); box-shadow: var(--look-btn-glow); }
+.lab-look-on .btn.strong:disabled { background: var(--line); color: var(--ink); opacity: 1; box-shadow: none; } /* half-strength light with dark letters could not be read, and the words say what is missing */
+.lab-look-on :where(.btn:not(.strong, .warm), .back, .pill:not(.go), .video, .use, .edit, .unitsw, .chip, .lchip, .go:not(.start)) { box-shadow: var(--look-ctl); }
+.lab-look-on :where(.btn:not([data-state="saved"], [data-state="failed"])).quiet { color: var(--ink); }
+
+/* things you type in or pick: the brighter edge, so each one can be seen on black */
+.lab-look-on :where(.field) input, .lab-look-on :where(.field) textarea, .lab-look-on :where(.fs) .field input, .lab-look-on :where(.fs) .field textarea,
+.lab-look-on :where(.scale, .chips, .yn, .stepper) button, .lab-look-on :where(.fs) .scale button:not(.sel),
+.lab-look-on :where(.lrow:not(.done)) input, .lab-look-on :where(.lrow).cur input, .lab-look-on :where(.comment, .earlier, .lab-warm-box) input,
+.lab-look-on .lab-why-line:not(:focus), .lab-look-on .lab-week-opts input:not(:focus), .lab-look-on .lab-week-opts select:not(:focus), .lab-look-on :where(.knob, .lab-week-d, .lab-warm-bw, .lab-protein-step button:not(:disabled)) { box-shadow: var(--look-ctl); }
+.lab-look-on :where(.tick).off, .lab-look-on :where(.strip) button span, .lab-look-on :where(.lrow) .ok i { box-shadow: inset 0 0 0 2px var(--look-edge); }
+
+.lab-look-on .lab-scan-fab { box-shadow: var(--look-btn-glow); }
+.lab-look-on .ring .track { stroke: var(--look-track); }
+
+/* the set on stage: a light trail down its left edge */
+.lab-look-on .lrow.cur { box-shadow: var(--look-trail); }
+
+/* the dock and the switch: the current one is underlined, or ringed, in light */
+.lab-look-on .dock { background: var(--look-dock); }
+.lab-look-on .dock button.on::before { background: transparent; border-radius: 2px; box-shadow: inset 0 -2px 0 var(--accent), 0 8px 18px -8px rgba(var(--ember), 0.8); }
+.lab-look-on :where(.seg) { background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.lab-look-on .seg button[aria-pressed="true"] { background: var(--look-tint); color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+/* sheets and full-screen moments: the page's own backdrop is a grey lighter than this canvas */
+.lab-look-on .confirm { background: var(--look-scrim); }
+.lab-look-on .moment { background: var(--look-scrim-full); }
+.lab-look-on .thumbs figcaption { background: var(--look-scrim); }
+
+/* the rings and the weight line, in the same light. --emerald changes inside these two gradients only, never on the page */
+.lab-look-on #ringGrad, .lab-look-on #areaGrad { --emerald: var(--accent); }
+.lab-look-on .chart .line:not(.c) { filter: drop-shadow(0 0 7px rgba(var(--ember), 0.55)); }
+.lab-look-on .ring.hero { animation-name: lab-look-pulse; }
+@keyframes lab-look-pulse { 0%, 100% { filter: drop-shadow(0 0 10px rgba(var(--ember), 0.35)); } 50% { filter: drop-shadow(0 0 26px rgba(var(--ember), 0.65)); } }
 /* trial: miss */
 .lines .lab-miss-line { color: var(--ink); }
 .lines .lab-miss-why { margin-top: var(--s-1); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } /* a 500 character why must not push the task off the first screen */
@@ -3185,6 +3281,23 @@ var LAB = (function () {
 document.addEventListener('input', function (e) { var el = released() && e.target.closest && e.target.closest('[data-lab-in]'); if (el) LAB.typed(el, e); });
 document.addEventListener('change', function (e) { var el = released() && e.target.closest && e.target.closest('[data-lab-in]'); if (el) LAB.typed(el, e); });
 /* lab:mods:start */
+LAB.mod('look', function (L) {
+// The "Green grid" look, a trial for the owner only (lab(), Adam 24 Dec 2026, design/18-look-samples, "Blend 2").
+// All it does is put ONE class on <html>; every rule in look.css hangs off that class, so without it the page is untouched.
+// It must run before anything draws: show() starts the modules before webStart() and Today read --ember, so doing it here,
+// in the module body, is early enough. The phone's own copy of the data says lab or not, so no flag of our own is kept.
+// ?look=0 in the address keeps it off, for the owner too. Not in "What's new": no L.feature() here.
+var root = document.documentElement, meta = document.querySelector('meta[name="theme-color"]'), was = meta ? meta.getAttribute('content') : '';
+function apply() {
+  var on = lab() && !/[?&]look=0(&|$)/.test(location.search);
+  if (on === root.classList.contains('lab-look-on')) return;
+  root.classList.toggle('lab-look-on', on);
+  if (meta) meta.setAttribute('content', on ? getComputedStyle(root).getPropertyValue('--canvas').trim() : was); // the phone's status bar
+  if (WEB) { WEB.stop(); emberStop(); webStart(); } // switched while the page is up: the moving dots read their colour once, so start them again
+}
+apply();
+L.on('data', apply); // fresh data can turn the trial off (or on) on a phone that kept the old answer
+});
 LAB.mod('miss', function (L) {
 // "Never miss twice": after a gap, Today swaps the streak line for one calm opener and offers ONE small task.
 // Everything is worked out from data on every render (no "seen" flag), so it cannot get stuck: the gap is the run of
