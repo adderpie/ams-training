@@ -2932,7 +2932,7 @@ function ciCard(i, go, title, sub, done, href) {
     (!done && fck.mode === 'ask' ? '<div class="fask"><button class="btn strong" data-fask="yes">Yes, sent</button><button class="btn quiet" data-fask="no">Not yet</button></div>' : '') + '</div>';
   return '<button class="trow' + (done ? ' hit' : '') + '" data-go="' + go + '" style="--i:' + i + '" aria-label="' + esc(title + ', ' + sub) + '"><span class="tl"><span>' + esc(title) + '</span><b>' + esc(sub) + '</b></span>' + tick + chev + '</button>';
 }
-/* The form card ticks itself (trial, Adam 27 Dec 2026: a client's stayed empty after sending it). A Google Form cannot tell
+/* The form card ticks itself (every client, Adam 27 Dec 2026: a client's stayed empty after sending it). A Google Form cannot tell
    the app it was sent, so the app asks FORM_CHECK, a script that answers only yes or no, when the client comes back from
    the form or opens this tab. Friday to Sunday only, never on a timer. No answer, or a no after the form was opened, and
    the card asks "Did you send it?". The tick can still be tapped by hand. */
@@ -2940,7 +2940,7 @@ var FORM_CHECK = 'https://script.google.com/macros/s/AKfycbwlMhNjIov9v_BESiRqzIU
 var fck = { mode: '', at: 0, n: 0, wk: 0 }; // mode: '' | 'wait' (asking the script) | 'ask' (asking the client), for week wk. n: the check in hand; raise it and an older answer is ignored
 function dropCheck() { fck.n++; fck.mode = ''; }
 function formDays() { // is it Friday to Sunday of the week on screen? Later than that a form belongs to last week
-  var d = new Date().getDay(); if (!lab() || !data.checkInForm || (d !== 5 && d !== 6 && d !== 0)) return false;
+  var d = new Date().getDay(); if (!released() || !data.checkInForm || (d !== 5 && d !== 6 && d !== 0)) return false;
   var off = data.weekStart ? Math.round((new Date(localIso() + 'T12:00:00') - new Date(data.weekStart + 'T12:00:00')) / 864e5) : 0;
   return off >= 0 && off < 7;
 }
@@ -3176,7 +3176,7 @@ document.addEventListener('click', function (e) {
   if (b.dataset.log !== undefined) return logSet(+b.dataset.log);
   if (b.dataset.tick !== undefined) return logSet(+b.dataset.tick);
   if (b.dataset.rest) return b.dataset.rest === 'skip' ? restEnd() : restNudge(+b.dataset.rest);
-  if (b.dataset.cisent) { var ws = !load('cw:wsent:' + data.week, false); store('cw:wsent:' + data.week, ws); if (!lab()) return renderCheckin(); if (!ws) store('cw:wopen:' + data.week, false); dropCheck(); return paintForm(ws); } // unticked by hand stays unticked
+  if (b.dataset.cisent) { var ws = !load('cw:wsent:' + data.week, false); store('cw:wsent:' + data.week, ws); if (!ws) store('cw:wopen:' + data.week, false); dropCheck(); return paintForm(ws); } // unticked by hand stays unticked
   if (b.dataset.fask) { if (b.dataset.fask === 'yes') { store('cw:wsent:' + data.week, true); buzz(20); } else store('cw:wopen:' + data.week, false); dropCheck(); return paintForm(b.dataset.fask === 'yes'); }
   if (b.dataset.setup != null) { var se = exNow(); if (se) { if (se.d.setup == null) se.d.setup = setupOf(se.x); exUi.setupOpen = true; saveSess(); reEx(); var si = document.querySelector('.ex input[data-f="setup"]'); if (si) si.focus(); } return; }
   if (b.dataset.bw != null) { var be = exNow(), bi = +b.dataset.bw; if (be) { for (var j = bi; j < setCount(be.x); j++) if (j === bi || (!setDone(be.d, j) && !filled(be.d.kg[j]))) be.d.kg[j] = 'BW'; saveSess(); reEx(); var rb = document.querySelector('#set' + bi + ' input[data-f="reps"]'); if (rb) rb.focus(); } return; } // this set and the empty ones after it
