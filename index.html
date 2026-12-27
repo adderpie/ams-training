@@ -348,6 +348,13 @@ button.row:active { background: var(--surface-2); transform: none; }
 .trow > * { position: relative; z-index: 1; }
 .trow a.tl { color: inherit; text-decoration: none; min-height: var(--tap); display: grid; align-content: center; }
 .trow .cit { width: var(--tap); height: var(--tap); display: grid; place-items: center; flex: none; }
+.tlist.still .trow { animation: none; } /* Check in cards redrawn in place: no second entrance */
+.trow.wait .tick { animation: fwait 1.1s var(--ease) infinite alternate; } /* asking whether the form has arrived */
+@keyframes fwait { from { opacity: .35; } to { opacity: 1; box-shadow: 0 0 0 2px var(--accent); } }
+.trow.ask { flex-wrap: wrap; }
+.fask { flex: 0 0 100%; display: flex; gap: var(--s-2); }
+.fask .btn { flex: 1; }
+.fask .btn.quiet { background: var(--surface-2); color: var(--ink); }
 .pcard .dl { margin: 0; padding: var(--s-3) var(--s-4) var(--s-4); color: var(--ink-muted); line-height: var(--lh-body); }
 /* The same card look on Habits, tasks and Plan: a card each with a faint outline; emerald outline and left glow once ticked (Plan cards always, nothing there completes) */
 .habits, .list.tasks { display: grid; gap: var(--s-2); background: none; box-shadow: none; border-radius: 0; padding: 0; overflow: visible; }
@@ -2920,24 +2927,74 @@ function averagesList() {
 /* ---------- Check in tab (phase one): the form link with a manual tick, measurements and photos ticking themselves, the deadline ---------- */
 function ciCard(i, go, title, sub, done, href) {
   var tick = '<i class="tick' + (done ? '' : ' off') + '">' + icon('check') + '</i>', chev = icon('chev').replace('<svg', '<svg aria-hidden="true"');
-  if (href) return '<div class="trow' + (done ? ' hit' : '') + '" style="--i:' + i + '"><a class="tl" href="' + esc(href) + '" target="_blank" rel="noopener"><span>' + esc(title) + '</span><b>' + esc(sub) + '</b></a>' +
-    '<button class="cit" data-cisent="1" role="switch" aria-checked="' + !!done + '" aria-label="Mark the check in form as sent">' + tick + '</button></div>';
+  if (href) return '<div class="trow' + (done ? ' hit' : fck.mode ? ' ' + fck.mode : '') + '" style="--i:' + i + '"><a class="tl" data-ciform="1" href="' + esc(href) + '" target="_blank" rel="noopener"><span>' + esc(title) + '</span><b>' + esc(sub) + '</b></a>' +
+    '<button class="cit" data-cisent="1" role="switch" aria-checked="' + !!done + '" aria-label="Mark the check in form as sent">' + tick + '</button>' +
+    (!done && fck.mode === 'ask' ? '<div class="fask"><button class="btn strong" data-fask="yes">Yes, sent</button><button class="btn quiet" data-fask="no">Not yet</button></div>' : '') + '</div>';
   return '<button class="trow' + (done ? ' hit' : '') + '" data-go="' + go + '" style="--i:' + i + '" aria-label="' + esc(title + ', ' + sub) + '"><span class="tl"><span>' + esc(title) + '</span><b>' + esc(sub) + '</b></span>' + tick + chev + '</button>';
 }
-function renderCheckin() {
+/* The form card ticks itself (trial, Adam 27 Dec 2026: a client's stayed empty after sending it). A Google Form cannot tell
+   the app it was sent, so the app asks FORM_CHECK, a script that answers only yes or no, when the client comes back from
+   the form or opens this tab. Friday to Sunday only, never on a timer. No answer, or a no after the form was opened, and
+   the card asks "Did you send it?". The tick can still be tapped by hand. */
+var FORM_CHECK = 'https://script.google.com/macros/s/AKfycbwlMhNjIov9v_BESiRqzIU9-UQS25gLgzt-5XfkIAukXN4ycc0PiHX6DHSMGRSe4KSS/exec';
+var fck = { mode: '', at: 0, n: 0, wk: 0 }; // mode: '' | 'wait' (asking the script) | 'ask' (asking the client), for week wk. n: the check in hand; raise it and an older answer is ignored
+function dropCheck() { fck.n++; fck.mode = ''; }
+function formDays() { // is it Friday to Sunday of the week on screen? Later than that a form belongs to last week
+  var d = new Date().getDay(); if (!lab() || !data.checkInForm || (d !== 5 && d !== 6 && d !== 0)) return false;
+  var off = data.weekStart ? Math.round((new Date(localIso() + 'T12:00:00') - new Date(data.weekStart + 'T12:00:00')) / 864e5) : 0;
+  return off >= 0 && off < 7;
+}
+function askScript(id, ms) { // resolves true or false; anything else (no signal, slow, refused) rejects
+  return new Promise(function (ok, no) {
+    setTimeout(no, ms);
+    fetch(FORM_CHECK, { method: 'POST', body: JSON.stringify({ form: id }) }).then(function (r) { return r.json(); }).then(function (j) { if (j.ok) ok(!!j.sent); else no(); }).catch(no);
+  });
+}
+function checkForm() {
+  if (!data || view.screen !== 'checkin' || document.hidden || fck.mode === 'wait' || Date.now() - fck.at < 5000 || !formDays()) return;
+  var wk = data.week, sent = load('cw:wsent:' + wk, null), opened = load('cw:wopen:' + wk, false);
+  if (sent || (sent === false && !opened)) return; // ticked, or unticked by hand
+  var m = /\/forms\/d\/([\w-]{30,})/.exec(data.checkInForm); // a public /d/e/ link has no id the script can open
+  var tries = opened ? 2 : 1, run = ++fck.n; fck.wk = wk;
+  function end(yes) {
+    fck.at = Date.now(); fck.mode = !yes && opened ? 'ask' : '';
+    if (yes) { store('cw:wsent:' + wk, true); buzz(20); }
+    paintForm(yes);
+  }
+  function go(ms) { setTimeout(function () { if (run === fck.n) askScript(m[1], tries > 1 ? 8000 : 10000).then(got, function () { got(false); }); }, ms); }
+  function got(yes) { if (run !== fck.n) return; if (yes || !--tries) end(yes); else go(3000); } // sent a second ago, or a dropped request: look once more
+  if (!m || !FORM_CHECK) { if (opened) end(false); return; }
+  fck.mode = 'wait'; paintForm(); go(opened ? 1000 : 0); // iPhones can stall a request made the moment the page comes back
+}
+function paintForm(pop) { // the cards and the line above them, in place
+  var box = $('ciForm'); if (!box || view.screen !== 'checkin') return;
+  var h = checkinParts(); box.parentNode.classList.add('still'); box.innerHTML = h.form; $('ciMeta').textContent = h.meta;
+  while (box.nextSibling) box.parentNode.removeChild(box.nextSibling);
+  box.insertAdjacentHTML('afterend', h.rest);
+  if (pop) box.querySelector('.tick').classList.add('pop');
+}
+document.addEventListener('visibilitychange', checkForm);
+window.addEventListener('focus', checkForm); // an iPhone home screen app opens the form over itself: only focus comes back
+function checkinParts() {
   var ft = data.features || {}, m = data.measurements, wk = data.week, url = data.checkInForm || '';
+  if (fck.mode && (fck.wk !== wk || !formDays())) dropCheck(); // last week's question never lands on this week
   var sent = load('cw:wsent:' + wk, false), mDone = !!(ft.measure && m && m.thisWeek && m.fields.some(function (x) { return m.thisWeek.values[x.id]; }));
   var pDone = !!(data.photosDone || load('cw:photos:' + wk, false)), n = [url ? sent : null, ft.measure ? mDone : null, ft.photos ? pDone : null].filter(function (v) { return v !== null; });
   var done = n.filter(Boolean).length;
-  var html = '<section class="screen ci"><h1 class="t l">Check in</h1><p class="meta">Week ' + wk + '. ' + (n.length ? (done === n.length ? 'All in. Nice one.' : done + ' of ' + n.length + ' done.') : '') + (url && !sent ? ' Tap the tick on the form once it is sent.' : '') + '</p>';
-  html += '<div class="tlist">' +
-    (url ? ciCard(0, '', 'Check in form', sent ? 'Sent, week ' + wk : 'Open the form', sent, url) : '<div class="trow" style="--i:0"><span class="tl"><span>Check in form</span><b>Not linked yet. ' + MESSAGE_ADAM + '.</b></span></div>') +
-    (ft.measure ? ciCard(1, 'measure', 'Measurements', mDone ? 'Week ' + wk + ' logged' : (function (n) { return !n || n === 6 ? 'Six measurements' : n + (n === 1 ? ' measurement' : ' measurements'); })(data.measurements && data.measurements.fields ? data.measurements.fields.length : 0), mDone) : '') +
-    (ft.photos ? ciCard(2, 'photos', 'Progress photos', pDone ? 'Week ' + wk + ' uploaded' : 'Front, side and back', pDone) : '') + '</div>';
+  return {
+    meta: 'Week ' + wk + '. ' + (n.length ? (done === n.length ? 'All in. Nice one.' : done + ' of ' + n.length + ' done.') : '') + (url && !sent ? (formDays() ? ' The form ticks itself once it is sent.' : ' Tap the tick on the form once it is sent.') : ''),
+    form: url ? ciCard(0, '', 'Check in form', sent ? 'Sent, week ' + wk : fck.mode === 'wait' ? 'Checking\u2026' : fck.mode === 'ask' ? 'Did you send it?' : 'Open the form', sent, url) : '<div class="trow" style="--i:0"><span class="tl"><span>Check in form</span><b>Not linked yet. ' + MESSAGE_ADAM + '.</b></span></div>',
+    rest: (ft.measure ? ciCard(1, 'measure', 'Measurements', mDone ? 'Week ' + wk + ' logged' : (function (n) { return !n || n === 6 ? 'Six measurements' : n + (n === 1 ? ' measurement' : ' measurements'); })(data.measurements && data.measurements.fields ? data.measurements.fields.length : 0), mDone) : '') +
+    (ft.photos ? ciCard(2, 'photos', 'Progress photos', pDone ? 'Week ' + wk + ' uploaded' : 'Front, side and back', pDone) : '') };
+}
+function renderCheckin() {
+  var h = checkinParts();
+  var html = '<section class="screen ci"><h1 class="t l">Check in</h1><p class="meta" id="ciMeta">' + esc(h.meta) + '</p>';
+  html += '<div class="tlist"><div id="ciForm" aria-live="polite">' + h.form + '</div>' + h.rest + '</div>';
   html += '<div class="pcard" style="--i:3;margin-top:var(--s-5)"><div class="hd"><div><span class="tag">Deadline</span><b>Sunday, 12 noon</b></div></div>' +
     '<p class="dl">Send your check in any time from Friday. Anything in by Sunday midday is guaranteed a place in Adam\'s Sunday review. Later than that and it may wait until the following week.</p></div>';
   html += LAB.html('checkin:rows');
-  $('app').innerHTML = html + '<p class="sync" id="sync"></p></section>'; renderSync();
+  $('app').innerHTML = html + '<p class="sync" id="sync"></p></section>'; renderSync(); if (fck.mode !== 'ask') checkForm(); // a redraw never takes the question away
 }
 function weeklyLinks() {
   var ft = data.features || {}, m = data.measurements, rows = [];
@@ -3114,11 +3171,13 @@ function retryPhoto(i) { var x = photos[i]; if (x && x.data) { x.status = 'waiti
 document.addEventListener('click', function (e) {
   var lb = released() && e.target.closest('[data-lab]'); if (lb) return LAB.tap(lb, e); // a trial action, on any element, only with the switch
   var dr = e.target.closest('.lrow.done'); if (dr && sess && !e.target.closest('.ok')) return editSet(+dr.dataset.i); // a tap on a done set (not its tick) reopens it
+  if (e.target.closest('a[data-ciform]')) { if (formDays()) { store('cw:wopen:' + data.week, true); dropCheck(); fck.at = 0; setTimeout(paintForm, 300); } return; } // off to the form: checked afresh on the way back
   var b = e.target.closest('button'); if (!b) return;
   if (b.dataset.log !== undefined) return logSet(+b.dataset.log);
   if (b.dataset.tick !== undefined) return logSet(+b.dataset.tick);
   if (b.dataset.rest) return b.dataset.rest === 'skip' ? restEnd() : restNudge(+b.dataset.rest);
-  if (b.dataset.cisent) { store('cw:wsent:' + data.week, !load('cw:wsent:' + data.week, false)); return renderCheckin(); }
+  if (b.dataset.cisent) { var ws = !load('cw:wsent:' + data.week, false); store('cw:wsent:' + data.week, ws); if (!lab()) return renderCheckin(); if (!ws) store('cw:wopen:' + data.week, false); dropCheck(); return paintForm(ws); } // unticked by hand stays unticked
+  if (b.dataset.fask) { if (b.dataset.fask === 'yes') { store('cw:wsent:' + data.week, true); buzz(20); } else store('cw:wopen:' + data.week, false); dropCheck(); return paintForm(b.dataset.fask === 'yes'); }
   if (b.dataset.setup != null) { var se = exNow(); if (se) { if (se.d.setup == null) se.d.setup = setupOf(se.x); exUi.setupOpen = true; saveSess(); reEx(); var si = document.querySelector('.ex input[data-f="setup"]'); if (si) si.focus(); } return; }
   if (b.dataset.bw != null) { var be = exNow(), bi = +b.dataset.bw; if (be) { for (var j = bi; j < setCount(be.x); j++) if (j === bi || (!setDone(be.d, j) && !filled(be.d.kg[j]))) be.d.kg[j] = 'BW'; saveSess(); reEx(); var rb = document.querySelector('#set' + bi + ' input[data-f="reps"]'); if (rb) rb.focus(); } return; } // this set and the empty ones after it
   if (b.dataset.tab) return logLeave(function () { show(b.dataset.tab); });
