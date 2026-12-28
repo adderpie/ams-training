@@ -875,6 +875,33 @@ button.row:active { background: var(--surface-2); transform: none; }
   .lab-look-on .logo-icon, .lab-look-on .lab-look-edge, .lab-look-on .lab-look-edge i { animation: none !important; }
   .lab-look-on .lab-look-draw { display: none; }
 }
+
+/* Graphics polish (Adam 28 Dec 2026, design/21-graphics-sample): bigger numbers with a small unit, bars beside counts the
+   screen already shows, a brighter weight chart. No words, buttons or screens are added. look.js writes the two spans and
+   the bars, on Today, the workout week and Progress only. The set screen and the strength chart (.c) stay as they are. */
+.lab-look-on .lab-look-val > span { display: inline; pointer-events: none; }
+.lab-look-on .lab-look-val > .lab-look-num { font-size: var(--fs-32); font-weight: var(--w-black); letter-spacing: var(--track-tight); line-height: 1.05; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; } /* nowrap: #app lets text break anywhere, a number must not. The unit after it wraps as the page's own text would */
+.lab-look-on .lab-look-val > .lab-look-unit { font-size: var(--fs-14); font-weight: 600; color: var(--ink-muted); letter-spacing: 0; }
+.lab-look-on .prog .hero .big { font-size: clamp(var(--fs-44), 13vw, var(--fs-64)); line-height: 1; letter-spacing: -0.03em; } /* 13vw: two five-figure numbers (214.7 and +13.4) keep clear air between them from 320 wide up; 15vw left 9px */
+/* numbers only: a "none yet" placeholder (.empty) stays the quiet words it was */
+.lab-look-on .prog .list .row .v:not(.empty) { font-size: var(--fs-24); font-weight: var(--w-black); letter-spacing: -0.01em; }
+.lab-look-on .prog .list.two .row:not(.wide) .n:not(.empty) { font-size: var(--fs-32); line-height: 1.05; }
+/* the bars: one per thing to do, lit for each one done. Drawn only, so a tap goes straight through to the row underneath.
+   width 0 with min-width 100%: they fill their box but never set its width, so a day with 12 exercises squeezes its bars
+   and the card stays inside the screen (at 18px each they pushed every day card past the edge) */
+.lab-look-on .lab-look-pips.lab-look-pips { display: flex; gap: var(--s-1); width: 0; min-width: 100%; margin: var(--s-2) 0 0; padding: 0; pointer-events: none; }
+.lab-look-on .lab-look-pips > i { display: block; width: 18px; height: 10px; border-radius: 3px; background: rgba(var(--ember), 0.2); } /* see-through, so an unlit bar reads the same on a lit card as on a dark one */
+.lab-look-on .lab-look-pips > i.lab-look-lit { background: var(--accent); box-shadow: 0 0 10px rgba(var(--ember), 0.65); }
+.lab-look-on .lab-look-pips.lab-look-big { gap: 6px; margin: 10px 0 14px; }
+.lab-look-on .lab-look-pips.lab-look-big > i { flex: 1 1 0; width: auto; height: 10px; border-radius: 5px; }
+.lab-look-on .lab-look-pips.lab-look-inline { display: inline-flex; gap: 3px; width: auto; min-width: 0; margin: 0 var(--s-2) 0 0; vertical-align: 0; }
+.lab-look-on .lab-look-pips.lab-look-inline > i { width: 12px; height: 8px; border-radius: 2px; }
+/* the weight chart only: a thicker line with more light, a flat tint under it and a clear last point */
+.lab-look-on #pchart .chart:not(:has(.c)) { overflow: visible; }
+.lab-look-on #pchart .chart .line:not(.c) { stroke-width: 3; filter: drop-shadow(0 0 5px var(--accent)); }
+.lab-look-on #pchart .chart .area:not(.c) { fill: rgba(var(--ember), 0.16); }
+.lab-look-on #pchart .chart .dot:not(.c) { r: 4px; }
+.lab-look-on #pchart .chart .dot.last:not(.c) { r: 6.5px; fill: var(--ink); filter: drop-shadow(0 0 8px var(--accent)); }
 /* trial: miss */
 .lines .lab-miss-line { color: var(--ink); }
 .lines .lab-miss-why { margin-top: var(--s-1); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } /* a 500 character why must not push the task off the first screen */
@@ -3382,6 +3409,7 @@ function apply() {
   if (on === root.classList.contains('lab-look-on')) return;
   root.classList.toggle('lab-look-on', on);
   trace();
+  polish(on);
   if (meta) meta.setAttribute('content', on ? getComputedStyle(root).getPropertyValue('--canvas').trim() : was); // the phone's status bar
   if (WEB) { WEB.stop(); emberStop(); webStart(); } // switched while the page is up: the moving dots read their colour once, so start them again
 }
@@ -3405,6 +3433,55 @@ function trace() {
     STROKES.map(function (d) { return '<path pathLength="1" d="' + d + '"/>'; }).join('') + '</mask><image href="' + st.querySelector('.logo-icon img').src + '" width="512" height="512" mask="url(#lab-look-mask)"/></svg>');
 }
 L.slot('today:cards', function () { Promise.resolve().then(trace); return ''; }); // straight after the render, before anything is painted
+
+// Graphics polish (Adam 28 Dec 2026, design/21-graphics-sample): on Today "2,718 kcal" becomes a big number and a small unit,
+// and five counts the screen already shows ("1 of 6 logged") get a row of bars. The letters stay the same, in the same order,
+// and nothing new can be read or tapped. A stylesheet cannot split a number from its unit or count to six, so that part is
+// here. Screens redraw, and some change one line in place, so draw() runs after every change inside #app and only touches
+// what no longer matches the words; its own changes bring it round once more, when it finds nothing left to do.
+// The set screen and the strength chart are left alone on purpose.
+var BARS = [ // where the words are, 1 = the bars go first inside it (0 = straight after it), the shape, the count to find
+  ['#app .screen > p.meta', 0, ' lab-look-big', /(\d+) of (\d+) sessions? done/],
+  ['#app .day .grow > span', 0, '', /(\d+) of (\d+) logged/],
+  ['#habPill', 1, ' lab-look-inline', /^(\d+) of (\d+)$/],
+  ['#app .prog .list.two .row:not(.wide) > .n', 0, '', /^(\d+)\s*of (\d+)$/],
+  ['#winsCard .tx > b', 0, '', /(\d+) of (\d+)/]
+], watcher = null, hooked = false;
+function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+function draw() {
+  var keep = [];
+  [].forEach.call(document.querySelectorAll('#app .fire ~ .list.tlist .trow .tl > b'), function (b) {
+    var m;
+    if (b.firstElementChild) return; // already a number and a unit
+    m = /^(\d[\d,.]*)(\s+\D+)?$/.exec(b.textContent);
+    if (!m) { if (b.className) b.removeAttribute('class'); return; } // words or a range: left exactly as the page wrote it
+    b.textContent = ''; b.className = 'lab-look-val';
+    b.appendChild(mk('span', 'lab-look-num', m[1])); if (m[2]) b.appendChild(mk('span', 'lab-look-unit', m[2]));
+  });
+  BARS.forEach(function (s) {
+    [].forEach.call(document.querySelectorAll(s[0]), function (e) {
+      var m = s[3].exec(e.textContent), n = m ? +m[1] : 0, of = m ? +m[2] : 0, key = n + '/' + of, bar = s[1] ? e.firstElementChild : e.nextElementSibling, k;
+      if (!bar || !bar.classList.contains('lab-look-pips')) bar = null;
+      if (!(of > 0 && of <= 12)) { if (bar) bar.remove(); return; } // no count here, or too many to draw: no bars
+      if (!bar) { bar = mk('i', 'lab-look-pips' + s[2]); bar.setAttribute('aria-hidden', 'true'); if (s[1]) e.insertBefore(bar, e.firstChild); else e.parentNode.insertBefore(bar, e.nextSibling); } // an <i>, never a <span>: the page and its tests look up "the span in this card", and that must stay the page's own
+      if (bar.getAttribute('data-n') !== key) { bar.textContent = ''; for (k = 0; k < of; k++) bar.appendChild(mk('i', k < n ? 'lab-look-lit' : '')); bar.setAttribute('data-n', key); } // 5 of 4 lights all four
+      keep.push(bar);
+    });
+  });
+  [].forEach.call(document.querySelectorAll('#app .lab-look-pips'), function (e) { if (keep.indexOf(e) < 0) e.remove(); }); // its words have gone
+}
+function soon(f) { return function () { var r = f.apply(this, arguments); try { if (watcher) draw(); } catch (e) {} return r; }; } // a slip in the drawing must never stop the page's own
+function polish(on) {
+  var app = document.getElementById('app');
+  if (watcher) { watcher.disconnect(); watcher = null; }
+  // The three screens are drawn WITH their bars and numbers, in the same turn, not a beat later through the watcher: the page puts
+  // focus and scroll back straight after it redraws (keepFocus, refresh), and anything added after that moved the page under the
+  // finger on every habit tick. Hooked once, the first time the look turns on, so a client's page is never touched.
+  if (on && app && window.MutationObserver && !hooked) { hooked = true; RENDER.today = renderToday = soon(renderToday); RENDER.workout = renderWorkout = soon(renderWorkout); RENDER.progress = renderProgress = soon(renderProgress); }
+  if (on && app && window.MutationObserver) { watcher = new MutationObserver(draw); watcher.observe(app, { childList: true, subtree: true, characterData: true }); draw(); return; }
+  [].forEach.call(document.querySelectorAll('.lab-look-pips'), function (e) { e.remove(); }); // the look is off: the page is as it wrote itself
+  [].forEach.call(document.querySelectorAll('.lab-look-val'), function (b) { b.textContent = b.textContent; b.removeAttribute('class'); });
+}
 
 apply();
 L.on('data', apply); // fresh data can turn the trial off (or on) on a phone that kept the old answer
