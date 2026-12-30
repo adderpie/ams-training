@@ -1059,6 +1059,30 @@ button.row:active { background: var(--surface-2); transform: none; }
 .lab-scan-chk { font-size: var(--fs-14); }
 .lab-scan-sheet p.lab-scan-msg { color: var(--warn); font-weight: var(--w-bold); }
 @media (max-width: 340px) { .lab-scan-grid { gap: var(--s-2); } }
+/* trial: photo */
+.lab-photo-btn { margin-top: var(--s-2); }
+.lab-photo-btn .i, .lab-photo-pick .i { width: 20px; height: 20px; }
+.lab-photo-sheet .box { max-height: 92vh; overflow-y: auto; }
+.lab-photo-sheet .lab-photo-f .box { margin: 0; padding: 0; width: 100%; max-width: none; max-height: none; overflow: visible; display: block; border-radius: 0; background: none; box-shadow: none; animation: none; } /* the sheet's own .confirm .box rule also matches a field's box */
+.lab-photo-sheet .lab-photo-f input { background: var(--surface-2); }
+.lab-photo-note input { font-size: var(--fs-16); font-weight: var(--w-regular); padding-right: var(--s-4); }
+.lab-photo-sheet .lab-photo-pick { margin-top: 0; }
+.lab-photo-img { display: block; width: 100%; max-height: 32vh; object-fit: cover; border-radius: var(--r-card); background: var(--surface-2); }
+.lab-photo-top { display: flex; gap: var(--s-3); align-items: center; }
+.lab-photo-top .lab-photo-img { width: 64px; height: 64px; flex: none; }
+.lab-photo-tx { display: grid; gap: 2px; min-width: 0; }
+.lab-photo-tx span { color: var(--ink-muted); font-size: var(--fs-14); }
+.lab-photo-x { display: grid; grid-template-columns: 104px 1fr; gap: var(--s-1) var(--s-3); align-items: center; padding: var(--s-2) 0; }
+.lab-photo-x + .lab-photo-x { border-top: 1px solid var(--line); }
+.lab-photo-nm { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+.lab-photo-sheet .lab-photo-nm b { flex: 1; min-width: 0; font-size: var(--fs-16); font-weight: var(--w-bold); letter-spacing: 0; }
+.lab-photo-rm { flex: none; height: var(--tap); padding: 0 var(--s-2); border-radius: var(--r-pill); font-size: var(--fs-14); font-weight: var(--w-bold); color: var(--ink-muted); }
+.lab-photo-sheet .lab-photo-g input { height: 48px; padding: 0 34px 0 var(--s-3); font-size: var(--fs-16); }
+.lab-photo-g .unit { right: var(--s-3); }
+.lab-photo-ln { font-size: var(--fs-14); color: var(--ink-muted); }
+.lab-photo-sheet p.lab-photo-sum { font-weight: var(--w-bold); color: var(--ink); }
+.lab-photo-chk { font-size: var(--fs-14); }
+.lab-photo-sheet p.lab-photo-msg { color: var(--warn); font-weight: var(--w-bold); }
 /* trial: week */
 .lab-week-row { display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: var(--tap); margin-top: var(--s-3); padding: var(--s-3) var(--s-4); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--elev-1); color: var(--ink); text-align: left; }
 .lab-week-row:active { background: var(--surface-2); }
@@ -5076,6 +5100,171 @@ L.slot('food:extras', function (ctx) {
 });
 
 L.x.scan = { num: num, code13: code13, okCode: okCode, parseOff: parseOff, whole: whole, sane: sane, per: per, logName: logName, portionText: portionText, foods: foods, recent: recent, open: open, close: closeSheet };
+});
+LAB.mod('photo', function (L) {
+// Photo of a meal, a trial for the owner only (lab(), Adam 30 Dec 2026, design/20-photo-meals.md). A button in Food log opens
+// a sheet: say what it is if you like, take or choose a photo, and an estimate comes back as a short list of foods. Change an
+// amount or remove a food, then Add: the whole plate goes in as ONE extra through the food log's addExtra, so it saves to the
+// Log like any other extra. Nothing is added without that tap, and nothing is kept on the phone or anywhere else.
+// The photo (shrunk by the app's own shrink()) and the line of text go to one small script that holds the AI key. The page
+// never holds a key. The script's answers are in photo-meal/Code.js: { ok, meal, foods: [{ name, g, k, p, c, f }], note } or { ok: false, why }.
+var PHOTO = 'https://script.google.com/macros/s/AKfycbxI7haBY7fswQTnPZhJ-fyI6mZ8x7_AVCcQ3xkivaT8STwmS59phIetVPz-NQnX0eNEIw/exec';
+var WAIT = 75000, st = null, gen = 0;
+var CAM = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>';
+var WHY = {
+  off: 'Photo meals are not switched on yet.',
+  photo: 'That photo could not be used. Try another one.',
+  cap: 'That is all the photos for today. Type this one in instead.',
+  refused: 'That photo could not be read. Try another one.',
+  busy: 'It is busy right now. Try again in a moment.',
+  nocredit: 'The credit for photo meals has run out for this month. Type this one in instead.'
+};
+var BROKEN = 'Photo meals are not working right now. Type this one in instead.';
+
+// ---------- pure parts (tested in photo.steps.json) ----------
+function num(v) { // a typed amount, else null; never negative. A comma is a thousands mark, as in the food log: "1,500" is 1500
+  if (v == null || String(v).trim() === '') return null;
+  var x = parseFloat(String(v).replace(/,/g, '')); return isFinite(x) && x >= 0 ? x : null;
+}
+function clean(s, max) { return String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max); }
+function foodsFrom(j) { // the script's answer as this sheet's foods; anything odd is dropped, never shown
+  return (j && Array.isArray(j.foods) ? j.foods : []).map(function (f) {
+    f = f || {}; var g = num(f.g);
+    return { name: clean(f.name, 40), g0: g, g: g, k: num(f.k) || 0, p: num(f.p) || 0, c: num(f.c) || 0, f: num(f.f) || 0 };
+  }).filter(function (f) { return f.name && f.g0 > 0; }).slice(0, 12);
+}
+function scaled(food, g) { // the four numbers for g grams of a food the estimate gave for g0 grams
+  var r = g / food.g0; return { k: food.k * r, p: food.p * r, c: food.c * r, f: food.f * r };
+}
+function total(foods) { // whole numbers, as the Log keeps them; rounded once at the end so three foods do not drift
+  var t = { k: 0, p: 0, c: 0, f: 0 };
+  foods.forEach(function (x) { var o = scaled(x, x.g); t.k += o.k; t.p += o.p; t.c += o.c; t.f += o.f; });
+  return { k: Math.round(t.k), p: Math.round(t.p), c: Math.round(t.c), f: Math.round(t.f) };
+}
+function lineOf(o) { return fmtNum(Math.round(o.k)) + ' kcal, ' + Math.round(o.p) + ' g protein, ' + Math.round(o.c) + ' g carbs, ' + Math.round(o.f) + ' g fats'; }
+function mealName(meal, foods) { // what the Log and the food list show, inside the food log's 60 characters
+  var base = clean(meal, 200) || foods.map(function (x) { return x.name; }).join(', ') || 'Meal from a photo', b = base.slice(0, 60);
+  if (base.length > 60 && b.lastIndexOf(' ') > 10) b = b.slice(0, b.lastIndexOf(' ')); // a whole word, never half of one
+  return b.replace(/[,\s]+$/, '');
+}
+function nutrition() { return !!(data && data.checkIn && data.checkIn.fields && fieldById('calories')); } // no calories box in the Check In: nothing to add to
+function on() { return lab() && nutrition() && !!(L.x.food && typeof L.x.food.addExtra === 'function'); }
+
+// ---------- the sheet ----------
+function closeSheet() { gen++; st = null; var el = document.querySelector('.lab-photo-sheet'); if (el) el.remove(); }
+function box() { return document.querySelector('.lab-photo-sheet .box'); }
+function open(date) {
+  closeSheet(); if (!on()) return; // never for a client, whoever calls it
+  var el = document.createElement('div');
+  el.className = 'confirm lab-photo-sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Photo of a meal');
+  el.innerHTML = '<div class="box"></div>';
+  el.addEventListener('click', function (e) { if (e.target === el && st && st.mode !== 'wait') closeSheet(); }); // a stray tap while it works must not throw the answer away
+  el.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+  document.body.appendChild(el);
+  st = { date: date || '', from: view.screen, mode: 'pick', msg: '', note: '', img: '', meal: '', foods: [], hint: '' };
+  paintSheet();
+}
+function head(t) { return '<b>' + esc(t) + '</b>'; }
+function thumb() { return st.img ? '<img class="lab-photo-img" src="data:image/jpeg;base64,' + st.img + '" alt="Your photo">' : ''; }
+function paintSheet() {
+  var b = box(); if (!b || !st) return;
+  var h = '', m = st.msg ? '<p class="lab-photo-msg" role="alert">' + esc(st.msg) + '</p>' : '', close = '<button class="btn quiet" data-lab="photo-close" data-arg="1">Close</button>';
+  if (st.mode === 'pick') h = head('Photo of a meal') + '<p>You get an estimate to check. Nothing is added until you say so.</p>' + m +
+    '<label class="field lab-photo-f lab-photo-note"><span>What is it? A few words help a lot</span><div class="box"><input data-lab-in="photo-note" maxlength="200" autocomplete="off" value="' + esc(st.note) + '" placeholder="Chicken, rice, 1 tbsp oil" aria-label="What the meal is"></div></label>' +
+    '<label class="pick lab-photo-pick">' + CAM + '<span>' + (st.img ? 'Take or choose another photo' : 'Take or choose a photo') + '</span><input class="sr" type="file" accept="image/*" data-lab-in="photo-file"></label>' +
+    (st.img ? '<button class="btn quiet" data-lab="photo-again" data-arg="1">Try the same photo again</button>' : '') + close;
+  else if (st.mode === 'wait') h = head('Working it out') + thumb() + '<p class="lab-photo-wait" role="status">Looking at your photo. This can take half a minute.</p>' +
+    '<button class="btn quiet" data-lab="photo-close" data-arg="1">Cancel</button>';
+  else if (st.mode === 'card') h = '<div class="lab-photo-top">' + thumb() + '<span class="lab-photo-tx">' + head(mealName(st.meal, st.foods)) + '<span>An estimate from your photo</span></span></div>' + m +
+    '<p>Change any amount that looks wrong.</p><div class="lab-photo-list">' + st.foods.map(function (x, i) {
+      return '<div class="lab-photo-x"><span class="lab-photo-nm"><b>' + esc(x.name) + '</b><button class="lab-photo-rm" data-lab="photo-rm" data-arg="' + i + '" aria-label="' + esc('Remove ' + x.name) + '">Remove</button></span>' +
+        '<label class="field lab-photo-f lab-photo-g"><div class="box"><input data-lab-in="photo-g" data-arg="' + i + '" inputmode="decimal" autocomplete="off" maxlength="6" value="' + esc(Math.round(x.g)) + '" aria-label="' + esc('Grams of ' + x.name) + '"><span class="unit">g</span></div></label>' +
+        '<span class="lab-photo-ln" id="labPhotoL' + i + '">' + esc(lineOf(scaled(x, x.g))) + '</span></div>';
+    }).join('') + '</div><p class="lab-photo-sum" id="labPhotoSum">' + esc(sumText()) + '</p>' +
+    (st.hint ? '<p class="lab-photo-chk">' + esc(st.hint) + '</p>' : '') +
+    '<button class="btn strong" data-lab="photo-add" data-arg="1">Add to my food</button><button class="btn quiet" data-lab="photo-back" data-arg="1">Try again</button>' +
+    '<button class="btn quiet" data-lab="photo-close" data-arg="1">Cancel</button>';
+  b.innerHTML = h;
+}
+function sumText() { return st.foods.some(function (x) { return !(x.g > 0); }) ? 'Type how much of each food.' : 'Total: ' + lineOf(total(st.foods)); }
+function back(msg) { if (!st) return; st.mode = 'pick'; st.msg = msg || ''; paintSheet(); }
+
+// ---------- the photo and the answer ----------
+function take(file) { // a picked photo: shrink it, then ask
+  if (!st || !file) return;
+  if (file.type && !/^image\//.test(file.type)) return back('That is not a photo. Try another one.');
+  var mine = ++gen, BAD = 'That photo could not be opened. Try another one.';
+  var slow = setTimeout(function () { if (st && gen === mine) { gen++; back(BAD); } }, 20000); // a picture the phone never finishes reading must not leave the sheet waiting for ever
+  st.mode = 'wait'; st.msg = ''; st.img = ''; paintSheet();
+  shrink(file).then(function (b64) {
+    clearTimeout(slow); if (!st || gen !== mine) return;
+    if (!b64) return back(BAD); // a picture with no size shrinks to nothing
+    st.img = b64; send();
+  }, function () { clearTimeout(slow); if (st && gen === mine) back(BAD); });
+}
+function send() {
+  if (!st || !st.img) return;
+  var mine = ++gen, ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, WAIT);
+  var gone = function () { return !st || gen !== mine; }; // closed, or another photo sent, while this one was away
+  st.mode = 'wait'; st.msg = ''; paintSheet();
+  window.fetch(PHOTO, { method: 'POST', body: JSON.stringify({ img: st.img, note: clean(st.note, 200) }), signal: ctl ? ctl.signal : undefined }).then(function (r) { return r.json(); }).then(function (j) {
+    clearTimeout(tm); if (gone()) return;
+    if (!j || j.ok !== true) return back(WHY[j && j.why] || BROKEN);
+    var foods = foodsFrom(j);
+    if (!foods.length) return back('No food found in that photo. Try another one, or say what it is.');
+    st.meal = clean(j.meal, 60); st.foods = foods; st.hint = clean(j.note, 140); st.mode = 'card'; st.msg = ''; buzz(15); paintSheet();
+  }).then(null, function () {
+    clearTimeout(tm); if (gone()) return;
+    back('That did not come back. Check your signal and try again.');
+  });
+}
+
+// ---------- taps and boxes ----------
+L.act('photo-open', function (el) { open(el.dataset.arg || ''); });
+L.act('photo-close', function () { closeSheet(); });
+L.act('photo-again', function () { send(); });
+L.act('photo-back', function () { back(''); });
+L.input('photo-note', function (el) { if (st) st.note = el.value; });
+L.input('photo-file', function (el) { // a file box fires input and change: emptying it makes the second one a no-op, and lets the same photo be picked again
+  var f = el.files && el.files[0]; if (!f) return;
+  try { el.value = ''; } catch (e) {}
+  take(f);
+});
+L.input('photo-g', function (el) { // its own line and the total only: a redraw would close the keyboard
+  var x = st && st.mode === 'card' && st.foods[+el.dataset.arg]; if (!x) return;
+  var g = num(el.value); x.g = g > 0 && g <= 3000 ? g : 0;
+  var l = $('labPhotoL' + el.dataset.arg), s = $('labPhotoSum');
+  if (l) l.textContent = x.g ? lineOf(scaled(x, x.g)) : 'Type how much, like 150.';
+  if (s) s.textContent = sumText();
+});
+L.act('photo-rm', function (el) {
+  if (!st || st.mode !== 'card') return;
+  st.foods.splice(+el.dataset.arg, 1); st.msg = '';
+  if (!st.foods.length) return back('Nothing left to add. Try the photo again, or close.');
+  paintSheet();
+});
+L.act('photo-add', function () {
+  if (!st || st.mode !== 'card' || !st.foods.length) return;
+  if (st.foods.some(function (x) { return !(x.g > 0); })) { st.msg = 'Type how much of each food, like 150.'; return paintSheet(); }
+  var t = total(st.foods), ok;
+  if (t.k > 5000 || t.p > 500 || t.c > 500 || t.f > 500) { st.msg = 'That is too much for one meal. Lower an amount or remove a food.'; return paintSheet(); } // the food log's own limits
+  try { ok = L.x.food.addExtra(st.date || localIso(), { name: mealName(st.meal, st.foods), calories: t.k, protein: t.p, carbs: t.c, fats: t.f }); } catch (e) { ok = false; }
+  if (ok === false) { toast('That did not add. Your food log is as it was.'); return; }
+  closeSheet(); buzz(20); toast('Added to your food');
+  if (RENDER[view.screen]) RENDER[view.screen](); // the screen under the sheet shows it at once
+});
+
+// Another screen: the sheet goes. The SAME screen shown again must not close it: the camera puts the app in the background,
+// and coming back can redraw the screen while the answer is still on its way.
+L.on('shown', function (name) { if (st && name !== st.from) closeSheet(); });
+
+// ---------- where it shows ----------
+L.slot('food:extras', function (ctx) {
+  if (!on()) return '';
+  return '<button class="btn quiet lab-photo-btn" data-lab="photo-open" data-arg="' + esc(ctx.date || localIso()) + '">' + CAM + 'Photo of a meal</button>';
+});
+
+L.x.photo = { foodsFrom: foodsFrom, scaled: scaled, total: total, mealName: mealName, take: take, open: open, close: closeSheet, state: function () { return st; } };
 });
 LAB.mod('week', function (L) {
 // Trial "week": plan which day (and time) each session of the week happens, with a backup day. Deciding when in advance
