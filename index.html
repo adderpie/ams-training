@@ -1083,6 +1083,7 @@ button.row:active { background: var(--surface-2); transform: none; }
 .lab-photo-sheet p.lab-photo-sum { font-weight: var(--w-bold); color: var(--ink); }
 .lab-photo-chk { font-size: var(--fs-14); }
 .lab-photo-sheet p.lab-photo-msg { color: var(--warn); font-weight: var(--w-bold); }
+.lab-photo-sheet .lab-photo-other { background: var(--surface); color: var(--ink-muted); }
 /* trial: week */
 .lab-week-row { display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: var(--tap); margin-top: var(--s-3); padding: var(--s-3) var(--s-4); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--elev-1); color: var(--ink); text-align: left; }
 .lab-week-row:active { background: var(--surface-2); }
@@ -5169,11 +5170,12 @@ function thumb() { return st.img ? '<img class="lab-photo-img" src="data:image/j
 function paintSheet() {
   var b = box(); if (!b || !st) return;
   var h = '', m = st.msg ? '<p class="lab-photo-msg" role="alert">' + esc(st.msg) + '</p>' : '', close = '<button class="btn quiet" data-lab="photo-close" data-arg="1">Close</button>';
-  if (st.mode === 'pick') h = head('Photo of a meal') + '<p>You get an estimate to check. Nothing is added until you say so.</p>' + m +
+  if (st.mode === 'pick') h = head('Photo of a meal') + (st.img ? thumb() + '<p>Say what it is, then tap Work it out.</p>' : '<p>You get an estimate to check. Nothing is added until you say so.</p>') + m +
     '<label class="field lab-photo-f lab-photo-note"><span>What is it? A few words help a lot</span><div class="box"><input data-lab-in="photo-note" maxlength="200" autocomplete="off" value="' + esc(st.note) + '" placeholder="Chicken, rice, 1 tbsp oil" aria-label="What the meal is"></div></label>' +
-    '<label class="pick lab-photo-pick">' + CAM + '<span>' + (st.img ? 'Take or choose another photo' : 'Take or choose a photo') + '</span><input class="sr" type="file" accept="image/*" data-lab-in="photo-file"></label>' +
-    (st.img ? '<button class="btn quiet" data-lab="photo-again" data-arg="1">Try the same photo again</button>' : '') + close;
-  else if (st.mode === 'wait') h = head('Working it out') + thumb() + '<p class="lab-photo-wait" role="status">Looking at your photo. This can take half a minute.</p>' +
+    (st.img ? '<button class="btn strong" data-lab="photo-again" data-arg="1">Work it out</button>' : '') +
+    '<label class="pick lab-photo-pick' + (st.img ? ' lab-photo-other' : '') + '">' + CAM + '<span>' + (st.img ? 'Take or choose another photo' : 'Take or choose a photo') + '</span><input class="sr" type="file" accept="image/*" data-lab-in="photo-file"></label>' +
+    close;
+  else if (st.mode === 'wait') h = head(st.img ? 'Working it out' : 'Opening your photo') + thumb() + '<p class="lab-photo-wait" role="status">' + (st.img ? 'Looking at your photo. This can take half a minute.' : 'One moment.') + '</p>' +
     '<button class="btn quiet" data-lab="photo-close" data-arg="1">Cancel</button>';
   else if (st.mode === 'card') h = '<div class="lab-photo-top">' + thumb() + '<span class="lab-photo-tx">' + head(mealName(st.meal, st.foods)) + '<span>An estimate from your photo</span></span></div>' + m +
     '<p>Change any amount that looks wrong.</p><div class="lab-photo-list">' + st.foods.map(function (x, i) {
@@ -5190,7 +5192,7 @@ function sumText() { return st.foods.some(function (x) { return !(x.g > 0); }) ?
 function back(msg) { if (!st) return; st.mode = 'pick'; st.msg = msg || ''; paintSheet(); }
 
 // ---------- the photo and the answer ----------
-function take(file) { // a picked photo: shrink it, then ask
+function take(file) { // a picked photo: shrink it and show it. Nothing is sent until Work it out, so there is time to say what it is
   if (!st || !file) return;
   if (file.type && !/^image\//.test(file.type)) return back('That is not a photo. Try another one.');
   var mine = ++gen, BAD = 'That photo could not be opened. Try another one.';
@@ -5199,7 +5201,7 @@ function take(file) { // a picked photo: shrink it, then ask
   shrink(file).then(function (b64) {
     clearTimeout(slow); if (!st || gen !== mine) return;
     if (!b64) return back(BAD); // a picture with no size shrinks to nothing
-    st.img = b64; send();
+    st.img = b64; back('');
   }, function () { clearTimeout(slow); if (st && gen === mine) back(BAD); });
 }
 function send() {
