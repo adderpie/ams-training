@@ -1035,7 +1035,7 @@ button.row:active { background: var(--surface-2); transform: none; }
 .lab-protein-tot b { color: var(--accent); }
 .lab-protein-foot { margin: var(--s-5) 0 0; font-size: var(--fs-12); color: var(--ink-muted); line-height: var(--lh-body); }
 /* trial: scan */
-.lab-scan-fab { position: fixed; z-index: 6; right: max(var(--gutter), calc(50% - 260px + var(--gutter))); bottom: calc(84px + env(safe-area-inset-bottom) + var(--s-3)); width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-strong); color: var(--on-accent-strong); box-shadow: var(--glow-soft), var(--elev-2); }
+.lab-scan-fab { position: fixed; z-index: 6; right: max(var(--gutter), calc(50% - 260px + var(--gutter))); bottom: calc(84px + env(safe-area-inset-bottom) + var(--s-3) + 68px); width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-strong); color: var(--on-accent-strong); box-shadow: var(--glow-soft), var(--elev-2); }
 .lab-scan-fab:active { box-shadow: var(--glow); }
 .lab-scan-fab .i { width: 26px; height: 26px; }
 .lab-scan-btn { margin-top: var(--s-3); }
@@ -1059,6 +1059,7 @@ button.row:active { background: var(--surface-2); transform: none; }
 .lab-scan-chk { font-size: var(--fs-14); }
 .lab-scan-sheet p.lab-scan-msg { color: var(--warn); font-weight: var(--w-bold); }
 @media (max-width: 340px) { .lab-scan-grid { gap: var(--s-2); } }
+/* ponytail: the scan button sits one button higher to leave room for the photo button under it (photo.css). If scan is released without photo, take the 68px back out. */
 /* trial: photo */
 .lab-photo-btn { margin-top: var(--s-2); }
 .lab-photo-btn .i, .lab-photo-pick .i { width: 20px; height: 20px; }
@@ -1084,6 +1085,9 @@ button.row:active { background: var(--surface-2); transform: none; }
 .lab-photo-chk { font-size: var(--fs-14); }
 .lab-photo-sheet p.lab-photo-msg { color: var(--warn); font-weight: var(--w-bold); }
 .lab-photo-sheet .lab-photo-other { background: var(--surface); color: var(--ink-muted); }
+.lab-photo-fab { position: fixed; z-index: 6; right: max(var(--gutter), calc(50% - 260px + var(--gutter))); bottom: calc(84px + env(safe-area-inset-bottom) + var(--s-3)); width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-strong); color: var(--on-accent-strong); box-shadow: var(--glow-soft), var(--elev-2); }
+.lab-photo-fab:active { box-shadow: var(--glow); }
+.lab-photo-fab .i { width: 26px; height: 26px; }
 /* trial: week */
 .lab-week-row { display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: var(--tap); margin-top: var(--s-3); padding: var(--s-3) var(--s-4); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--elev-1); color: var(--ink); text-align: left; }
 .lab-week-row:active { background: var(--surface-2); }
@@ -5261,6 +5265,18 @@ L.act('photo-add', function () {
 L.on('shown', function (name) { if (st && name !== st.from) closeSheet(); });
 
 // ---------- where it shows ----------
+// On Today: a round button on the body (as the scan button is, and for the same reason), just under the scan button.
+function fab() {
+  var el = document.querySelector('body > .lab-photo-fab'), want = view.screen === 'today' && on();
+  if (want && !el) {
+    el = document.createElement('button'); el.className = 'lab-photo-fab'; el.setAttribute('data-lab', 'photo-open'); el.setAttribute('data-arg', ''); // no date: Add uses the day it is added
+    el.setAttribute('aria-label', 'Photo of a meal'); el.innerHTML = CAM; document.body.appendChild(el);
+  } else if (!want && el) el.remove();
+}
+function fabSoon() { setTimeout(fab, 0); return ''; } // after the render has set the screen
+L.slot('today:cards', fabSoon);
+L.slot('today:plain', fabSoon);
+L.on('shown', fab);
 L.slot('food:extras', function (ctx) {
   if (!on()) return '';
   return '<button class="btn quiet lab-photo-btn" data-lab="photo-open" data-arg="' + esc(ctx.date || localIso()) + '">' + CAM + 'Photo of a meal</button>';
